@@ -1,0 +1,53 @@
+# Arxitektur və artifact runtime faktları
+
+Runtime contract 0.2.107 üzrə yoxlanılıb (2026-12-08). Dəyişə bilər: yayımlamazdan əvvəl `describe_capabilities` ilə təzələ.
+
+## Ümumi görünüş
+```
+modes/*.md ──build──► dist/modes.bundle.json ──► index.html (artifact)
+                                                   │
+                       src/engine.js ──────────────┤   UI (müzakirədən sonra)
+                       createSession / send / wrapUp
+                                                   │
+                                  claude.use("sample") ──► Claude (istifadəçinin limiti)
+                                  claude.use("db"/"user") ──► tarixçə (sonra)
+```
+
+## Artifact
+- Səhifə özündə kifayət edən HTML-dir (çox fayl da ola bilər, giriş: `index.html`). Yayım alətləri: `mcp__claude-artifacts__*`.
+- Ardıcıllıq: `guide` (pages, design) oxu → yayımla (`publish_files` və ya `publish_version`) → `declare_capabilities` (yeni səhifədə yayımdan SONRA; mövcud səhifəyə yeni capability əlavə edəndə declare ƏVVƏL, sonra kod).
+- Yeni artifact yaratmazdan əvvəl `list_types` çağır (qayda).
+- Capabilities (bu app üçün): `sample` (məcburi), `db` + `user` (tarixçə), istəyə görə `dictation`, `tts`, `downloads`, `desktop`. `db`, `user`, `dictation`, `downloads` üçün istifadə qaydasını `describe_capabilities(capability)` ilə oxu, əzbərdən yazma.
+- Brauzer yaddaşı (localStorage) etibarsızdır: try/catch ilə, yalnız yüngül şeylər üçün. Əsas yaddaş `db`.
+- Model/istifadəçi mətni markup deyil: `textContent` istifadə et və ya `& < > " '` escape et. Link yalnız `https://` ilə başlayırsa.
+
+## `sample` (yoxlanılıb)
+- Elan: `capabilities: { sample: {} }`. Qəbul: `const sample = await claude.use("sample")`; `null` → AI düymələrini gizlət.
+- Çağırış: `await sample(input, opts)` → `{ text, truncated }`.
+  - `input`: string və ya `[{ role: "user"|"assistant", content }]` (user ilə bitməlidir).
+  - Yaddaşsızdır: hər çağırışda təlimat + məlumat + format göndərilir. `src/engine.js` tam mesaj massivini özü yığır.
+  - `opts`: `onText({ text, delta })` (`text` BÜTÖV cavabdır: əlavə etmə, təyin et; mətn gələnə qədər "Thinking..."), `signal` (hər çağırış üçün yeni `AbortController`), `modelTier` (`quick|default|complex`), `cache` (çat üçün `false`; engine bunu edir), `tools`, `images`.
+  - Modeli yalnız istifadəçi adlandırsa `model`/`effort` ver; əks halda yalnız `modelTier`.
+- Xətalar: reject olur `{ code, message, text? }`. `not_granted` → AI funksiyasını gizlət/izah et; `rate_limited` → gözlə, heç vaxt dövrə salma. `classifyError()` bunları `consent` / `rate_limit` / `aborted` / `busy` / `other`-ə çevirir.
+- İlk çağırış istifadəçidən icazə istəyir → klik və ya sabit yüklənmə anında çağır.
+- Hər çağırış istifadəçinin Claude limitindən çıxır.
+
+## Prompt yığımı (`src/engine.js`)
+Birinci user mesajı = `preamble` + `MODE` (rejim promptu) + (çoxsəslidirsə `voiceFormat`) + `SETTINGS` (intensivlik, uzunluq, dil) + `<topic>` + "Begin the session now". Sonrakı mesajlar `user`/`assistant` növbələşir. Tarixçə `maxChars`-dan uzun olarsa ən köhnə (assistant, user) cütləri atılır; birinci mesaj həmişə qalır.
+
+## Çoxsəsli çıxış
+`panel` və `persona-debate` cavabları `<voice name="Ad">…</voice>` teqləri ilə gəlir; moderator həmişə `name="Moderator"` (app tərcümə edir). `parseVoices(text)` axın zamanı yarımçıq teqləri də düzgün işləyir.
+
+## Məlumat modeli (qaralama, `db` qaydalarını oxuyub təsdiqlə)
+```
+session { id, modeId, topic, settings{intensity,length,language}, messages[{role,content}], summary, createdAt, updatedAt }
+```
+`session.serialize()` bunu verir, `restoreSession({ bundle, sample, data })` bərpa edir. Məxfilik: `db` sətirlərini kimlərin oxuya biləcəyini qərarlaşdır (şəxsi tarixçə = yalnız sahibi).
+
+## Qiymət və keyfiyyət
+- `modelTier` rejim faylında (`quick` yalnız rubber-duck; çoxsəsli və dərin tənqid rejimləri `complex`).
+- Cavab uzunluğu parametri `short` default: həm mobil, həm limit üçün.
+- Uzun mətn: `truncated: true` gələndə "Davam et" imkanı ver.
+
+## Build (Mərhələ 3-də yazılacaq)
+`npm run build:modes` → `dist/modes.bundle.json`. `index.html` bundle-ı və `src/engine.js`-i inline edən sadə build addımı UI qərarlarından sonra əlavə olunur.

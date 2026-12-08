@@ -1,0 +1,65 @@
+# Layihə planı: Düşüncə rejimləri app-ı (iş adı)
+
+## Məqsəd
+İstifadəçinin öz düşüncəsini itiləməsi üçün 17 müzakirə/düşüncə rejimi olan app. Rejim seçilir, mövzu yazılır, bütün müzakirə app-ın içində gedir. App Claude-un içində artifact kimi işləyir və cavabları `sample` capability ilə alır (söhbət pəncərəsində yox).
+
+## Qərarlar (artıq qəbul olunub)
+- Platforma: Claude artifact (HTML səhifə). Claude çağırışı: `sample`. Yaddaş: `db` + `user` (tarixçə üçün, sonra).
+- 17 rejim (aşağıdakı cədvəl). Rejim = məlumat: `modes/<id>.md`. Yeni rejim əlavə etmək = bir fayl + `_index.json`-a bir sətir.
+- İnterfeys birbaşa qurulmur. Əvvəl Claude Code istifadəçi ilə UI-ı müzakirə edir (istifadəçinin öz təklifləri olacaq). Müzakirə seçimlərlə və əvvəlcə nümunələr göstərilməklə aparılır.
+- Vizual dizayn `frontend-design` skill ilə icra olunur (qərarlar bağlandıqdan sonra).
+- Token qənaəti üçün UI-dan asılı olmayan hər şey artıq hazırdır: plan, rejim promptları, mühərrik, testlər.
+- Rejim promptları ingiliscədir (daha etibarlı davranış), cavab dili isə parametrdir (default: Azərbaycan dili).
+
+## Rejimlər
+| № | id | Ad | Kateqoriya | İstifadəçi gətirir | Çoxsəs | Tier |
+|---|----|----|-----------|--------------------|--------|------|
+| 1 | devils-advocate | Şeytanın vəkili | challenge | iddia | – | default |
+| 2 | steelman | Steelman | challenge | əks mövqe | – | default |
+| 3 | red-team | Red team | challenge | plan / ideya | – | complex |
+| 4 | cross-examination | Çarpaz sorğu | challenge | izahat / iddia | – | default |
+| 5 | fallacy-hunter | Məntiq səhvləri ovçusu | challenge | arqument mətni | – | complex |
+| 6 | socratic | Sokratik | inquiry | sual / inam | – | default |
+| 7 | feynman | Feynman | inquiry | anlayış | – | default |
+| 8 | five-whys | 5 niyə | inquiry | problem | – | default |
+| 9 | teach-back | Teach-back | inquiry | öyrənmə mövzusu | – | default |
+| 10 | first-principles | First principles | inquiry | problem / "belədir" qəbulu | – | default |
+| 11 | dialectic | Dialektika | philosophy | tezis | – | complex |
+| 12 | thought-experiment | Fikir təcrübəsi | philosophy | prinsip / sual | – | default |
+| 13 | persona-debate | Persona debatı | philosophy | mövzu + 2 persona | bəli | complex |
+| 14 | panel | Panel | philosophy | sual / qərar | bəli | complex |
+| 15 | brainstorm-scamper | Brainstorm və SCAMPER | creative | məsələ | – | default |
+| 16 | analogy | Analogiya | creative | anlayış | – | default |
+| 17 | rubber-duck | Rubber duck | creative | problem | – | quick |
+
+Kateqoriyalar müvəqqətidir (UI müzakirəsində dəyişə bilər): challenge = Qarşı çıxma və sınaq; inquiry = Sual və öyrənmə; philosophy = Fəlsəfi və dialektik; creative = Yaradıcı və aydınlaşdırma.
+Tier dəyərləri başlanğıcdır; real sınaqdan sonra dəyişdir.
+
+## Mərhələlər
+- [x] 0. Hazırlıq: plan, rejim spesifikasiyaları, mühərrik, build skripti, testlər (Claude söhbətində hazırlandı)
+- [ ] 1. UI müzakirəsi (`docs/ui-discussion.md` protokolu) → `design/decisions.md`
+- [ ] 2. Vizual istiqamət: 2–3 nümunə ekran, istifadəçi seçir
+- [ ] 3. Skelet: bundle → artifact (`index.html`), 3 pilot rejim (Sokratik, Şeytanın vəkili, Panel: tək səs, bir-iki dövrlü, çoxsəs), işləyən sessiya
+- [ ] 4. Bütün 17 rejim + xülasə (wrapUp) + parametrlər (intensivlik, uzunluq, dil)
+- [ ] 5. Yaddaş (`db`): tarixçə, davam etmə, ixrac (`downloads`)
+- [ ] 6. QA: hər rejim üçün `checks` əl ilə real Claude ilə yoxlanılır (`docs/testing.md`)
+- [ ] 7. Yayım: artifact publish, capabilities declare, mobil ölçüdə yoxlama
+- [ ] Sonra (istəyə görə): `dictation` (səsli yazı), `tts`, `desktop`, paylaşma
+
+## İrəliləyiş jurnalı
+- 2026-12-08: Layihə qovluğu hazırlandı. 17 rejim `modes/`-də yazıldı. `src/engine.js` və `scripts/build-modes.mjs` yazıldı, testlər keçir. UI və artifact build-i qəsdən yazılmayıb (müzakirə gözləyir).
+- 2026-12-08: Layihə `Desktop/Debat` qovluğuna açıldı. `npm test` 32/32 keçir, `build:modes` OK. UI müzakirəsi başladı (istifadəçinin təklifləri gözlənilir).
+
+## Növbəti addım
+UI müzakirəsinə başla (`docs/ui-discussion.md`): əvvəl istifadəçinin öz təkliflərini soruş və qeyd et, sonra qərar sahələrini seçimli suallarla, hər biri üçün kiçik nümunə göstərərək bağla. Qərarları `design/decisions.md`-yə yaz. Bundan əvvəl UI kodu yazma.
+
+## Diqqət nöqtələri (işləyərkən yadda saxla)
+- İstifadəçi Azərbaycan dilində yazır; cavabları da Azərbaycan dilində ver.
+- Uzun mətn yazdırmaq əvəzinə seçimli suallar və vizual nümunələr ver.
+- `sample` yaddaşsızdır: hər çağırışda təlimat + tarixçə göndərilir (`src/engine.js` bunu edir, təkrar yazma).
+- İlk `sample` çağırışı istifadəçidən icazə istəyir: düymə klikində çağır. `null` qayıdırsa AI funksiyalarını gizlət.
+- Rejim davranışı problemi varsa əvvəl `modes/<id>.md`-dəki `prompt` və `checks`-ə bax, koda yox.
+- Hər `sample` çağırışı istifadəçinin Claude limitindən çıxır: cavabları qısa saxla, lazımsız çağırış etmə.
+
+## Yeni çatı necə başlatmaq
+Claude Code-da bu qovluğu aç və yaz: `PLAN.md-ni oxu və Növbəti addımdan davam et.`

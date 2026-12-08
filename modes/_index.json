@@ -1,0 +1,27 @@
+{
+  "categories": [
+    { "id": "challenge", "name": { "az": "Qarşı çıxma və sınaq" } },
+    { "id": "inquiry", "name": { "az": "Sual və öyrənmə" } },
+    { "id": "philosophy", "name": { "az": "Fəlsəfi və dialektik" } },
+    { "id": "creative", "name": { "az": "Yaradıcı və aydınlaşdırma" } }
+  ],
+  "order": [
+    "devils-advocate",
+    "steelman",
+    "red-team",
+    "cross-examination",
+    "fallacy-hunter",
+    "socratic",
+    "feynman",
+    "five-whys",
+    "teach-back",
+    "first-principles",
+    "dialectic",
+    "thought-experiment",
+    "persona-debate",
+    "panel",
+    "brainstorm-scamper",
+    "analogy",
+    "rubber-duck"
+  ]
+}

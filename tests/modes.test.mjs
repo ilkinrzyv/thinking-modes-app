@@ -1,0 +1,76 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { fileURLToPath } from "node:url";
+import { loadBundle, validateBundle, parseMarkdown } from "../scripts/build-modes.mjs";
+
+const bundle = loadBundle(fileURLToPath(new URL("../modes/", import.meta.url)));
+
+const EXPECTED_ORDER = [
+  "devils-advocate",
+  "steelman",
+  "red-team",
+  "cross-examination",
+  "fallacy-hunter",
+  "socratic",
+  "feynman",
+  "five-whys",
+  "teach-back",
+  "first-principles",
+  "dialectic",
+  "thought-experiment",
+  "persona-debate",
+  "panel",
+  "brainstorm-scamper",
+  "analogy",
+  "rubber-duck",
+];
+
+test("bundle doğrulamadan keçir", () => {
+  assert.deepEqual(validateBundle(bundle), []);
+});
+
+test("17 rejim, gözlənilən sırada", () => {
+  assert.equal(bundle.order.length, 17);
+  assert.deepEqual(bundle.order, EXPECTED_ORDER);
+  assert.equal(new Set(bundle.order).size, 17);
+});
+
+test("hər kateqoriyada ən az bir rejim var", () => {
+  for (const c of bundle.categories) {
+    assert.ok(
+      bundle.order.some((id) => bundle.modes[id].category === c.id),
+      `boş kateqoriya: ${c.id}`,
+    );
+  }
+});
+
+test("çoxsəsli rejimlər: panel və persona-debate", () => {
+  const voices = bundle.order.filter((id) => bundle.modes[id].multiVoice);
+  assert.deepEqual(voices.sort(), ["panel", "persona-debate"]);
+});
+
+test("rubber-duck quick, qalanlarında quick yoxdur", () => {
+  const quick = bundle.order.filter((id) => bundle.modes[id].modelTier === "quick");
+  assert.deepEqual(quick, ["rubber-duck"]);
+});
+
+test("parseMarkdown: CRLF, BOM, nöqtəli açarlar, boolean", () => {
+  const src = "﻿---\r\nid: x\r\nname.az: Ad: iki nöqtə\r\nmultiVoice: true\r\n---\r\n\r\n## prompt\r\nSətir 1\r\nSətir 2\r\n\r\n## checks\r\n- a\r\n- b\r\n";
+  const { meta, sections } = parseMarkdown(src);
+  assert.equal(meta.id, "x");
+  assert.equal(meta.name.az, "Ad: iki nöqtə");
+  assert.equal(meta.multiVoice, true);
+  assert.equal(sections.prompt, "Sətir 1\nSətir 2");
+  assert.equal(sections.checks, "- a\n- b");
+});
+
+test("validateBundle: pozulmuş rejimi tutur", () => {
+  const broken = structuredClone(bundle);
+  broken.modes.socratic.checks = ["yalnız bir"];
+  broken.modes.panel.prompt = "x".repeat(250);
+  broken.modes["rubber-duck"].modelTier = "turbo";
+  const errors = validateBundle(broken);
+  assert.ok(errors.some((e) => e.includes("[socratic]") && e.includes("check")));
+  assert.ok(errors.some((e) => e.includes("[panel]") && e.includes("Moderator")));
+  assert.ok(errors.some((e) => e.includes("[rubber-duck]") && e.includes("modelTier")));
+});

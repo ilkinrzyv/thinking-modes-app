@@ -1,0 +1,290 @@
+// src/engine.js
+// UI-dən asılı olmayan nüvə: prompt yığımı, sessiya, tarixçə, xəta təsnifatı, çoxsəsli parse.
+// Brauzerdə (artifact) və Node-da işləyir; asılılıq yoxdur.
+//
+// İstifadə (artifact daxilində):
+//   const sample = await claude.use("sample");     // null → AI funksiyalarını gizlət
+//   const s = createSession({ bundle, modeId: "socratic", topic, settings: { intensity: "gentle" }, sample });
+//   await s.start({ onText: ({ text }) => render(text) });   // ilk cavab
+//   await s.send("mənim cavabım", { onText });               // növbəti dövr
+//   await s.wrapUp();                                        // xülasə → s.summary
+//   const saved = s.serialize();  // db-yə yaz;  restoreSession({ bundle, sample, data: saved })
+//
+// Qayda: xəta olarsa sessiyanın vəziyyəti dəyişmir (istifadəçi mesajı əlavə olunmur),
+// UI qaralamanı saxlayıb təkrar cəhd verə bilər. `err.text` varsa, yarımçıq cavabdır.
+
+export const DEFAULTS = Object.freeze({
+  intensity: "standard", // gentle | standard | hard
+  length: "short", //       short | normal | long
+  language: "az", //        bundle.common.languages açarı
+});
+
+export const LIMITS = Object.freeze({
+  maxChars: 24000, //       sample-a göndərilən tarixçənin yuxarı həddi (simvol)
+  maxTopicChars: 6000,
+  maxMessageChars: 6000,
+});
+
+export function engineError(code, message) {
+  const e = new Error(message);
+  e.code = code;
+  return e;
+}
+
+function getMode(bundle, modeId) {
+  const mode = bundle?.modes?.[modeId];
+  if (!mode) throw engineError("unknown_mode", `Naməlum rejim: ${modeId}`);
+  return mode;
+}
+
+function mergeSettings(s = {}) {
+  const out = { ...DEFAULTS };
+  for (const k of Object.keys(DEFAULTS)) if (s[k] != null) out[k] = s[k];
+  return out;
+}
+
+function languageName(bundle, code) {
+  return bundle.common.languages?.[code] ?? code;
+}
+
+/** Rejimləri bundle-dakı sıra ilə qaytarır. */
+export function listModes(bundle) {
+  return bundle.order.map((id) => bundle.modes[id]);
+}
+
+/** Kateqoriyalar üzrə qruplaşdırılmış rejimlər: [{ id, name, modes: [...] }] */
+export function modesByCategory(bundle) {
+  const all = listModes(bundle);
+  return bundle.categories.map((c) => ({ ...c, modes: all.filter((m) => m.category === c.id) }));
+}
+
+/** Təlimat mətni (user mesajının birinci hissəsi). */
+export function buildInstructions(bundle, modeId, settings = {}) {
+  const mode = getMode(bundle, modeId);
+  const s = mergeSettings(settings);
+  const c = bundle.common;
+  const intensity = c.intensity?.[s.intensity];
+  const length = c.length?.[s.length];
+  if (!intensity) throw engineError("bad_setting", `Naməlum intensivlik: ${s.intensity}`);
+  if (!length) throw engineError("bad_setting", `Naməlum uzunluq: ${s.length}`);
+  return [
+    c.preamble,
+    `MODE: ${mode.name.en}\n${mode.prompt}`,
+    mode.multiVoice ? c.voiceFormat : null,
+    `SETTINGS\n- ${intensity}\n- ${length}\n- Reply language: ${languageName(bundle, s.language)}`,
+  ]
+    .filter(Boolean)
+    .join("\n\n");
+}
+
+/** Sessiyanın birinci user mesajı: təlimat + mövzu. */
+export function buildFirstMessage(bundle, modeId, topic, settings = {}) {
+  const t = String(topic ?? "").trim();
+  if (!t) throw engineError("empty_topic", "Mövzu boşdur");
+  return `${buildInstructions(bundle, modeId, settings)}\n\n<topic>\n${t}\n</topic>\n\nBegin the session now.`;
+}
+
+/** Sessiyanı bitirən xülasə sorğusu. */
+export function buildWrapUpPrompt(bundle, modeId, settings = {}) {
+  const mode = getMode(bundle, modeId);
+  const s = mergeSettings(settings);
+  return `${bundle.common.wrapUpPreamble}\n${mode.wrapUp}\n\nReply language: ${languageName(bundle, s.language)}.`;
+}
+
+/**
+ * Tarixçə maxChars-dan uzundursa ən köhnə (assistant, user) cütlərini atır.
+ * Birinci mesaj (təlimat + mövzu) həmişə qalır; rollar növbələşməyə davam edir.
+ */
+export function trimForSend(messages, maxChars = LIMITS.maxChars) {
+  const total = (arr) => arr.reduce((n, m) => n + m.content.length, 0);
+  const list = messages.map((m) => ({ ...m }));
+  let dropped = 0;
+  while (list.length > 3 && total(list) > maxChars) {
+    list.splice(1, 2);
+    dropped += 2;
+  }
+  if (dropped > 0) {
+    list[0] = {
+      ...list[0],
+      content: `${list[0].content}\n\n(Note: the earliest turns of this session were omitted to save space. Continue from the most recent turns.)`,
+    };
+  }
+  return { messages: list, trimmed: dropped > 0 };
+}
+
+// Axın zamanı yarımçıq qalmış teq hissəsini gizlədir: "<", "</vo", '<voice name="Ka'
+const PARTIAL_TAG = /<\/?(?:v|vo|voi|voic|voice)?(?:\s[^>]*)?$/;
+
+/**
+ * <voice name="Ad">...</voice> teqlərini ayırır.
+ * Qaytarır: [{ name: string|null, text, done }]. done=false → hələ axındadır.
+ */
+export function parseVoices(text) {
+  const src = String(text ?? "");
+  const out = [];
+  const re = /<voice\s+name="([^"]*)"\s*>([\s\S]*?)(?:<\/voice>|$)/g;
+  let last = 0;
+  let m;
+  while ((m = re.exec(src)) !== null) {
+    const before = src.slice(last, m.index).trim();
+    if (before) out.push({ name: null, text: before, done: true });
+    const done = m[0].endsWith("</voice>");
+    const body = done ? m[2] : m[2].replace(PARTIAL_TAG, "");
+    out.push({ name: m[1], text: body.trim(), done });
+    last = re.lastIndex;
+    if (m[0].length === 0) re.lastIndex++;
+  }
+  const tail = src.slice(last).replace(PARTIAL_TAG, "").trim();
+  if (tail) out.push({ name: null, text: tail, done: true });
+  return out;
+}
+
+/** sample xətasını UI üçün sadə növə çevirir. */
+export function classifyError(err) {
+  const code = err?.code;
+  if (code === "not_granted") return "consent";
+  if (code === "rate_limited") return "rate_limit";
+  if (code === "busy") return "busy";
+  if (code === "aborted" || err?.name === "AbortError") return "aborted";
+  return "other";
+}
+
+/**
+ * Sessiya yaradır. Yeni sessiya üçün `topic`, bərpa üçün `messages` (və `summary`) ver.
+ * sample: claude.use("sample") nəticəsi (funksiya).
+ */
+export function createSession(opts) {
+  const { bundle, modeId, sample } = opts;
+  const mode = getMode(bundle, modeId);
+  const settings = mergeSettings(opts.settings);
+  const maxChars = opts.maxChars ?? LIMITS.maxChars;
+  const maxTopicChars = opts.maxTopicChars ?? LIMITS.maxTopicChars;
+  const maxMessageChars = opts.maxMessageChars ?? LIMITS.maxMessageChars;
+  if (typeof sample !== "function") throw engineError("no_sample", "sample capability yoxdur");
+  // Ayarlar yoxlanılsın (naməlum dəyər burada xəta versin)
+  buildInstructions(bundle, modeId, settings);
+
+  const restored = Array.isArray(opts.messages);
+  const topic = String(opts.topic ?? "").trim();
+  if (!restored) {
+    if (!topic) throw engineError("empty_topic", "Mövzu boşdur");
+    if (topic.length > maxTopicChars) throw engineError("topic_too_long", `Mövzu ${maxTopicChars} simvoldan uzundur`);
+  }
+
+  let messages = restored ? opts.messages.map((m) => ({ role: m.role, content: m.content })) : [];
+  let summary = opts.summary ?? null;
+  let busy = false;
+  let lastTruncated = false;
+
+  async function call(list, callOpts = {}) {
+    if (busy) throw engineError("busy", "Sorğu artıq gedir");
+    busy = true;
+    try {
+      const { messages: payload, trimmed } = trimForSend(list, maxChars);
+      const sampleOpts = { cache: false, ...callOpts };
+      if (mode.modelTier && sampleOpts.modelTier == null) sampleOpts.modelTier = mode.modelTier;
+      const res = await sample(payload, sampleOpts);
+      lastTruncated = Boolean(res?.truncated);
+      return { text: String(res?.text ?? ""), truncated: lastTruncated, trimmed };
+    } finally {
+      busy = false;
+    }
+  }
+
+  const lastRole = () => messages[messages.length - 1]?.role;
+
+  return {
+    modeId,
+    topic,
+    get settings() {
+      return { ...settings };
+    },
+    get messages() {
+      return messages.map((m) => ({ ...m }));
+    },
+    get summary() {
+      return summary;
+    },
+    get busy() {
+      return busy;
+    },
+    get truncated() {
+      return lastTruncated;
+    },
+
+    /** İlk cavab (mövzu göndərilir). */
+    async start(callOpts) {
+      if (messages.length) throw engineError("already_started", "Sessiya artıq başlayıb");
+      const first = { role: "user", content: buildFirstMessage(bundle, modeId, topic, settings) };
+      const r = await call([first], callOpts);
+      messages = [first, { role: "assistant", content: r.text }];
+      return r;
+    },
+
+    /** Növbəti dövr. Xəta olarsa mesaj əlavə olunmur. */
+    async send(text, callOpts) {
+      const t = String(text ?? "").trim();
+      if (!t) throw engineError("empty_message", "Mesaj boşdur");
+      if (t.length > maxMessageChars) throw engineError("message_too_long", `Mesaj ${maxMessageChars} simvoldan uzundur`);
+      if (!messages.length) throw engineError("not_started", "Sessiya hələ başlamayıb");
+      if (lastRole() !== "assistant") throw engineError("bad_state", "Son mesaj assistantdan olmalıdır");
+      const next = [...messages, { role: "user", content: t }];
+      const r = await call(next, callOpts);
+      messages = [...next, { role: "assistant", content: r.text }];
+      return r;
+    },
+
+    /** Son cavabı yenidən yaradır. */
+    async regenerate(callOpts) {
+      if (messages.length < 2 || lastRole() !== "assistant") throw engineError("bad_state", "Yenidən yaratmaq olmaz");
+      const base = messages.slice(0, -1);
+      const r = await call(base, callOpts);
+      messages = [...base, { role: "assistant", content: r.text }];
+      return r;
+    },
+
+    /** Son mübadiləni (assistant + user) geri alır; istifadəçinin mətnini qaytarır (sahəyə qaytarmaq üçün). */
+    undo() {
+      if (messages.length <= 2 || lastRole() !== "assistant") throw engineError("bad_state", "Geri almaq olmaz");
+      const removed = messages[messages.length - 2].content;
+      messages = messages.slice(0, -2);
+      return removed;
+    },
+
+    /** Xülasə. messages dəyişmir; nəticə summary-də saxlanır. */
+    async wrapUp(callOpts) {
+      if (messages.length < 2) throw engineError("not_started", "Xülasə üçün sessiya lazımdır");
+      if (lastRole() !== "assistant") throw engineError("bad_state", "Son mesaj assistantdan olmalıdır");
+      const ask = { role: "user", content: buildWrapUpPrompt(bundle, modeId, settings) };
+      const r = await call([...messages, ask], callOpts);
+      summary = r.text;
+      return r;
+    },
+
+    /** db üçün sadə obyekt. */
+    serialize() {
+      return {
+        v: 1,
+        modeId,
+        topic,
+        settings: { ...settings },
+        messages: messages.map((m) => ({ ...m })),
+        summary,
+      };
+    },
+  };
+}
+
+/** serialize() nəticəsindən sessiyanı bərpa edir. */
+export function restoreSession({ bundle, sample, data, ...rest }) {
+  return createSession({
+    bundle,
+    sample,
+    modeId: data.modeId,
+    topic: data.topic,
+    settings: data.settings,
+    messages: data.messages,
+    summary: data.summary,
+    ...rest,
+  });
+}
