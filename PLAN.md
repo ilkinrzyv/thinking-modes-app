@@ -44,7 +44,7 @@ Tier dəyərləri başlanğıcdır; real sınaqdan sonra dəyişdir.
 - [x] 2. Vizual istiqamət: istifadəçi referans üslubu seçdi → `frontend-design` ilə nümunə ekranlar (`design/mockups/agora-screens.html`), təsdiqləndi
 - [x] 3. Skelet: bundle → artifact (`index.html`), işləyən sessiya. Pilot rejimlər (QA fokusu): Sokratik, Şeytanın vəkili, Panel
 - [~] 4. Bütün 17 rejim + xülasə (wrapUp) + parametrlər: kodda hazırdır (UI generikdir, 17-si açıqdır); real Claude ilə yoxlanmayıb
-- [ ] 5. Yaddaş (`db`): tarixçə, davam etmə, ixrac (`downloads`)
+- [~] 5. Yaddaş (`db`): **xülasələr paneli hazırdır** (avtomatik saxlama, kateqoriya bölmələri, açılan qutular, köçür, sil). Qalır: tam söhbət tarixçəsi və davam etmə, `.md` ixracı (`downloads`)
 - [ ] 6. QA: hər rejim üçün `checks` əl ilə real Claude ilə yoxlanılır (`docs/testing.md`)
 - [~] 7. Yayım: artifact yayımlandı, `sample` declare olundu (contract 0.2.107). Real Claude ilə mobil yoxlama qalır
 - [ ] Sonra (istəyə görə): `dictation` (səsli yazı), `tts`, `desktop`, paylaşma
@@ -56,9 +56,10 @@ Tier dəyərləri başlanğıcdır; real sınaqdan sonra dəyişdir.
 - 2026-12-08: `frontend-design` ilə 7 nümunə ekran (`design/mockups/agora-screens.html`): giriş, rejim seçimi, mövzu, debat, panel, ayarlar, xülasə. 375px-də yoxlanıldı. İstifadəçi təsdiqi gözlənilir.
 - 2026-12-08: Stoa istiqaməti (3 istiqamətdən seçilmişdi) istifadəçiyə uyğun gəlmədi; birinci variant (referans üslubu) olduğu kimi bərpa edildi. Stoa və 3 istiqamət git tarixçəsindədir (commit `80ff04e`). İstifadəçi təsdiqi gözlənilir.
 - 2026-12-08: Birinci variant təsdiqləndi. Mərhələ 3: `src/ui/` (template, styles, app), `src/richtext.js` (təhlükəsiz markdown alt çoxluğu), `scripts/build-app.mjs` (tək fayl `dist/index.html` + saxta Claude ilə `dist/dev.html`). 51 test keçir. `dev.html`-də bütün axınlar yoxlanıldı (başlat, axın, göndər, dayandır, xəta+təkrar, geri al, yenidən yarat, model/effort dəyişmə, Panel səsləri, xülasə, XSS mətni, açıq/tünd tema, 375px). Artifact yayımlandı: https://claude.ai/artifact/KHJXhFchW5ggi5HfnmwZxm (slug `940b32ee-def2-4540-ada1-84aaf1f2f8f2`), `sample` declare olundu.
+- 2026-12-08: İstifadəçi real Claude ilə sınadı: "yaxşı işləyir". Xülasələr paneli əlavə olundu (`db` + `user`, yol `data/users/<id>/lists/summaries/<sessionId>`, yalnız sahibi görür). Qərarlar: üst paneldə "Xülasələr" düyməsi + say, kateqoriyalar alt-alta bölmələr, avtomatik saxlama (eyni sessiyanın yeni xülasəsi köhnəni əvəz edir), qutu başlığı = mövzu + rejim, dövr, tarix. `dev.html`-də saxta db ilə yoxlanıldı (saxlama, əvəzetmə, açıb-bağlama, silmə təsdiqi, yenidən yükləmədə qalma, db olmayanda izah). Yayımlandı (versiya `1796710429-02c0`).
 
 ## Növbəti addım
-Artifact-ı real Claude ilə sına (istifadəçi): ilk çağırışda icazə pəncərəsi çıxır. Pilot rejimlərin `checks`-ini yoxla (`docs/testing.md`): Sokratik, Şeytanın vəkili, Panel; model/effort seçiminin `modelApplied` ilə işlədiyini yoxla. Tapılan problemlərə görə: rejim davranışı → `modes/<id>.md`; UI → `src/ui/`. Sonra Mərhələ 5 (`db` tarixçə, `downloads` ilə `.md` ixracı). Yeniləmə: `npm run build` → `publish_files` (slug yuxarıda, `base_version` get_artifact-dan).
+İstifadəçi xülasələr panelini real Claude-da sınayır (ilk açılışda `db` üçün icazə soruşula bilər). Sonra istifadəçinin seçdiyi təkmilləşdirmələrə keç (təkliflər: söhbət tarixçəsi və davam etmə, rejim tövsiyəçisi, arqument xəritəsi, məşqçi rəyi, açıq suallara qayıdış, statistika, `.md` ixracı, səsli yazı). Yeniləmə: `npm run build` → `publish_files` (slug `940b32ee-def2-4540-ada1-84aaf1f2f8f2`, `base_version` get_artifact-dan); yeni capability lazımdırsa əvvəl `declare_capabilities`.
 
 ## Diqqət nöqtələri (işləyərkən yadda saxla)
 - İstifadəçi Azərbaycan dilində yazır; cavabları da Azərbaycan dilində ver.

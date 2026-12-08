@@ -45,6 +45,27 @@ const T = {
   copied: "Köçürüldü",
   copyManual: "Mətn seçildi, əl ilə köçür",
   backToSession: "Sessiyaya qayıt",
+  cancel: "Ləğv et",
+  // Xülasələr paneli
+  libCount: (n) => (n ? `${n} xülasə` : "Hələ xülasə yoxdur"),
+  libN: (n) => String(n),
+  libMeta: (mode, rounds, date) => [mode, Number.isFinite(rounds) && rounds > 0 ? `${rounds} dövr` : null, date].filter(Boolean).join(", "),
+  libEmpty: "Söhbəti “Bitir və xülasə” ilə bitirəndə xülasə burada, öz kateqoriyasında görünəcək.",
+  libPick: "Rejim seç",
+  libLoading: "Xülasələr yüklənir…",
+  libSlow: "Xülasələrə hələ çatmaq olmur. Görünənlər köhnə ola bilər.",
+  libOff: "Bu görünüşdə xülasələr saxlanmır: app-ı Claude-da, hesabına daxil olaraq aç.",
+  libError: "Xülasələri oxumaq alınmadı. Səhifəni sonra yenidən aç.",
+  libDel: "Sil",
+  libDelYes: "Bəli, sil",
+  libDelFail: "Silmək alınmadı. Bir az sonra yenidən cəhd et.",
+  otherCat: "Digər",
+  saving: "Xülasələrə əlavə olunur…",
+  saved: "Xülasələrə əlavə olundu.",
+  viewInLib: "Panelə bax",
+  saveFail: "Xülasələrə əlavə etmək alınmadı.",
+  saveFull: "Xülasə yeri doludur: paneldən köhnə xülasələri sil.",
+  saveOff: "Bu görünüşdə xülasələr saxlanmır.",
 };
 
 // ---------- Köməkçilər ----------
@@ -105,7 +126,7 @@ function renderRich(text) {
 // ---------- Məlumat və vəziyyət ----------
 const bundle = JSON.parse($("bundle").textContent);
 const groups = modesByCategory(bundle);
-const SCREENS = ["welcome", "modes", "topic", "session", "summary"];
+const SCREENS = ["welcome", "modes", "topic", "session", "summary", "library"];
 
 const SETTING_VALUES = {
   model: [null, ...MODELS.map((m) => m.id)],
@@ -131,12 +152,16 @@ const state = {
   switchTopic: null,
   settings: cleanSettings(store.get("settings")),
   session: null,
+  sessionId: null,
+  saveStatus: null, // null | saving | saved | failed | full | off
   pending: null,
   error: null,
   notice: null,
   marks: new Map(),
   setFrom: null,
 };
+
+const newId = () => (crypto.randomUUID ? crypto.randomUUID() : `s${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`);
 
 const inSession = () => (state.screen === "session" || state.screen === "summary") && state.session;
 const current = () => (inSession() ? state.session.settings : state.settings);
@@ -193,6 +218,220 @@ async function sampleProxy(input, opts = {}) {
   return s(input, opts);
 }
 
+// ---------- Xülasələr paneli (db: data/users/<id>/lists/summaries, yalnız sahibi görür) ----------
+const lib = { col: null, items: [], status: "init", open: new Set(), confirm: null, timer: null, ready: null, chain: Promise.resolve() };
+const MONTHS = ["yan", "fev", "mar", "apr", "may", "iyn", "iyl", "avq", "sen", "okt", "noy", "dek"];
+
+function fmtDate(ms) {
+  const d = new Date(Number(ms));
+  if (Number.isNaN(d.getTime())) return "";
+  const base = `${d.getDate()} ${MONTHS[d.getMonth()]}`;
+  return d.getFullYear() === new Date().getFullYear() ? base : `${base} ${d.getFullYear()}`;
+}
+
+async function useCap(name) {
+  try {
+    return (await window.claude?.use?.(name)) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+function initLibrary() {
+  lib.ready = (async () => {
+    const [db, user] = await Promise.all([useCap("db"), useCap("user")]);
+    let uid = null;
+    try {
+      uid = user ? await user.id() : null;
+    } catch {
+      uid = null;
+    }
+    if (!db || !uid) {
+      lib.status = "off";
+      return refreshLibrary();
+    }
+    try {
+      lib.col = db.collection(`data/users/${uid}/lists/summaries`);
+    } catch {
+      lib.status = "off";
+      return refreshLibrary();
+    }
+    lib.status = "loading";
+    lib.timer = setTimeout(() => {
+      if (lib.status === "loading") {
+        lib.status = "slow";
+        refreshLibrary();
+      }
+    }, 10000);
+    lib.col
+      .orderBy("updatedAt", "desc")
+      .limit(500)
+      .onSnapshot(
+        (snap) => {
+          lib.items = snap.docs.filter((d) => d.exists).map((d) => ({ ...d.data(), id: d.id }));
+          if (!snap.metadata?.fromCache) {
+            clearTimeout(lib.timer);
+            lib.status = "ready";
+          }
+          refreshLibrary();
+        },
+        () => {
+          clearTimeout(lib.timer);
+          lib.status = "error";
+          refreshLibrary();
+        },
+      );
+    refreshLibrary();
+  })();
+  return lib.ready;
+}
+
+function refreshLibrary() {
+  renderLibCount();
+  if (state.screen === "library") renderLibrary();
+  if (state.screen === "summary") renderSummaryBody();
+}
+
+function renderLibCount() {
+  const c = $("lib-count");
+  const n = lib.items.length;
+  c.textContent = String(n);
+  c.hidden = !n;
+}
+
+async function withRetry(fn) {
+  try {
+    return await fn();
+  } catch (e) {
+    if (e?.code !== "unavailable") throw e;
+    await new Promise((r) => setTimeout(r, 400 + Math.random() * 600));
+    return fn();
+  }
+}
+
+// Xülasə yaranan kimi saxlanır; eyni sessiyanın yeni xülasəsi köhnəni əvəz edir.
+function saveSummary() {
+  const s = state.session;
+  const id = state.sessionId;
+  if (!s?.summary || !id) return;
+  state.saveStatus = "saving";
+  refreshLibrary();
+  lib.chain = lib.chain.then(async () => {
+    await lib.ready;
+    if (!lib.col) {
+      state.saveStatus = "off";
+      return refreshLibrary();
+    }
+    const mode = bundle.modes[s.modeId];
+    const now = Date.now();
+    const prev = lib.items.find((i) => i.id === id);
+    const doc = {
+      v: 1,
+      modeId: s.modeId,
+      category: mode.category,
+      topic: s.topic.slice(0, 2000),
+      rounds: s.messages.filter((m) => m.role === "assistant").length,
+      summary: s.summary,
+      language: s.settings.language,
+      createdAt: Number(prev?.createdAt) || now,
+      updatedAt: now,
+    };
+    try {
+      await withRetry(() => lib.col.doc(id).set(doc));
+      if (state.sessionId === id) state.saveStatus = "saved";
+    } catch (e) {
+      if (state.sessionId === id) state.saveStatus = e?.code === "quota_exceeded" ? "full" : "failed";
+    }
+    refreshLibrary();
+  });
+}
+
+async function deleteEntry(id) {
+  lib.confirm = null;
+  lib.open.delete(id);
+  try {
+    await withRetry(() => lib.col.doc(id).delete());
+  } catch {
+    const note = $("lib-note");
+    note.textContent = T.libDelFail;
+    note.hidden = false;
+  }
+  renderLibrary();
+}
+
+async function copyText(text, btn, fallbackNode) {
+  const label = btn.textContent;
+  try {
+    await navigator.clipboard.writeText(text);
+    btn.textContent = T.copied;
+  } catch {
+    if (fallbackNode) getSelection()?.selectAllChildren(fallbackNode);
+    btn.textContent = T.copyManual;
+  }
+  setTimeout(() => (btn.textContent = label), 2200);
+}
+
+function entryBlock(it) {
+  const mode = bundle.modes[it.modeId];
+  const body = h("div", { class: "rich" }, renderRich(String(it.summary ?? "")));
+  const d = h("details", { class: "entry", "data-id": it.id, open: lib.open.has(it.id) });
+  d.addEventListener("toggle", () => (d.open ? lib.open.add(it.id) : lib.open.delete(it.id)));
+  const acts =
+    lib.confirm === it.id
+      ? [
+          h("button", { type: "button", class: "danger", onclick: () => deleteEntry(it.id) }, T.libDelYes),
+          h("button", { type: "button", onclick: () => ((lib.confirm = null), renderLibrary()) }, T.cancel),
+        ]
+      : [
+          h("button", { type: "button", onclick: (e) => copyText(String(it.summary ?? ""), e.currentTarget, body) }, T.copy),
+          h("button", { type: "button", class: "danger", onclick: () => ((lib.confirm = it.id), renderLibrary()) }, T.libDel),
+        ];
+  d.append(
+    h(
+      "summary",
+      {},
+      h("span", { class: "t", text: String(it.topic ?? "") }),
+      h("span", { class: "chev" }, icon("i-chev")),
+      h("span", { class: "m", text: T.libMeta(mode?.name.az ?? String(it.modeId ?? ""), Number(it.rounds), fmtDate(it.updatedAt)) }),
+    ),
+    h("div", { class: "body" }, body, h("div", { class: "acts" }, acts)),
+  );
+  return d;
+}
+
+function renderLibrary() {
+  const items = lib.items;
+  $("lib-sub").textContent = lib.status === "off" ? "" : T.libCount(items.length);
+  const note = $("lib-note");
+  const msg = { off: T.libOff, error: T.libError, slow: T.libSlow }[lib.status];
+  note.hidden = !msg;
+  if (msg) note.textContent = msg;
+  const list = $("lib-list");
+  if ((lib.status === "init" || lib.status === "loading") && !items.length) {
+    return list.replaceChildren(h("p", { class: "thinking lib-wait" }, h("span", { class: "spin", "aria-hidden": "true" }), T.libLoading));
+  }
+  if (!items.length) {
+    return list.replaceChildren(
+      lib.status === "off" ? "" : h("div", { class: "lib-empty" }, h("p", { text: T.libEmpty }), h("button", { type: "button", class: "lib-btn", onclick: () => go("modes") }, T.libPick)),
+    );
+  }
+  const catOf = (it) => bundle.modes[it.modeId]?.category ?? it.category;
+  const known = new Set(groups.map((g) => g.id));
+  const sections = [...groups.map((g) => ({ name: g.name.az, list: items.filter((it) => catOf(it) === g.id) })), { name: T.otherCat, list: items.filter((it) => !known.has(catOf(it))) }].filter(
+    (x) => x.list.length,
+  );
+  list.replaceChildren(
+    ...sections.map((sec) => h("section", { class: "lib-sec" }, h("h2", {}, sec.name, h("span", { text: T.libN(sec.list.length) })), h("div", { class: "lib-group" }, sec.list.map(entryBlock)))),
+  );
+}
+
+function openLibraryAt(id) {
+  if (id) lib.open.add(id);
+  go("library");
+  if (id) list$entry(id)?.scrollIntoView({ block: "nearest" });
+}
+const list$entry = (id) => [...$("lib-list").querySelectorAll("details.entry")].find((d) => d.dataset.id === id);
+
 // ---------- Ekranlar ----------
 function go(name, { focus = true } = {}) {
   state.screen = name;
@@ -207,6 +446,7 @@ function render() {
   else if (state.screen === "topic") renderTopic();
   else if (state.screen === "session") renderSession();
   else if (state.screen === "summary") renderSummary();
+  else if (state.screen === "library") renderLibrary();
 }
 
 function refreshNotes() {
@@ -271,6 +511,7 @@ function renderModes() {
   const r = $("resume");
   r.hidden = !(s && s.messages.length > 1);
   if (!r.hidden) $("resume-text").textContent = T.resume(bundle.modes[s.modeId].name.az, s.topic);
+  renderLibCount();
   refreshNotes();
 }
 
@@ -311,7 +552,7 @@ function startSession(e) {
     note.hidden = false;
     return;
   }
-  Object.assign(state, { session: s, switchTopic: null, topicDraft: "", marks: new Map(), error: null, notice: null });
+  Object.assign(state, { session: s, sessionId: newId(), saveStatus: null, switchTopic: null, topicDraft: "", marks: new Map(), error: null, notice: null });
   $("msg").value = "";
   autosize();
   go("session", { focus: false });
@@ -487,6 +728,7 @@ async function runCall(kind, arg) {
     else r = await s.wrapUp(opts);
     state.pending = null;
     state.notice = noticeFor(r);
+    if (kind === "wrap") saveSummary();
   } catch (err) {
     state.pending = null;
     const k = err?.code === "unavailable" ? "unavailable" : classifyError(err);
@@ -552,20 +794,23 @@ function renderSummaryBody() {
   $("sum-copy").hidden = !!p || !s.summary;
   $("sum-new").hidden = !!p;
   $("sum-back").textContent = p ? T.stop : T.backToSession;
+  const st = p ? null : state.saveStatus;
+  const link = (label, fn) => h("button", { type: "button", onclick: fn }, label);
+  const parts = {
+    saving: [T.saving],
+    saved: [T.saved, link(T.viewInLib, () => openLibraryAt(state.sessionId))],
+    failed: [T.saveFail, link(T.retry, saveSummary)],
+    full: [T.saveFull, link(T.viewInLib, () => openLibraryAt(null))],
+    off: [T.saveOff],
+  }[st] ?? [];
+  const sn = $("sum-save");
+  sn.replaceChildren(...parts.map((x) => (typeof x === "string" ? h("span", { text: x }) : x)));
+  sn.hidden = !parts.length;
 }
 
-async function copySummary() {
+function copySummary() {
   const text = state.session?.summary;
-  const b = $("sum-copy");
-  if (!text) return;
-  try {
-    await navigator.clipboard.writeText(text);
-    b.textContent = T.copied;
-  } catch {
-    getSelection()?.selectAllChildren($("sum-body"));
-    b.textContent = T.copyManual;
-  }
-  setTimeout(() => (b.textContent = T.copy), 2200);
+  if (text) copyText(text, $("sum-copy"), $("sum-body"));
 }
 
 function leaveSummary() {
@@ -574,7 +819,7 @@ function leaveSummary() {
 }
 
 function newSession() {
-  Object.assign(state, { session: null, switchTopic: null, error: null, notice: null });
+  Object.assign(state, { session: null, sessionId: null, saveStatus: null, switchTopic: null, error: null, notice: null });
   go("modes");
 }
 
@@ -657,6 +902,8 @@ function bind() {
     go("modes");
   });
   $("resume").addEventListener("click", () => go("session"));
+  $("lib-btn").addEventListener("click", () => go("library"));
+  $("lib-back").addEventListener("click", () => go("modes"));
   $("topic-back").addEventListener("click", () => go("modes"));
   $("topic-input").addEventListener("input", (e) => (state.topicDraft = e.target.value));
   $("topic-example").addEventListener("click", () => {
@@ -739,6 +986,7 @@ function snapshot() {
     msgDraft: $("msg").value,
     settings: state.settings,
     session: state.session ? state.session.serialize() : null,
+    sessionId: state.sessionId,
   };
 }
 
@@ -752,6 +1000,7 @@ function start(data) {
   if (d.session) {
     try {
       state.session = restoreSession({ bundle, sample: sampleProxy, data: d.session });
+      state.sessionId = typeof d.sessionId === "string" && /^[\w-]{6,80}$/.test(d.sessionId) ? d.sessionId : newId();
     } catch {
       state.session = null;
     }
@@ -768,6 +1017,7 @@ function start(data) {
   go(screen, { focus: false });
   autosize();
   getSample();
+  initLibrary();
   try {
     window.claude?.hot?.snapshot?.(snapshot);
   } catch {

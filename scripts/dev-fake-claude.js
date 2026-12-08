@@ -36,5 +36,44 @@
     return { text: out, truncated: /uzun/i.test(last), modelApplied: opts.model ?? null };
   }
 
-  window.claude = { use: async (name) => (name === "sample" ? fakeSample : null) };
+  // Saxta db (localStorage-da, "agora.fakedb"): yalnız app-ın istifadə etdiyi hissə. ?nodb → db yoxdur.
+  const KEY = "agora.fakedb";
+  let docs = {};
+  try { docs = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { docs = {}; }
+  const listeners = new Set();
+  const persist = () => {
+    try { localStorage.setItem(KEY, JSON.stringify(docs)); } catch { /* yox */ }
+    setTimeout(() => listeners.forEach((fn) => fn()), 30);
+  };
+  const meta = { fromCache: false, hasPendingWrites: false };
+  const snap = (path) => ({ id: path.split("/").pop(), exists: path in docs, data: () => (path in docs ? Object.freeze({ ...docs[path] }) : undefined), metadata: meta });
+  const docRef = (path) => ({
+    id: path.split("/").pop(),
+    path,
+    get: async () => snap(path),
+    set: async (d) => { docs[path] = JSON.parse(JSON.stringify(d)); persist(); },
+    update: async (d) => { if (!(path in docs)) throw Object.assign(new Error("missing"), { code: "invalid_argument" }); Object.assign(docs[path], d); persist(); },
+    delete: async () => { delete docs[path]; persist(); },
+  });
+  const query = (path, order, lim) => {
+    const run = () => {
+      let list = Object.keys(docs).filter((p) => p.startsWith(path + "/") && !p.slice(path.length + 1).includes("/")).map(snap);
+      if (order) list.sort((a, b) => { const x = a.data()[order[0]], y = b.data()[order[0]]; return (x < y ? -1 : x > y ? 1 : 0) * (order[1] === "desc" ? -1 : 1); });
+      if (lim) list = list.slice(0, lim);
+      return { docs: list, size: list.length, empty: !list.length, metadata: meta, docChanges: () => [] };
+    };
+    return {
+      path,
+      orderBy: (f, dir = "asc") => query(path, [f, dir], lim),
+      limit: (n) => query(path, order, n),
+      get: async () => run(),
+      onSnapshot: (next) => { const fn = () => next(run()); listeners.add(fn); setTimeout(fn, 200); return () => listeners.delete(fn); },
+      doc: (id) => docRef(`${path}/${id}`),
+    };
+  };
+  const fakeDb = { collection: (p) => query(p), doc: (p) => docRef(p) };
+  const fakeUser = { id: async () => "dev-user", isOwner: async () => true };
+  const noDb = location.search.includes("nodb");
+  const caps = { sample: fakeSample, db: noDb ? null : fakeDb, user: noDb ? null : fakeUser };
+  window.claude = { use: async (name) => caps[name] ?? null };
 })();

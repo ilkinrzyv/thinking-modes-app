@@ -198,6 +198,41 @@ button:disabled{cursor:default;opacity:.45}
 .actions button[hidden]{display:none}
 .actions .new{margin-left:auto;background:var(--coral);border-color:var(--coral);color:var(--on-coral);font-weight:600}
 
+.save-note{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin-top:16px;font-size:13px;color:var(--mute-d)}
+.save-note[hidden]{display:none}
+.save-note button{min-height:36px;color:var(--cream);text-decoration:underline;text-underline-offset:3px;font:500 13px var(--text)}
+
+/* Xülasələr paneli */
+.lib-btn{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 12px 0 14px;border:1px solid var(--line-2);border-radius:999px;background:var(--paper);font:500 13px var(--text);white-space:nowrap}
+.lib-btn .count{min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--coral);color:var(--on-coral);font:600 12px/22px var(--text);text-align:center}
+.lib-btn .count[hidden]{display:none}
+.lib{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px 14px max(24px,env(safe-area-inset-bottom))}
+.lib-sec{margin-top:20px}
+.lib-sec h2{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:0 8px 9px;font:300 22px/1.1 var(--display)}
+.lib-sec h2 span{font:500 12.5px var(--text);color:var(--mute)}
+.lib-group{background:var(--coal);color:var(--cream);border-radius:22px;padding:2px 18px}
+.entry{border-bottom:1px solid var(--line-d)}
+.entry:last-child{border-bottom:0}
+.entry>summary{list-style:none;display:grid;grid-template-columns:minmax(0,1fr) 28px;gap:5px 10px;align-items:start;min-height:44px;padding:15px 0 14px;cursor:pointer}
+.entry>summary::-webkit-details-marker{display:none}
+.entry>summary:focus-visible{outline-offset:4px;border-radius:6px}
+.entry .t{font:300 21px/1.12 var(--display);overflow-wrap:anywhere}
+.entry .m{grid-column:1;font-size:12.5px;color:var(--mute-d)}
+.entry .chev{grid-column:2;grid-row:1/span 2;display:grid;place-items:center;width:28px;height:28px;border:1px solid var(--line-d);border-radius:50%;transition:transform .2s}
+.entry .chev svg{width:11px;height:7px}
+.entry[open] .chev{transform:rotate(180deg)}
+.entry .body{padding:0 0 16px}
+.entry .rich{font-size:14.5px}
+.entry .rich h4{margin-top:14px;font:400 17px/1.15 var(--display);color:var(--coral-l)}
+.entry .rich h4:first-child{margin-top:0}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.acts button{min-height:40px;padding:0 15px;border:1px solid var(--line-d);border-radius:999px;font:500 13px var(--text)}
+.acts .danger{border-color:var(--coral-l);color:var(--coral-l)}
+.lib-empty{display:grid;justify-items:start;gap:16px;margin:26px 10px;font-size:15px;line-height:1.5;max-width:32ch}
+.lib-wait{margin:26px 10px;color:var(--mute)}
+.lib-wait .spin{color:var(--ink)}
+@media (prefers-reduced-motion:reduce){.entry .chev{transition:none}}
+
 /* Ayarlar */
 .scrim{position:absolute;inset:0;z-index:20;background:rgba(40,34,30,.45)}
 .scrim[hidden]{display:none}

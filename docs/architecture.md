@@ -38,10 +38,14 @@ Birinci user mesajı = `preamble` + `MODE` (rejim promptu) + (çoxsəslidirsə `
 ## Çoxsəsli çıxış
 `panel` və `persona-debate` cavabları `<voice name="Ad">…</voice>` teqləri ilə gəlir; moderator həmişə `name="Moderator"` (app tərcümə edir). `parseVoices(text)` axın zamanı yarımçıq teqləri də düzgün işləyir.
 
-## Məlumat modeli (qaralama, `db` qaydalarını oxuyub təsdiqlə)
+## Məlumat modeli
+Xülasələr (hazır): `db.collection("data/users/" + await user.id() + "/lists/summaries")`, sənəd id = sessiya id (`crypto.randomUUID`). `data/users/<id>/` platformada şəxsidir: başqa baxan, sahib də daxil, oxuya bilmir.
 ```
-session { id, modeId, topic, settings{intensity,length,language}, messages[{role,content}], summary, createdAt, updatedAt }
+summary { v:1, modeId, category, topic, rounds, summary, language, createdAt, updatedAt }   // ms
 ```
+Oxuma: bir dəfə `orderBy("updatedAt","desc").limit(500).onSnapshot(...)`, 10 s gözləmə taymeri. Yazma: `doc(id).set()` (xülasədən sonra), `doc(id).delete()`; `unavailable` olanda bir dəfə təkrar. `db` və ya `user.id()` null → panel izah göstərir, saxlama "saxlanmır" deyir.
+
+Sessiyanın özü (sonra): `session.serialize()` → `{ v, modeId, topic, settings, messages[], summary }`, `restoreSession({ bundle, sample, data })` bərpa edir.
 `session.serialize()` bunu verir, `restoreSession({ bundle, sample, data })` bərpa edir. Məxfilik: `db` sətirlərini kimlərin oxuya biləcəyini qərarlaşdır (şəxsi tarixçə = yalnız sahibi).
 
 ## Qiymət və keyfiyyət
@@ -52,6 +56,6 @@ session { id, modeId, topic, settings{intensity,length,language}, messages[{role
 ## Build
 `npm run build` (`scripts/build-app.mjs`): `src/ui/template.html` içinə `styles.css`, bundle JSON (`<` → `<`) və bir IIFE skript (`engine.js` + `richtext.js` + `ui/app.js`, import/export silinir) yazılır → `dist/index.html`. `dist/dev.html` eynidir, üstəlik `scripts/dev-fake-claude.js` (saxta `window.claude`) ilə: lokal sınaq üçün, yayımlanmır.
 
-Yayım: `publish_files` (`dist/index.html` → `index.html`), sonra yalnız yeni capability lazım olanda `declare_capabilities`. Artifact: https://claude.ai/artifact/KHJXhFchW5ggi5HfnmwZxm (slug `940b32ee-def2-4540-ada1-84aaf1f2f8f2`), declare: `{ sample: {} }`.
+Yayım: `publish_files` (`dist/index.html` → `index.html`), sonra yalnız yeni capability lazım olanda `declare_capabilities`. Artifact: https://claude.ai/artifact/KHJXhFchW5ggi5HfnmwZxm (slug `940b32ee-def2-4540-ada1-84aaf1f2f8f2`), declare: `{ sample: {}, db: {}, user: {} }` (yeni capability: əvvəl declare, sonra kodu yayımla).
 
 UI faktları: tema `data-theme` ilə görünüşdən gəlir (öz keçid yoxdur); `claude.hot.snapshot` sessiyanı yenidən yayımlamada saxlayır; brauzer yaddaşı (`agora.*`) yalnız ayarlar, seçilmiş qrup və "giriş görüldü" üçündür.

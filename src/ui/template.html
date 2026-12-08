@@ -42,7 +42,7 @@
   <section id="s-modes" class="screen" hidden>
     <span class="deco fill" style="width:210px;height:210px;right:-90px;top:215px"></span>
     <span class="deco ring" style="width:150px;height:150px;right:40px;top:96px"></span>
-    <header class="top"><span class="wordmark">Agora</span></header>
+    <header class="top"><span class="wordmark">Agora</span><button type="button" class="lib-btn" id="lib-btn">Xülasələr <span class="count" id="lib-count" hidden></span></button></header>
     <div class="head">
       <h1 tabindex="-1">Rejim seç</h1>
       <p class="sub" id="modes-sub"></p>
@@ -116,12 +116,27 @@
     </div>
     <div class="sheet sum">
       <div class="rich" id="sum-body" aria-live="polite"></div>
+      <p class="save-note" id="sum-save" role="status" hidden></p>
       <div class="actions">
         <button type="button" id="sum-copy">Köçür</button>
         <button type="button" id="sum-back">Sessiyaya qayıt</button>
         <button type="button" class="new" id="sum-new">Yeni sessiya</button>
       </div>
     </div>
+  </section>
+
+  <section id="s-library" class="screen" hidden>
+    <span class="deco fill" style="width:160px;height:160px;right:-80px;top:-70px"></span>
+    <span class="deco ring" style="width:120px;height:120px;right:-30px;top:20px"></span>
+    <header class="top">
+      <span class="left"><button type="button" class="back" id="lib-back" aria-label="Rejimlərə qayıt"><svg aria-hidden="true"><use href="#i-back"/></svg></button><span class="title-sm">Rejimlər</span></span>
+    </header>
+    <div class="head">
+      <h1 tabindex="-1">Xülasələr</h1>
+      <p class="sub" id="lib-sub"></p>
+    </div>
+    <p class="ai-note" id="lib-note" hidden></p>
+    <div class="lib" id="lib-list"></div>
   </section>
 
   <div class="scrim" id="scrim" hidden></div>
