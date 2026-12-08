@@ -1,11 +1,11 @@
 # Layihə planı: Düşüncə rejimləri app-ı (iş adı)
 
 ## Məqsəd
-İstifadəçinin öz düşüncəsini itiləməsi üçün 17 müzakirə/düşüncə rejimi olan app. Rejim seçilir, mövzu yazılır, bütün müzakirə app-ın içində gedir. App Claude-un içində artifact kimi işləyir və cavabları `sample` capability ilə alır (söhbət pəncərəsində yox).
+İstifadəçinin öz düşüncəsini itiləməsi üçün 21 müzakirə/düşüncə rejimi olan app. Rejim seçilir, mövzu yazılır, bütün müzakirə app-ın içində gedir. App Claude-un içində artifact kimi işləyir və cavabları `sample` capability ilə alır (söhbət pəncərəsində yox).
 
 ## Qərarlar (artıq qəbul olunub)
 - Platforma: Claude artifact (HTML səhifə). Claude çağırışı: `sample`. Yaddaş: `db` + `user` (tarixçə üçün, sonra).
-- 17 rejim (aşağıdakı cədvəl). Rejim = məlumat: `modes/<id>.md`. Yeni rejim əlavə etmək = bir fayl + `_index.json`-a bir sətir.
+- 21 rejim, 5 qrup (aşağıdakı cədvəl). Rejim = məlumat: `modes/<id>.md`. Yeni rejim əlavə etmək = bir fayl + `_index.json`-a bir sətir.
 - İnterfeys birbaşa qurulmur. Əvvəl Claude Code istifadəçi ilə UI-ı müzakirə edir (istifadəçinin öz təklifləri olacaq). Müzakirə seçimlərlə və əvvəlcə nümunələr göstərilməklə aparılır.
 - Vizual dizayn `frontend-design` skill ilə icra olunur (qərarlar bağlandıqdan sonra).
 - Token qənaəti üçün UI-dan asılı olmayan hər şey artıq hazırdır: plan, rejim promptları, mühərrik, testlər.
@@ -48,7 +48,7 @@ Tier dəyərləri başlanğıcdır; real sınaqdan sonra dəyişdir.
 - [x] 1. UI müzakirəsi (`docs/ui-discussion.md` protokolu) → `design/decisions.md`
 - [x] 2. Vizual istiqamət: istifadəçi referans üslubu seçdi → `frontend-design` ilə nümunə ekranlar (`design/mockups/agora-screens.html`), təsdiqləndi
 - [x] 3. Skelet: bundle → artifact (`index.html`), işləyən sessiya. Pilot rejimlər (QA fokusu): Sokratik, Şeytanın vəkili, Panel
-- [~] 4. Bütün 17 rejim + xülasə (wrapUp) + parametrlər: kodda hazırdır (UI generikdir, 17-si açıqdır); real Claude ilə yoxlanmayıb
+- [~] 4. Bütün 21 rejim + xülasə (wrapUp) + parametrlər: kodda hazırdır (UI generikdir, 21-i açıqdır); real Claude ilə yoxlanmayıb
 - [x] 5. Yaddaş (`db`): xülasələr paneli (kateqoriyalar, axtarış, statistika), söhbətlər paneli (bitməmiş söhbətlər, davam etmə), məşqçi rəyi + ballar, növbəti suallardan yeni söhbət. Qalır: `.md` ixracı (`downloads`)
 - [ ] 6. QA: hər rejim üçün `checks` (`docs/testing.md`). 2026-12-08: istifadəçi avtomatik yoxlama ekranını istəmədi; QA yalnız istifadəçinin öz istifadəsindən gələn rəylə aparılır
 - [~] 7. Yayım: artifact yayımlandı, `sample` declare olundu (contract 0.2.107). Real Claude ilə mobil yoxlama qalır

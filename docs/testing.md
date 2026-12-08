@@ -22,5 +22,5 @@
 
 ## Qəbul meyarı (v1)
 - `npm test` yaşıl.
-- 17 rejimin hər birində bütün `checks` ən az bir normal mövzuda keçir.
+- 21 rejimin hər birində bütün `checks` ən az bir normal mövzuda keçir.
 - Mobil ölçüdə sessiya başlayır, cavab axınla gəlir, xülasə alınır, tarixçədən davam edilir.
