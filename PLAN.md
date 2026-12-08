@@ -1,11 +1,11 @@
 # Layihə planı: Düşüncə rejimləri app-ı (iş adı)
 
 ## Məqsəd
-İstifadəçinin öz düşüncəsini itiləməsi üçün 21 müzakirə/düşüncə rejimi olan app. Rejim seçilir, mövzu yazılır, bütün müzakirə app-ın içində gedir. App Claude-un içində artifact kimi işləyir və cavabları `sample` capability ilə alır (söhbət pəncərəsində yox).
+İstifadəçinin öz düşüncəsini itiləməsi üçün 29 müzakirə/düşüncə rejimi olan app. Rejim seçilir, mövzu yazılır, bütün müzakirə app-ın içində gedir. App Claude-un içində artifact kimi işləyir və cavabları `sample` capability ilə alır (söhbət pəncərəsində yox).
 
 ## Qərarlar (artıq qəbul olunub)
 - Platforma: Claude artifact (HTML səhifə). Claude çağırışı: `sample`. Yaddaş: `db` + `user` (tarixçə üçün, sonra).
-- 21 rejim, 5 qrup (aşağıdakı cədvəl). Rejim = məlumat: `modes/<id>.md`. Yeni rejim əlavə etmək = bir fayl + `_index.json`-a bir sətir.
+- 29 rejim, 7 qrup (aşağıdakı cədvəl) + 6 zəncir (`chains/chains.json`, `docs/chains.md`). Rejim = məlumat: `modes/<id>.md`. Yeni rejim əlavə etmək = bir fayl + `_index.json`-a bir sətir.
 - İnterfeys birbaşa qurulmur. Əvvəl Claude Code istifadəçi ilə UI-ı müzakirə edir (istifadəçinin öz təklifləri olacaq). Müzakirə seçimlərlə və əvvəlcə nümunələr göstərilməklə aparılır.
 - Vizual dizayn `frontend-design` skill ilə icra olunur (qərarlar bağlandıqdan sonra).
 - Token qənaəti üçün UI-dan asılı olmayan hər şey artıq hazırdır: plan, rejim promptları, mühərrik, testlər.
@@ -38,8 +38,18 @@
 | 19 | second-order | İkinci dərəcəli düşüncə | decision | qərar | – | complex |
 | 20 | six-hats | Altı papaq | decision | məsələ / qərar | – | default |
 | 21 | first-principles | First principles | decision | problem / "belədir" qəbulu | – | default |
+| 22 | judge | Hakim | challenge | mübahisə (bir tərəfin hesabı) | – | complex |
+| 23 | belief-update | İnamı yenilə | inquiry | inam + faiz | – | complex |
+| 24 | ruthless-competition | Amansız rəqabət | decision | rəqabət / mübarizə | – | default |
+| 25 | hard-conversation | Çətin söhbət | practice | söhbət + qarşı tərəf | – | default |
+| 26 | interviewer | Müsahibəçi | practice | vəzifə + təcrübə | – | default |
+| 27 | defense-committee | Müdafiə komissiyası | practice | iş (mövzu, iddia, metod) | bəli | complex |
+| 28 | mentor | Mentor | self | məqsəd / vəziyyət | – | default |
+| 29 | future-self | Gələcək özün | self | qərar + iki yol | – | default |
 
-Kateqoriyalar (2026-12-08, klassik-akademik adlar; tab adı mötərizədə): challenge = Tənqid və sınaq (Tənqid); inquiry = İdrak və öyrənmə (İdrak); philosophy = Fəlsəfə və dialektika (Fəlsəfə); creative = Yaradıcılıq və aydınlıq (Yaradıcılıq); decision = Qərar və planlama (Strategiya).
+Cədvəldə nömrə əlavə olunma sırasıdır; kataloq sırası `modes/_index.json`-dadır.
+
+Kateqoriyalar (klassik-akademik adlar; tab adı mötərizədə): challenge = Tənqid və sınaq (Tənqid); inquiry = İdrak və öyrənmə (İdrak); philosophy = Fəlsəfə və dialektika (Fəlsəfə); creative = Yaradıcılıq və aydınlıq (Yaradıcılıq); decision = Qərar və planlama (Strategiya); practice = Simulyasiya və məşq (Simulyasiya); self = Özünüdərk və inkişaf (Özünüdərk).
 Hər rejimin kartında iki izah sətri var: `when.az` ("Nə vaxt") və `gain.az` ("Nə alırsan"), hər biri ≤70 simvol.
 Tier dəyərləri başlanğıcdır; real sınaqdan sonra dəyişdir.
 
@@ -48,7 +58,7 @@ Tier dəyərləri başlanğıcdır; real sınaqdan sonra dəyişdir.
 - [x] 1. UI müzakirəsi (`docs/ui-discussion.md` protokolu) → `design/decisions.md`
 - [x] 2. Vizual istiqamət: istifadəçi referans üslubu seçdi → `frontend-design` ilə nümunə ekranlar (`design/mockups/agora-screens.html`), təsdiqləndi
 - [x] 3. Skelet: bundle → artifact (`index.html`), işləyən sessiya. Pilot rejimlər (QA fokusu): Sokratik, Şeytanın vəkili, Panel
-- [~] 4. Bütün 21 rejim + xülasə (wrapUp) + parametrlər: kodda hazırdır (UI generikdir, 21-i açıqdır); real Claude ilə yoxlanmayıb
+- [~] 4. Bütün 29 rejim + xülasə (wrapUp) + parametrlər: kodda hazırdır (UI generikdir, 29-u açıqdır); real Claude ilə yoxlanmayıb
 - [x] 5. Yaddaş (`db`): xülasələr paneli (kateqoriyalar, axtarış, statistika), söhbətlər paneli (bitməmiş söhbətlər, davam etmə), məşqçi rəyi + ballar, növbəti suallardan yeni söhbət. Qalır: `.md` ixracı (`downloads`)
 - [ ] 6. QA: hər rejim üçün `checks` (`docs/testing.md`). 2026-12-08: istifadəçi avtomatik yoxlama ekranını istəmədi; QA yalnız istifadəçinin öz istifadəsindən gələn rəylə aparılır
 - [~] 7. Yayım: artifact yayımlandı, `sample` declare olundu (contract 0.2.107). Real Claude ilə mobil yoxlama qalır
@@ -67,9 +77,14 @@ Tier dəyərləri başlanğıcdır; real sınaqdan sonra dəyişdir.
 - 2026-12-08: İstifadəçi seçdi (təkliflər 1 və 3): **arqument xəritəsi** və **mərhələ göstəricisi** (qərarlar D6, D7). Xəritə: xülasə ilə birlikdə (əlavə çağırış yox), ağac görünüşü, 10 mübahisə rejimində; `_common.md` `mapFormat` + rejimdə `map.root/branch/end.az` və `## map`; `parseWrapUp` artıq `map` qaytarır; xülasə ekranı, Xülasələr paneli və Köçür mətni. Mərhələ: 7 rejimdə `## stages` ("english = Ad: izah"), `_common.md` `stageFormat`; model hər cavabın sonunda `<stage n="K"/>` yazır, ekranda gizlənir (`splitStage`, `currentStage`); mövzu sətrinin altında hissəli zolaq + "Hamısı" pəncərəsi. Saxta Claude da işarə və xəritə göndərir. 65 test. `dev.html`-də 375px, açıq/tünd tema yoxlanıldı. Yayımlandı (versiya `1796713444-9ec8`).
 - 2026-12-08: API sualı: Claude içində qalanda (artifact, istəsə desktop app kimi quraşdırma) API lazım deyil; müstəqil app üçün Claude API + server + giriş + öz baza lazımdır (təxmini xərc cavabda verildi). İstifadəçi hələ yol seçməyib.
 - 2026-12-08: Yeni qrup **Qərar və planlama** (`decision`): Pre-mortem, Inversion, İkinci dərəcəli düşüncə, Altı papaq (yeni) + First principles (inquiry-dən köçdü). Hamısında mərhələ zolağı; ilk üçündə xəritə. Altı papaq növbə ilə (hər dövr bir papaq, 6 mərhələ). Pre-mortem Red team-dən fərqlənsin deyə Red team-in "Nə vaxt" sətri dəyişdi (kənardan hücum). Qrup adları klassik-akademik üsluba qayıtdı (istifadəçi: "daha ciddi və cəlbedici"); 5 tab 375px-də bir sıraya sığsın deyə tab boşluqları azaldıldı. 21 rejim, 65 test. Yayımlandı (versiya `1796715815-a70b`).
+- 2026-12-09: **Paket 2 birləşdirildi** (`PLAN-ADDITIONS.md` 4-cü bölmə). 7 yeni rejim: Hakim (challenge), İnamı yenilə (inquiry), Çətin söhbət, Müsahibəçi, Müdafiə komissiyası (yeni `practice` = Simulyasiya və məşq), Mentor, Gələcək özün (yeni `self` = Özünüdərk və inkişaf). Əlavə olaraq istifadəçinin göndərdiyi **Amansız rəqabət** (`strategy` → bizdə `decision`; `notice.az` bundle-da var, UI hələ göstərmir). Zəncir: `src/chain.js`, `chains/chains.json` (6 zəncir), `scripts/build-chains.mjs`, `npm run build:chains`, `docs/chains.md`. Uyğunlaşdırma: 8 kart sətri ≤70 simvola qısaldıldı; baton və hesabat mətnində xülasədən `<coach>`/`<next>`/`<map>`/`<stage>` atılır (`parseWrapUp(...).body`); testlərdə sabit saylar `EXPECTED_ORDER.length`-dən hesablanır; order kateqoriyaya görə qruplaşıb (test var). 29 rejim, 7 qrup, 96 test, hər üç build yaşıl. `dev.html`-də 375px yoxlanıldı (7 tab iki sırada, Müdafiə komissiyası səsləri). Artifact yayımlanmayıb.
 
 ## Növbəti addım
-İstifadəçi real Claude-da sınayır: yeni **Qərar və planlama** rejimləri (Pre-mortem, Inversion, İkinci dərəcəli düşüncə, Altı papaq), kart izahları, **arqument xəritəsi** (xülasədə `<map>` düzgün gəlirmi, budaqlar dəqiqdirmi) və **mərhələ göstəricisi** (model `<stage>` işarəsini hər cavabda yazırmı, mərhələ düzgün irəliləyirmi). Problem olarsa əvvəl `modes/_common.md` (`stageFormat`, `mapFormat`) və rejimin `## stages` / `## map` hissəsinə bax. Qalan təkliflər (istifadəçi hələ seçməyib): mövzu ekranındakı izahları sadələşdirmək, səsli yazı (`dictation`). Yeniləmə: `npm run build` → `publish_files` (slug `940b32ee-def2-4540-ada1-84aaf1f2f8f2`, `base_version` get_artifact-dan).
+1. **Artifact-ı yeniləmək** (istifadəçi təsdiqi gözlənilir): yeni 8 rejim real Claude-da sınansın deyə. Sonra `PLAN-ADDITIONS.md` 7-ci bölmədəki əl sınaqları (zəncirlərdən başqa, onların UI-ı yoxdur); nəticə `docs/testing.md`-ə.
+2. **UI müzakirəsi** (`PLAN-ADDITIONS.md` 10-cu bölmə, `docs/ui-discussion.md` protokolu): zəncir bölməsi və addım göstəricisi, simulyatorlarda "Rolu tərk et və rəy ver" (= mövcud `wrapUp`) və `(coach)`/`(rəy)` fasiləsi, Müdafiə komissiyasının 4 səsi, `notice` qeydi (Amansız rəqabət; Hakim, Mentor, Gələcək özün üçün lazımdırmı). Qərarlar bağlanmamış UI kodu yazılmır.
+3. Təklif (seçilməyib): Mentor (GROW, 4 mərhələ) və Hakim üçün mərhələ zolağı, Hakim üçün arqument xəritəsi.
+
+Əvvəlki sınaq siyahısı (hələ qüvvədədir): yeni **Qərar və planlama** rejimləri (Pre-mortem, Inversion, İkinci dərəcəli düşüncə, Altı papaq), kart izahları, **arqument xəritəsi** (xülasədə `<map>` düzgün gəlirmi, budaqlar dəqiqdirmi) və **mərhələ göstəricisi** (model `<stage>` işarəsini hər cavabda yazırmı, mərhələ düzgün irəliləyirmi). Problem olarsa əvvəl `modes/_common.md` (`stageFormat`, `mapFormat`) və rejimin `## stages` / `## map` hissəsinə bax. Qalan təkliflər (istifadəçi hələ seçməyib): mövzu ekranındakı izahları sadələşdirmək, səsli yazı (`dictation`). Yeniləmə: `npm run build` → `publish_files` (slug `940b32ee-def2-4540-ada1-84aaf1f2f8f2`, `base_version` get_artifact-dan).
 
 ## Diqqət nöqtələri (işləyərkən yadda saxla)
 - İstifadəçi Azərbaycan dilində yazır; cavabları da Azərbaycan dilində ver.

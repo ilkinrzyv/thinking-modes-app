@@ -69,7 +69,7 @@ test("buildFirstMessage: mövzu daxildir, boş mövzu rədd olunur", () => {
   assert.throws(() => buildFirstMessage(bundle, "feynman", "   "), { code: "empty_topic" });
 });
 
-test("bütün 21 rejim üçün təlimat qurulur", () => {
+test("bütün rejimlər üçün təlimat qurulur", () => {
   for (const id of bundle.order) {
     const t = buildFirstMessage(bundle, id, "test mövzusu", { intensity: "gentle", length: "long" });
     assert.ok(t.includes(bundle.modes[id].prompt), id);
@@ -78,10 +78,16 @@ test("bütün 21 rejim üçün təlimat qurulur", () => {
 });
 
 test("listModes və modesByCategory", () => {
-  assert.equal(listModes(bundle).length, 21);
+  const n = bundle.order.length;
+  assert.equal(listModes(bundle).length, n);
   const groups = modesByCategory(bundle);
-  assert.equal(groups.reduce((n, g) => n + g.modes.length, 0), 21);
-  assert.deepEqual(groups.map((g) => g.modes.length), [5, 4, 4, 3, 5]);
+  assert.equal(groups.reduce((sum, g) => sum + g.modes.length, 0), n);
+  assert.deepEqual(
+    groups.map((g) => g.id),
+    bundle.categories.map((c) => c.id),
+  );
+  // Tənqid, İdrak, Fəlsəfə, Yaradıcılıq, Strategiya, Simulyasiya, Özünüdərk
+  assert.deepEqual(groups.map((g) => g.modes.length), [6, 5, 4, 3, 6, 3, 2]);
 });
 
 test("session.start: bir user mesajı göndərir, cache=false, modelTier rejimdən", async () => {

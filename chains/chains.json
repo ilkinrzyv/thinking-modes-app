@@ -1,0 +1,173 @@
+{
+  "version": 1,
+  "chains": [
+    {
+      "id": "idea-chain",
+      "name": { "az": "İdeyanı sına", "en": "Test an Idea" },
+      "tagline": { "az": "Sokratik, Steelman, Red team: əvvəl aydınlaşdır, sonra ən güclü qarşı fikirlə üzləş, sonda zəif yerləri tap." },
+      "when": { "az": "yeni ideya və ya inamın var və onu ciddi sınamaq istəyirsən" },
+      "gain": { "az": "aydın formula, ən güclü qarşı mövqe və bağlanmamış boşluqların siyahısı" },
+      "inputLabel": { "az": "İdeya və ya inam" },
+      "inputPlaceholder": { "az": "Sınamaq istədiyin ideyanı və ya inamı yaz…" },
+      "example": { "az": "Hər kəs proqramlaşdırmağı öyrənməlidir." },
+      "steps": [
+        {
+          "mode": "socratic",
+          "label": { "az": "Aydınlaşdır" },
+          "hint": { "az": "Suallarla əsas anlayışı və fərziyyələri aç." }
+        },
+        {
+          "mode": "steelman",
+          "label": { "az": "Qarşı tərəfi gücləndir" },
+          "hint": { "az": "Fikrinin ən güclü əks mövqeyini öyrən." },
+          "handoff": "The person has just clarified an idea or belief in the previous step. Take the position they reached or confirmed in that summary and name the strongest opposing view to it. Build that opposing view in its most charitable form, then invite the person to restate it in their own words."
+        },
+        {
+          "mode": "red-team",
+          "label": { "az": "Zəif yerləri tap" },
+          "hint": { "az": "Son versiyanı hücumla sına: harada qırılır?" },
+          "handoff": "The previous steps clarified the person's position and tested it against its best opposing view. Treat the position as it stands now, including any revisions, as the plan or argument to attack. Do not repeat points already settled in the summaries."
+        }
+      ]
+    },
+    {
+      "id": "belief-test",
+      "name": { "az": "İnamı sına", "en": "Test a Belief" },
+      "tagline": { "az": "Sokratik, Şeytanın vəkili, İnamı yenilə: anlayışı aç, qarşı çıx, sonra inamı rəqəmlə yenilə." },
+      "when": { "az": "bir şeyə güclü inanırsan və bu inamın əsaslı olub-olmadığını bilmək istəyirsən" },
+      "gain": { "az": "əvvəlki və yeni inam faizi, hər etirazın çəkisi və fikrini dəyişdirəcək sübut" },
+      "inputLabel": { "az": "İnam" },
+      "inputPlaceholder": { "az": "İnamını və nə qədər əmin olduğunu yaz…" },
+      "example": { "az": "Erkən oyanmaq məhsuldarlığı mütləq artırır. 80% əminəm." },
+      "steps": [
+        {
+          "mode": "socratic",
+          "label": { "az": "Aydınlaşdır" },
+          "hint": { "az": "İnamın nə demək olduğunu dəqiqləşdir." }
+        },
+        {
+          "mode": "devils-advocate",
+          "label": { "az": "Qarşı çıx" },
+          "hint": { "az": "İnamına qarşı ən güclü etirazları eşit." },
+          "handoff": "The previous step clarified what the person's belief means. Take the belief as it is now stated in that summary as the claim, and argue the strongest opposing case against it, starting with the single strongest objection."
+        },
+        {
+          "mode": "belief-update",
+          "label": { "az": "Rəqəmlə yenilə" },
+          "hint": { "az": "Etirazları sübut kimi çəkib inam faizini yenilə." },
+          "handoff": "Treat the belief as the person now states it after the previous steps as the claim. Use the confidence stated in the summaries as the prior if there is one, otherwise ask for it. The objections raised earlier are candidate evidence: ask how much more likely each would be if the belief were true than if it were false."
+        }
+      ]
+    },
+    {
+      "id": "decision-chain",
+      "name": { "az": "Qərar zənciri", "en": "Decision Chain" },
+      "tagline": { "az": "Panel, Gələcək özün, Mentor: fərqli baxışlar, uzun mənzilli baxış, sonra tarixli ilk addım." },
+      "when": { "az": "mühüm qərar qarşısındasan və nəticədə konkret addım lazımdır" },
+      "gain": { "az": "qərarın əsas ziddiyyəti, hər yolun dəyəri və tarixli ilk addım" },
+      "inputLabel": { "az": "Qərar" },
+      "inputPlaceholder": { "az": "Qərarı, seçimləri və nəyin vacib olduğunu yaz…" },
+      "example": { "az": "Mövcud işdə qalım, yoxsa yeni təklifə keçim?" },
+      "steps": [
+        {
+          "mode": "panel",
+          "label": { "az": "Panel" },
+          "hint": { "az": "Fərqli rolların məsələyə baxışını gör." }
+        },
+        {
+          "mode": "future-self",
+          "label": { "az": "Gələcək özün" },
+          "hint": { "az": "Qərara bir neçə il sonrakı səndən bax." },
+          "handoff": "The panel in the previous step discussed the person's decision. Use ONLY the options and values the person themselves stated, as recorded in the summary, and invent nothing. Speak as the future self from the horizon the person names, or 5 years if none, and ask which path to speak from first."
+        },
+        {
+          "mode": "mentor",
+          "label": { "az": "İlk addım" },
+          "hint": { "az": "Meylli olduğun yolu tarixli addıma çevir." },
+          "handoff": "The person has examined their decision through a panel and through future selves. Take the path they are leaning toward, or the open question the summaries leave, as the goal. Start in the Goal stage by asking what exactly they will do next, and work toward a dated first step."
+        }
+      ]
+    },
+    {
+      "id": "defense-prep",
+      "name": { "az": "Müdafiəyə hazırlıq", "en": "Defense Prep" },
+      "tagline": { "az": "Feynman, Çarpaz sorğu, Müdafiə komissiyası: sadə izah et, ziddiyyətlərini tap, komissiya qarşısında sına." },
+      "when": { "az": "işini müdafiə etməlisən və hazır olub-olmadığını bilmək istəyirsən" },
+      "gain": { "az": "sadə izah, tapılmış ziddiyyətlər və komissiya üçün hazırlıq planı" },
+      "inputLabel": { "az": "Müdafiə edəcəyin iş" },
+      "inputPlaceholder": { "az": "Mövzunu, əsas iddianı və metodu yaz…" },
+      "example": { "az": "Mövzu: sosial şəbəkələrin tələbələrin diqqət müddətinə təsiri." },
+      "steps": [
+        {
+          "mode": "feynman",
+          "label": { "az": "Sadə izah et" },
+          "hint": { "az": "İşini bu sahəni bilməyən birinə izah et." }
+        },
+        {
+          "mode": "cross-examination",
+          "label": { "az": "Çarpaz sorğu" },
+          "hint": { "az": "İzahındakı ziddiyyət və boşluqları tap." },
+          "handoff": "The person has just explained the topic in plain language in the previous step. Cross-examine the account they gave: use the gaps and the claims recorded in the summary, and pin down definitions, evidence and consistency."
+        },
+        {
+          "mode": "defense-committee",
+          "label": { "az": "Komissiya" },
+          "hint": { "az": "Üç üzvlü komissiya qarşısında müdafiə et." },
+          "handoff": "The person has explained the work simply and been cross-examined. Treat the work as described in the summaries as their presentation to the committee. The open gaps listed in the summaries are the committee's first targets."
+        }
+      ]
+    },
+    {
+      "id": "interview-prep",
+      "name": { "az": "Müsahibəyə hazırlıq", "en": "Interview Prep" },
+      "tagline": { "az": "Teach-back, Müsahibəçi, Mentor: biliyi möhkəmlət, müsahibəni sına, hazırlıq addımı tap." },
+      "when": { "az": "müsahibə tarixi yaxınlaşır və həm biliyi, həm cavabları yoxlamaq istəyirsən" },
+      "gain": { "az": "bilik boşluqları, sınaq müsahibəsi rəyi və tarixli hazırlıq addımı" },
+      "inputLabel": { "az": "Vəzifə və sahə" },
+      "inputPlaceholder": { "az": "Vəzifəni, sahəni və təcrübəni qısa yaz…" },
+      "example": { "az": "Junior QA Engineer. Test case yazmaq və xəta hesabatı üzrə kurs təcrübəm var." },
+      "steps": [
+        {
+          "mode": "teach-back",
+          "label": { "az": "Biliyi yoxla" },
+          "hint": { "az": "Vəzifənin əsas mövzusunu öyrən və geri izah et." }
+        },
+        {
+          "mode": "interviewer",
+          "label": { "az": "Müsahibə" },
+          "hint": { "az": "Real müsahibə kimi 5–7 sual cavablandır." },
+          "handoff": "The person has reviewed core knowledge for the position in the previous step. Run the interview for the position and background in the original topic, and include role-specific questions on the points the summary marks as weak or missing."
+        },
+        {
+          "mode": "mentor",
+          "label": { "az": "Hazırlıq planı" },
+          "hint": { "az": "Zəif yerləri tarixli hazırlıq addımına çevir." },
+          "handoff": "The mock interview is over. Use the weak patterns and missing knowledge from the summaries to set the goal of being ready for the real interview. Start in the Goal stage, ask for the real interview date if it is not known, and work toward a dated first preparation step."
+        }
+      ]
+    },
+    {
+      "id": "hard-talk-prep",
+      "name": { "az": "Çətin söhbətə hazırlıq", "en": "Hard Talk Prep" },
+      "tagline": { "az": "Mentor, Çətin söhbət: əvvəl nə istədiyini dəqiqləşdir, sonra söhbəti sına." },
+      "when": { "az": "çətin söhbət yaxınlaşır və nə demək istədiyini hələ tam bilmirsən" },
+      "gain": { "az": "aydın məqsəd, sınaqdan keçmiş açılış sözü və zəif anların təhlili" },
+      "inputLabel": { "az": "Söhbət və vəziyyət" },
+      "inputPlaceholder": { "az": "Kimlə danışmalısan və nə haqqındadır…" },
+      "example": { "az": "Tərəfdaşıma ortaq xərclərin bölgüsünün ədalətsiz olduğunu deməliyəm." },
+      "steps": [
+        {
+          "mode": "mentor",
+          "label": { "az": "Məqsədi tap" },
+          "hint": { "az": "Söhbətdən nə istədiyini və maneələri aydınlaşdır." }
+        },
+        {
+          "mode": "hard-conversation",
+          "label": { "az": "Söhbəti sına" },
+          "hint": { "az": "AI qarşı tərəfi oynayır, sən danışırsan." },
+          "handoff": "The person clarified what they want from a difficult conversation in the previous step. Use the goal, the facts and the obstacles in the summary as the setup: who the other party is and how they are likely to react. If a key fact is still missing, ask one clarifying question; otherwise open the scene."
+        }
+      ]
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # CLAUDE.md — Düşüncə rejimləri app-ı
 
-İş adı: `thinking-modes-app`. 21 düşüncə/müzakirə rejimi olan app. Claude içində artifact kimi işləyir; müzakirələr və cavablar app-ın içində `sample` (Claude çağırışı) ilə gedir, söhbət pəncərəsində yox.
+İş adı: `thinking-modes-app`. 29 düşüncə/müzakirə rejimi (7 qrup) və 6 zəncir olan app. Claude içində artifact kimi işləyir; müzakirələr və cavablar app-ın içində `sample` (Claude çağırışı) ilə gedir, söhbət pəncərəsində yox.
 
 ## Hər sessiyanın əvvəlində
 1. `PLAN.md` oxu (qısadır). "Növbəti addım"dan davam et.
@@ -18,6 +18,7 @@
 ## Komandalar
 - `npm test` — mühərrik və rejim testləri (real Claude çağırılmır, `sample` saxtadır).
 - `npm run build:modes` — `modes/` → `dist/modes.bundle.json`.
+- `npm run build:chains` — `chains/chains.json` doğrulaması → `dist/chains.json`.
 - `npm run build` — tək fayl `dist/index.html` (artifact) + `dist/dev.html` (saxta Claude ilə lokal sınaq; yayımlanmır). Önizləmə: `.claude/launch.json` → `app` (port 8766).
 
 ## İş qaydası
@@ -32,10 +33,13 @@
 - `docs/ui-discussion.md` — UI müzakirə protokolu və qərar sahələri
 - `docs/testing.md` — test qatları, əl ilə QA, kənar hallar
 - `design/decisions.md` — UI qərar jurnalı (müzakirədən sonra doldurulur)
-- `modes/` — 21 rejim (`_common.md`, `_index.json`, `<id>.md`)
+- `modes/` — 29 rejim (`_common.md`, `_index.json`, `<id>.md`)
+- `chains/chains.json` — 6 hazır zəncir (rejimlərin ardıcıllığı + `handoff`); spesifikasiya `docs/chains.md`
+- `PLAN-ADDITIONS.md` — 7 rejim + zəncir paketinin planı (əl sınaqları 7-ci bölmə, UI sualları 10-cu bölmə)
 - `src/engine.js` — UI-dan asılı olmayan nüvə (prompt yığımı, sessiya, tarixçə, xəta təsnifatı, çoxsəsli parse, model/effort)
+- `src/chain.js` — zəncir icrası (`createChainRun`, `restoreChainRun`, `buildStepTopic`, `validateChains`); UI-da hələ istifadə olunmur
 - `src/richtext.js` — model mətni → təhlükəsiz bloklar (abzas, qalın, siyahı, başlıq)
 - `src/ui/` — `template.html`, `styles.css`, `app.js` (build bunları birləşdirir)
 - `scripts/build-app.mjs` — artifact build; `scripts/dev-fake-claude.js` — lokal saxta `sample`
-- `scripts/build-modes.mjs` — `modes/` doğrulama və bundle
-- `tests/` — `engine.test.mjs`, `modes.test.mjs`
+- `scripts/build-modes.mjs` — `modes/` doğrulama və bundle; `scripts/build-chains.mjs` — zəncir doğrulaması
+- `tests/` — `engine.test.mjs`, `modes.test.mjs`, `chain.test.mjs`, `new-modes.test.mjs`

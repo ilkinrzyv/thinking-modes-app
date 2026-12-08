@@ -22,5 +22,6 @@
 
 ## Qəbul meyarı (v1)
 - `npm test` yaşıl.
-- 21 rejimin hər birində bütün `checks` ən az bir normal mövzuda keçir.
+- 29 rejimin hər birində bütün `checks` ən az bir normal mövzuda keçir.
+- 7 yeni rejim (Çətin söhbət, Müsahibəçi, Müdafiə komissiyası, İnamı yenilə, Hakim, Mentor, Gələcək özün) və 6 zəncir üçün əl sınaqları: `PLAN-ADDITIONS.md` 7-ci bölmə. Status: gözləyir (2026-12-09). Zəncirlər UI qurulandan sonra sınanır.
 - Mobil ölçüdə sessiya başlayır, cavab axınla gəlir, xülasə alınır, tarixçədən davam edilir.

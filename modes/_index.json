@@ -4,7 +4,9 @@
     { "id": "inquiry", "name": { "az": "İdrak və öyrənmə" } },
     { "id": "philosophy", "name": { "az": "Fəlsəfə və dialektika" } },
     { "id": "creative", "name": { "az": "Yaradıcılıq və aydınlıq" } },
-    { "id": "decision", "name": { "az": "Qərar və planlama" } }
+    { "id": "decision", "name": { "az": "Qərar və planlama" } },
+    { "id": "practice", "name": { "az": "Simulyasiya və məşq" } },
+    { "id": "self", "name": { "az": "Özünüdərk və inkişaf" } }
   ],
   "order": [
     "devils-advocate",
@@ -12,10 +14,12 @@
     "red-team",
     "cross-examination",
     "fallacy-hunter",
+    "judge",
     "socratic",
     "feynman",
     "five-whys",
     "teach-back",
+    "belief-update",
     "dialectic",
     "thought-experiment",
     "persona-debate",
@@ -27,6 +31,12 @@
     "inversion",
     "second-order",
     "six-hats",
-    "first-principles"
+    "first-principles",
+    "ruthless-competition",
+    "hard-conversation",
+    "interviewer",
+    "defense-committee",
+    "mentor",
+    "future-self"
   ]
 }

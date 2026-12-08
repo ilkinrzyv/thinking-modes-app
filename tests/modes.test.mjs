@@ -11,10 +11,12 @@ const EXPECTED_ORDER = [
   "red-team",
   "cross-examination",
   "fallacy-hunter",
+  "judge",
   "socratic",
   "feynman",
   "five-whys",
   "teach-back",
+  "belief-update",
   "dialectic",
   "thought-experiment",
   "persona-debate",
@@ -27,16 +29,29 @@ const EXPECTED_ORDER = [
   "second-order",
   "six-hats",
   "first-principles",
+  "ruthless-competition",
+  "hard-conversation",
+  "interviewer",
+  "defense-committee",
+  "mentor",
+  "future-self",
 ];
 
 test("bundle doğrulamadan keçir", () => {
   assert.deepEqual(validateBundle(bundle), []);
 });
 
-test("21 rejim, gözlənilən sırada", () => {
-  assert.equal(bundle.order.length, 21);
+// Say sabit yazılmır: yeni rejim = EXPECTED_ORDER-ə bir sətir
+test("bütün rejimlər gözlənilən sırada, təkrarsız", () => {
+  assert.equal(bundle.order.length, EXPECTED_ORDER.length);
   assert.deepEqual(bundle.order, EXPECTED_ORDER);
-  assert.equal(new Set(bundle.order).size, 21);
+  assert.equal(new Set(bundle.order).size, EXPECTED_ORDER.length);
+});
+
+test("order kateqoriyalara görə qruplaşıb (kataloq sırası = order sırası)", () => {
+  const catIndex = (id) => bundle.categories.findIndex((c) => c.id === bundle.modes[id].category);
+  const idx = bundle.order.map(catIndex);
+  assert.deepEqual(idx, [...idx].sort((a, b) => a - b));
 });
 
 test("hər kateqoriyada ən az bir rejim var", () => {
@@ -48,9 +63,9 @@ test("hər kateqoriyada ən az bir rejim var", () => {
   }
 });
 
-test("çoxsəsli rejimlər: panel və persona-debate", () => {
+test("çoxsəsli rejimlər: defense-committee, panel, persona-debate", () => {
   const voices = bundle.order.filter((id) => bundle.modes[id].multiVoice);
-  assert.deepEqual(voices.sort(), ["panel", "persona-debate"]);
+  assert.deepEqual(voices.sort(), ["defense-committee", "panel", "persona-debate"]);
 });
 
 test("rubber-duck quick, qalanlarında quick yoxdur", () => {
