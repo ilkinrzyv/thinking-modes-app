@@ -10,7 +10,7 @@
 - Vizual dizayn `frontend-design` skill ilə icra olunur (qərarlar bağlandıqdan sonra).
 - Token qənaəti üçün UI-dan asılı olmayan hər şey artıq hazırdır: plan, rejim promptları, mühərrik, testlər.
 - Rejim promptları ingiliscədir (daha etibarlı davranış), cavab dili isə parametrdir (default: Azərbaycan dili).
-- App adı: **Agora**. UI qərarları bağlanıb: `design/decisions.md`. Vizual istiqamət: **Stoa** (tağlar, sütun xətləri, zeytun + oxra, Fraunces + Hanken Grotesk). Referans yalnız ilhamdır, surəti çıxarılmır.
+- App adı: **Agora**. UI qərarları bağlanıb: `design/decisions.md` (referans üslub: krem fon, mərcan aksent, tünd kartlar, dairə motivləri).
 - Model və effort seçimi debat səhifəsində (üst çip + alt pəncərə). Avto = rejimin `modelTier`-i.
 - Kod GitHub-da (public): https://github.com/ilkinrzyv/thinking-modes-app. Hər mərhələdən sonra commit + push.
 
@@ -54,7 +54,7 @@ Tier dəyərləri başlanğıcdır; real sınaqdan sonra dəyişdir.
 - 2026-12-08: Layihə `Desktop/Debat` qovluğuna açıldı. `npm test` 32/32 keçir, `build:modes` OK. UI müzakirəsi başladı (istifadəçinin təklifləri gözlənilir).
 - 2026-12-08: UI müzakirəsi bitdi: bütün sahələr `design/decisions.md`-də. App adı Agora. Engine-ə model/effort ayarı əlavə olundu. Repo GitHub-a çıxarıldı.
 - 2026-12-08: `frontend-design` ilə 7 nümunə ekran (`design/mockups/agora-screens.html`): giriş, rejim seçimi, mövzu, debat, panel, ayarlar, xülasə. 375px-də yoxlanıldı. İstifadəçi təsdiqi gözlənilir.
-- 2026-12-08: Birinci nümunə referansa çox bənzədi (istifadəçi: "copy/paste olmamalıdır"). 3 istiqamət (`design/mockups/directions.html`) göstərildi, **Stoa** seçildi. 7 ekran Stoa üslubunda yenidən quruldu, 375px-də yoxlanıldı.
+- 2026-12-08: Stoa istiqaməti (3 istiqamətdən seçilmişdi) istifadəçiyə uyğun gəlmədi; birinci variant (referans üslubu) olduğu kimi bərpa edildi. Stoa və 3 istiqamət git tarixçəsindədir (commit `80ff04e`). İstifadəçi təsdiqi gözlənilir.
 
 ## Növbəti addım
 Nümunə ekranlar hazırdır: `design/mockups/agora-screens.html` (önizləmə: `.claude/launch.json` → `mockups`, port 8765). İstifadəçinin rəyini al və düzəlt. Təsdiqdən sonra Mərhələ 3: `index.html` skeleti (bundle + engine-i inline edən build), 3 pilot rejim, `sample` ilə işləyən sessiya, model/effort ayarları. Tokenlər və şriftlər: `design/decisions.md` → "Vizual tokenlər".
