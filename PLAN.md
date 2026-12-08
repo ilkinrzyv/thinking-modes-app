@@ -26,16 +26,20 @@
 | 7 | feynman | Feynman | inquiry | anlayış | – | default |
 | 8 | five-whys | 5 niyə | inquiry | problem | – | default |
 | 9 | teach-back | Teach-back | inquiry | öyrənmə mövzusu | – | default |
-| 10 | first-principles | First principles | inquiry | problem / "belədir" qəbulu | – | default |
-| 11 | dialectic | Dialektika | philosophy | tezis | – | complex |
-| 12 | thought-experiment | Fikir təcrübəsi | philosophy | prinsip / sual | – | default |
-| 13 | persona-debate | Persona debatı | philosophy | mövzu + 2 persona | bəli | complex |
-| 14 | panel | Panel | philosophy | sual / qərar | bəli | complex |
-| 15 | brainstorm-scamper | Brainstorm və SCAMPER | creative | məsələ | – | default |
-| 16 | analogy | Analogiya | creative | anlayış | – | default |
-| 17 | rubber-duck | Rubber duck | creative | problem | – | quick |
+| 10 | dialectic | Dialektika | philosophy | tezis | – | complex |
+| 11 | thought-experiment | Fikir təcrübəsi | philosophy | prinsip / sual | – | default |
+| 12 | persona-debate | Persona debatı | philosophy | mövzu + 2 persona | bəli | complex |
+| 13 | panel | Panel | philosophy | sual / qərar | bəli | complex |
+| 14 | brainstorm-scamper | Brainstorm və SCAMPER | creative | məsələ | – | default |
+| 15 | analogy | Analogiya | creative | anlayış | – | default |
+| 16 | rubber-duck | Rubber duck | creative | problem | – | quick |
+| 17 | pre-mortem | Pre-mortem | decision | layihə / plan | – | default |
+| 18 | inversion | Inversion | decision | məqsəd / problem | – | default |
+| 19 | second-order | İkinci dərəcəli düşüncə | decision | qərar | – | complex |
+| 20 | six-hats | Altı papaq | decision | məsələ / qərar | – | default |
+| 21 | first-principles | First principles | decision | problem / "belədir" qəbulu | – | default |
 
-Kateqoriyalar məqsədə görə adlanır (2026-12-08): challenge = Fikrini sına; inquiry = Öyrən və anla; philosophy = Qərar və perspektiv; creative = İdeya və aydınlıq.
+Kateqoriyalar (2026-12-08, klassik-akademik adlar; tab adı mötərizədə): challenge = Tənqid və sınaq (Tənqid); inquiry = İdrak və öyrənmə (İdrak); philosophy = Fəlsəfə və dialektika (Fəlsəfə); creative = Yaradıcılıq və aydınlıq (Yaradıcılıq); decision = Qərar və planlama (Strategiya).
 Hər rejimin kartında iki izah sətri var: `when.az` ("Nə vaxt") və `gain.az` ("Nə alırsan"), hər biri ≤70 simvol.
 Tier dəyərləri başlanğıcdır; real sınaqdan sonra dəyişdir.
 
@@ -61,9 +65,11 @@ Tier dəyərləri başlanğıcdır; real sınaqdan sonra dəyişdir.
 - 2026-12-08: İstifadəçi seçdi: məşqçi rəyi (1–5 ballar), növbəti suallardan yeni söhbət, söhbəti saxla və davam et (ayrıca "Söhbətlər" düyməsi və paneli), paneldə axtarış və statistika; arqument xəritəsi sonraya qaldı, avtomatik QA istənmədi. `_common.md`-yə `wrapUpTail` (`<coach>`, `<next>`) əlavə olundu; engine: `parseWrapUp`, `compactData`, bərpada yoxlama; `parseVoices`-də sonda `<` ilə başlayan adi mətnin silinməsi xətası düzəldildi. 57 test. `dev.html`-də yoxlanıldı, yayımlandı (versiya `1796711468-2288`).
 - 2026-12-08: İstifadəçi rəyi: "hansı rejim nə üçündür, başa düşülmür". Rejim kartlarında köhnə tagline əvəzinə iki sətir: "Nə vaxt:" (`when.az`) və "Nə alırsan:" (`gain.az`), 17 rejimin hamısına yazıldı; tagline mövzu ekranında qalır. Kateqoriyalar məqsədə görə adlandırıldı (Fikrini sına / Öyrən və anla / Qərar və perspektiv / İdeya və aydınlıq). İngiliscə rejim adları qalır (istifadəçi seçdi). Peşəkarlaşdırma təkliflərindən istifadəçi yalnız kateqoriya adlarını seçdi; "Mənə rejim seç" köməkçisi, ilk açılışda tanıtım və `.md` ixracı seçilmədi. `build-modes` `when`/`gain`-i tələb edir (≤70 simvol). 57 test, 375px-də yoxlanıldı, yayımlandı (versiya `1796712273-4062`).
 - 2026-12-08: İstifadəçi seçdi (təkliflər 1 və 3): **arqument xəritəsi** və **mərhələ göstəricisi** (qərarlar D6, D7). Xəritə: xülasə ilə birlikdə (əlavə çağırış yox), ağac görünüşü, 10 mübahisə rejimində; `_common.md` `mapFormat` + rejimdə `map.root/branch/end.az` və `## map`; `parseWrapUp` artıq `map` qaytarır; xülasə ekranı, Xülasələr paneli və Köçür mətni. Mərhələ: 7 rejimdə `## stages` ("english = Ad: izah"), `_common.md` `stageFormat`; model hər cavabın sonunda `<stage n="K"/>` yazır, ekranda gizlənir (`splitStage`, `currentStage`); mövzu sətrinin altında hissəli zolaq + "Hamısı" pəncərəsi. Saxta Claude da işarə və xəritə göndərir. 65 test. `dev.html`-də 375px, açıq/tünd tema yoxlanıldı. Yayımlandı (versiya `1796713444-9ec8`).
+- 2026-12-08: API sualı: Claude içində qalanda (artifact, istəsə desktop app kimi quraşdırma) API lazım deyil; müstəqil app üçün Claude API + server + giriş + öz baza lazımdır (təxmini xərc cavabda verildi). İstifadəçi hələ yol seçməyib.
+- 2026-12-08: Yeni qrup **Qərar və planlama** (`decision`): Pre-mortem, Inversion, İkinci dərəcəli düşüncə, Altı papaq (yeni) + First principles (inquiry-dən köçdü). Hamısında mərhələ zolağı; ilk üçündə xəritə. Altı papaq növbə ilə (hər dövr bir papaq, 6 mərhələ). Pre-mortem Red team-dən fərqlənsin deyə Red team-in "Nə vaxt" sətri dəyişdi (kənardan hücum). Qrup adları klassik-akademik üsluba qayıtdı (istifadəçi: "daha ciddi və cəlbedici"); 5 tab 375px-də bir sıraya sığsın deyə tab boşluqları azaldıldı. 21 rejim, 65 test. Yayımlandı (versiya `1796715815-a70b`).
 
 ## Növbəti addım
-İstifadəçi real Claude-da sınayır: kart izahları, **arqument xəritəsi** (xülasədə `<map>` düzgün gəlirmi, budaqlar dəqiqdirmi) və **mərhələ göstəricisi** (model `<stage>` işarəsini hər cavabda yazırmı, mərhələ düzgün irəliləyirmi). Problem olarsa əvvəl `modes/_common.md` (`stageFormat`, `mapFormat`) və rejimin `## stages` / `## map` hissəsinə bax. Qalan təkliflər (istifadəçi hələ seçməyib): mövzu ekranındakı izahları sadələşdirmək, səsli yazı (`dictation`). Yeniləmə: `npm run build` → `publish_files` (slug `940b32ee-def2-4540-ada1-84aaf1f2f8f2`, `base_version` get_artifact-dan).
+İstifadəçi real Claude-da sınayır: yeni **Qərar və planlama** rejimləri (Pre-mortem, Inversion, İkinci dərəcəli düşüncə, Altı papaq), kart izahları, **arqument xəritəsi** (xülasədə `<map>` düzgün gəlirmi, budaqlar dəqiqdirmi) və **mərhələ göstəricisi** (model `<stage>` işarəsini hər cavabda yazırmı, mərhələ düzgün irəliləyirmi). Problem olarsa əvvəl `modes/_common.md` (`stageFormat`, `mapFormat`) və rejimin `## stages` / `## map` hissəsinə bax. Qalan təkliflər (istifadəçi hələ seçməyib): mövzu ekranındakı izahları sadələşdirmək, səsli yazı (`dictation`). Yeniləmə: `npm run build` → `publish_files` (slug `940b32ee-def2-4540-ada1-84aaf1f2f8f2`, `base_version` get_artifact-dan).
 
 ## Diqqət nöqtələri (işləyərkən yadda saxla)
 - İstifadəçi Azərbaycan dilində yazır; cavabları da Azərbaycan dilində ver.

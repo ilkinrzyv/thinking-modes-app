@@ -90,8 +90,8 @@ button:disabled{cursor:default;opacity:.45}
 .resume{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 20px 0;min-height:46px;padding:8px 14px 8px 16px;border:1px solid var(--line-2);border-radius:999px;background:var(--paper);font:500 13.5px var(--text)}
 .resume[hidden]{display:none}
 .resume span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tabs{display:flex;flex-wrap:wrap;gap:4px;padding:14px 14px}
-.tabs button{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 10px;border-radius:999px;background:var(--paper);font:500 14px var(--text);color:var(--mute)}
+.tabs{display:flex;flex-wrap:wrap;gap:2px;padding:14px 12px}
+.tabs button{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 7px;border-radius:999px;background:var(--paper);font:500 13.5px var(--text);color:var(--mute)}
 .tabs button[aria-pressed=true]{color:var(--ink)}
 .tabs button[aria-pressed=true]::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--coral)}
 .modes-sheet{margin-top:auto;flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:8px 24px 20px}

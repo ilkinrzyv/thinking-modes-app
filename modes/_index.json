@@ -1,9 +1,10 @@
 {
   "categories": [
-    { "id": "challenge", "name": { "az": "Fikrini sına" } },
-    { "id": "inquiry", "name": { "az": "Öyrən və anla" } },
-    { "id": "philosophy", "name": { "az": "Qərar və perspektiv" } },
-    { "id": "creative", "name": { "az": "İdeya və aydınlıq" } }
+    { "id": "challenge", "name": { "az": "Tənqid və sınaq" } },
+    { "id": "inquiry", "name": { "az": "İdrak və öyrənmə" } },
+    { "id": "philosophy", "name": { "az": "Fəlsəfə və dialektika" } },
+    { "id": "creative", "name": { "az": "Yaradıcılıq və aydınlıq" } },
+    { "id": "decision", "name": { "az": "Qərar və planlama" } }
   ],
   "order": [
     "devils-advocate",
@@ -15,13 +16,17 @@
     "feynman",
     "five-whys",
     "teach-back",
-    "first-principles",
     "dialectic",
     "thought-experiment",
     "persona-debate",
     "panel",
     "brainstorm-scamper",
     "analogy",
-    "rubber-duck"
+    "rubber-duck",
+    "pre-mortem",
+    "inversion",
+    "second-order",
+    "six-hats",
+    "first-principles"
   ]
 }

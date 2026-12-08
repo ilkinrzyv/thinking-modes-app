@@ -6,7 +6,7 @@ import { parseRich } from "../richtext.js";
 
 // ---------- UI mətnləri (bir yerdə; sonra dil əlavə etmək üçün) ----------
 const T = {
-  cat: { challenge: "Sına", inquiry: "Öyrən", philosophy: "Perspektiv", creative: "İdeya" },
+  cat: { challenge: "Tənqid", inquiry: "İdrak", philosophy: "Fəlsəfə", creative: "Yaradıcılıq", decision: "Strategiya" },
   when: "Nə vaxt",
   gain: "Nə alırsan",
   modesSub: (n, g) => `${n} rejim, ${g} qrup`,

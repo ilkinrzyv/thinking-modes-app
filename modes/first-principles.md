@@ -1,6 +1,6 @@
 ---
 id: first-principles
-category: inquiry
+category: decision
 name.az: First principles
 name.en: First Principles
 tagline.az: Fərziyyələri atıb yalnız dəyişməz məhdudiyyətlərdən yenidən qurur.

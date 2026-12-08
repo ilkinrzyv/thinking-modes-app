@@ -4,7 +4,7 @@ category: challenge
 name.az: Red team
 name.en: Red Team
 tagline.az: Planın necə çökə biləcəyini axtarır, düzəlişlərini sınaqdan keçirir.
-when.az: bir planın var, başlamazdan əvvəl sınamaq istəyirsən
+when.az: bir planın var və onu kənardan sərt hücumla sınamaq istəyirsən
 gain.az: planın necə uğursuz ola biləcəyi və hər riskə çarə
 inputLabel.az: Sınamaq istədiyin plan və ya ideya
 inputPlaceholder.az: Planı qısaca təsvir et…

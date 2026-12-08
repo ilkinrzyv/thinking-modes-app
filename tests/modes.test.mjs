@@ -15,7 +15,6 @@ const EXPECTED_ORDER = [
   "feynman",
   "five-whys",
   "teach-back",
-  "first-principles",
   "dialectic",
   "thought-experiment",
   "persona-debate",
@@ -23,16 +22,21 @@ const EXPECTED_ORDER = [
   "brainstorm-scamper",
   "analogy",
   "rubber-duck",
+  "pre-mortem",
+  "inversion",
+  "second-order",
+  "six-hats",
+  "first-principles",
 ];
 
 test("bundle doğrulamadan keçir", () => {
   assert.deepEqual(validateBundle(bundle), []);
 });
 
-test("17 rejim, gözlənilən sırada", () => {
-  assert.equal(bundle.order.length, 17);
+test("21 rejim, gözlənilən sırada", () => {
+  assert.equal(bundle.order.length, 21);
   assert.deepEqual(bundle.order, EXPECTED_ORDER);
-  assert.equal(new Set(bundle.order).size, 17);
+  assert.equal(new Set(bundle.order).size, 21);
 });
 
 test("hər kateqoriyada ən az bir rejim var", () => {
@@ -79,11 +83,11 @@ test("validateBundle: pozulmuş rejimi tutur", () => {
   assert.ok(errors.some((e) => e.includes("[rubber-duck]") && e.includes("modelTier")));
 });
 
-test("mərhələ göstəricisi 7 rejimdə, xəritə 10 rejimdə", () => {
+test("mərhələ göstəricisi 11 rejimdə, xəritə 13 rejimdə", () => {
   const withStages = bundle.order.filter((id) => bundle.modes[id].stages);
   const withMap = bundle.order.filter((id) => bundle.modes[id].map);
-  assert.deepEqual(withStages.sort(), ["brainstorm-scamper", "dialectic", "first-principles", "five-whys", "socratic", "teach-back", "thought-experiment"]);
-  assert.deepEqual(withMap.sort(), ["cross-examination", "devils-advocate", "dialectic", "fallacy-hunter", "panel", "persona-debate", "red-team", "socratic", "steelman", "thought-experiment"]);
+  assert.deepEqual(withStages.sort(), ["brainstorm-scamper", "dialectic", "first-principles", "five-whys", "inversion", "pre-mortem", "second-order", "six-hats", "socratic", "teach-back", "thought-experiment"]);
+  assert.deepEqual(withMap.sort(), ["cross-examination", "devils-advocate", "dialectic", "fallacy-hunter", "inversion", "panel", "persona-debate", "pre-mortem", "red-team", "second-order", "socratic", "steelman", "thought-experiment"]);
   for (const id of withStages) for (const st of bundle.modes[id].stages) assert.ok(st.en && st.name.az && st.hint.az, id);
 });
 

@@ -69,7 +69,7 @@ test("buildFirstMessage: mövzu daxildir, boş mövzu rədd olunur", () => {
   assert.throws(() => buildFirstMessage(bundle, "feynman", "   "), { code: "empty_topic" });
 });
 
-test("bütün 17 rejim üçün təlimat qurulur", () => {
+test("bütün 21 rejim üçün təlimat qurulur", () => {
   for (const id of bundle.order) {
     const t = buildFirstMessage(bundle, id, "test mövzusu", { intensity: "gentle", length: "long" });
     assert.ok(t.includes(bundle.modes[id].prompt), id);
@@ -78,10 +78,10 @@ test("bütün 17 rejim üçün təlimat qurulur", () => {
 });
 
 test("listModes və modesByCategory", () => {
-  assert.equal(listModes(bundle).length, 17);
+  assert.equal(listModes(bundle).length, 21);
   const groups = modesByCategory(bundle);
-  assert.equal(groups.reduce((n, g) => n + g.modes.length, 0), 17);
-  assert.deepEqual(groups.map((g) => g.modes.length), [5, 5, 4, 3]);
+  assert.equal(groups.reduce((n, g) => n + g.modes.length, 0), 21);
+  assert.deepEqual(groups.map((g) => g.modes.length), [5, 4, 4, 3, 5]);
 });
 
 test("session.start: bir user mesajı göndərir, cache=false, modelTier rejimdən", async () => {

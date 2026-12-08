@@ -1,6 +1,6 @@
 # CLAUDE.md — Düşüncə rejimləri app-ı
 
-İş adı: `thinking-modes-app`. 17 düşüncə/müzakirə rejimi olan app. Claude içində artifact kimi işləyir; müzakirələr və cavablar app-ın içində `sample` (Claude çağırışı) ilə gedir, söhbət pəncərəsində yox.
+İş adı: `thinking-modes-app`. 21 düşüncə/müzakirə rejimi olan app. Claude içində artifact kimi işləyir; müzakirələr və cavablar app-ın içində `sample` (Claude çağırışı) ilə gedir, söhbət pəncərəsində yox.
 
 ## Hər sessiyanın əvvəlində
 1. `PLAN.md` oxu (qısadır). "Növbəti addım"dan davam et.
@@ -32,7 +32,7 @@
 - `docs/ui-discussion.md` — UI müzakirə protokolu və qərar sahələri
 - `docs/testing.md` — test qatları, əl ilə QA, kənar hallar
 - `design/decisions.md` — UI qərar jurnalı (müzakirədən sonra doldurulur)
-- `modes/` — 17 rejim (`_common.md`, `_index.json`, `<id>.md`)
+- `modes/` — 21 rejim (`_common.md`, `_index.json`, `<id>.md`)
 - `src/engine.js` — UI-dan asılı olmayan nüvə (prompt yığımı, sessiya, tarixçə, xəta təsnifatı, çoxsəsli parse, model/effort)
 - `src/richtext.js` — model mətni → təhlükəsiz bloklar (abzas, qalın, siyahı, başlıq)
 - `src/ui/` — `template.html`, `styles.css`, `app.js` (build bunları birləşdirir)
