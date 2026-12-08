@@ -35,6 +35,12 @@ Bu fayl UI müzakirəsindən sonra doldurulur (`docs/ui-discussion.md`). Qərar 
 | G Xəta və boş hallar | Xətli (tünd olmayan) kart + qısa izah + bir düymə. `consent`: "AI icazəsi verilməyib" + "Yenidən cəhd". `rate_limit`: "Limitə çatdın, bir az sonra yenə yoxla" (avtomatik təkrar yoxdur). `truncated`: "Davam et" çipi. `sample` null: "Bu görünüşdə AI işləmir", AI düymələri gizlənir. | Default. |
 | Giriş ekranı | Yalnız ilk açılışda: böyük başlıq, dairələr, "Başla →". Sonra birbaşa rejim seçimi. | İstifadəçi. Yadda saxlama `localStorage` (try/catch). |
 
+## Vizual tokenlər (nümunə ekranlardan, `design/mockups/agora-screens.html`)
+- Rənglər: kağız `#EFE6DB`, mərcan `#E8573F`, kömür kart `#474443`, mətn `#353130`, krem mətn `#F5EEE5`, solğun `#877F78` / `#BDB3AA`.
+- Şriftlər: **Josefin Sans** (başlıqlar, böyük nazik rəqəmlər, loqo) + **Albert Sans** (mətn, düymələr). Hər ikisi `ə Ə ğ ı ş` dəstəkləyir (brauzerdə yoxlanılıb). Jost, Outfit, Urbanist, Figtree, Sora, Red Hat Display `ə`-ni dəstəkləmir: istifadə etmə.
+- Ox: uzun nazik SVG ox (mərcan), mətnə `→` simvolu əlavə edilmir.
+- Dekor dairələr: dolu mərcan, nazik mərcan halqa, halftone (radial-gradient nöqtələr + mask). Mətnin üstünə düşməməlidir.
+
 ## Pilot rejimlər
 `socratic` (tək səs), `devils-advocate` (bir-iki dövrlü sınaq), `panel` (çoxsəs).
 

@@ -53,9 +53,10 @@ Tier dəyərləri başlanğıcdır; real sınaqdan sonra dəyişdir.
 - 2026-12-08: Layihə qovluğu hazırlandı. 17 rejim `modes/`-də yazıldı. `src/engine.js` və `scripts/build-modes.mjs` yazıldı, testlər keçir. UI və artifact build-i qəsdən yazılmayıb (müzakirə gözləyir).
 - 2026-12-08: Layihə `Desktop/Debat` qovluğuna açıldı. `npm test` 32/32 keçir, `build:modes` OK. UI müzakirəsi başladı (istifadəçinin təklifləri gözlənilir).
 - 2026-12-08: UI müzakirəsi bitdi: bütün sahələr `design/decisions.md`-də. App adı Agora. Engine-ə model/effort ayarı əlavə olundu. Repo GitHub-a çıxarıldı.
+- 2026-12-08: `frontend-design` ilə 7 nümunə ekran (`design/mockups/agora-screens.html`): giriş, rejim seçimi, mövzu, debat, panel, ayarlar, xülasə. 375px-də yoxlanıldı. İstifadəçi təsdiqi gözlənilir.
 
 ## Növbəti addım
-UI müzakirəsinə başla (`docs/ui-discussion.md`): əvvəl istifadəçinin öz təkliflərini soruş və qeyd et, sonra qərar sahələrini seçimli suallarla, hər biri üçün kiçik nümunə göstərərək bağla. Qərarları `design/decisions.md`-yə yaz. Bundan əvvəl UI kodu yazma.
+Nümunə ekranlar hazırdır: `design/mockups/agora-screens.html` (önizləmə: `.claude/launch.json` → `mockups`, port 8765). İstifadəçinin rəyini al və düzəlt. Təsdiqdən sonra Mərhələ 3: `index.html` skeleti (bundle + engine-i inline edən build), 3 pilot rejim, `sample` ilə işləyən sessiya, model/effort ayarları. Tokenlər və şriftlər: `design/decisions.md` → "Vizual tokenlər".
 
 ## Diqqət nöqtələri (işləyərkən yadda saxla)
 - İstifadəçi Azərbaycan dilində yazır; cavabları da Azərbaycan dilində ver.

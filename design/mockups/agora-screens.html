@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agora ekranları</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600&family=Josefin+Sans:wght@100;200;300;400&display=swap" rel="stylesheet">
+<style>
+/* Agora — nümunə ekranlar (statik, saxta məzmun). Qərarlar: design/decisions.md */
+:root{
+  --board:#E2D7CA;
+  --paper:#EFE6DB;
+  --coral:#E8573F;
+  --coal:#474443;
+  --coal-2:#3F3C3B;
+  --ink:#353130;
+  --cream:#F5EEE5;
+  --mute:#877F78;
+  --mute-d:#BDB3AA;
+  --line:rgba(53,49,48,.16);
+  --line-2:rgba(53,49,48,.34);
+  --line-d:rgba(245,238,229,.15);
+  --display:"Josefin Sans", "Albert Sans", system-ui, sans-serif;
+  --text:"Albert Sans", system-ui, sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--board);color:var(--ink);font-family:var(--text);-webkit-font-smoothing:antialiased}
+p{margin:0}
+
+/* Lövhə */
+.intro{max-width:1240px;margin:0 auto;padding:40px 16px 4px;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px}
+.intro h1{font:300 34px/1 var(--display);margin:0;display:flex;align-items:center;gap:12px}
+.intro h1::before{content:"";width:16px;height:16px;border-radius:50%;background:var(--coral);transform:translateY(-3px)}
+.intro p{font-size:14px;color:var(--mute)}
+.board{display:flex;flex-wrap:wrap;justify-content:center;gap:44px 32px;padding:28px 16px 72px;max-width:1720px;margin:0 auto}
+figure{margin:0}
+figcaption{margin-top:14px;font-size:14px;color:var(--mute);display:flex;align-items:baseline;gap:10px}
+figcaption b{font:300 20px var(--display);color:var(--ink)}
+
+/* Telefon çərçivəsi */
+.phone{width:380px;height:800px;background:var(--paper);border-radius:36px;position:relative;overflow:hidden;isolation:isolate;display:flex;flex-direction:column;box-shadow:0 34px 60px -38px rgba(70,46,34,.45)}
+@media (max-width:430px){.phone{width:calc(100vw - 32px)}}
+
+/* Dekor: dairələr */
+.deco{position:absolute;z-index:-1;border-radius:50%;pointer-events:none}
+.deco.fill{background:var(--coral)}
+.deco.ring{border:1.2px solid var(--coral)}
+.deco.ring.ink{border-color:var(--line-2)}
+.deco.dots{background-image:radial-gradient(circle,var(--ink) 0 1.3px,transparent 1.7px);background-size:6px 6px;
+  -webkit-mask-image:radial-gradient(circle at 38% 36%,#000 18%,transparent 70%);mask-image:radial-gradient(circle at 38% 36%,#000 18%,transparent 70%)}
+.deco.dots.light{background-image:radial-gradient(circle,var(--cream) 0 1.2px,transparent 1.6px)}
+
+/* Üst panel */
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;height:62px;padding:12px 22px 0;margin:0 0 0;border-bottom:1px solid var(--line)}
+.top .left{display:flex;align-items:center;gap:14px;min-width:0}
+.wordmark{font:400 17px/1 var(--display);display:flex;align-items:center;gap:8px;padding-top:3px}
+.wordmark::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--coral);transform:translateY(-2px)}
+.title-sm{font:500 14px var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.back{width:26px;height:16px;color:var(--ink);flex:none}
+.menu{display:grid;gap:4px;justify-items:end;width:22px;flex:none}
+.menu i{display:block;height:1.5px;background:var(--ink);border-radius:1px}
+.menu i:nth-child(1){width:22px}.menu i:nth-child(2){width:16px}.menu i:nth-child(3){width:10px}
+.mchip{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 10px 0 13px;border:1px solid var(--line-2);border-radius:999px;background:var(--paper);font:500 12.5px var(--text);white-space:nowrap;flex:none}
+.mchip .sep{width:1px;height:14px;background:var(--line-2)}
+.mchip svg{width:10px;height:6px}
+
+/* Ox */
+.arrow{width:58px;height:16px;color:var(--coral);flex:none}
+.go{display:flex;justify-content:flex-end;align-items:center;gap:12px;font:500 13px var(--text)}
+
+/* Tünd vərəq */
+.sheet{margin-top:auto;background:var(--coal);color:var(--cream);border-radius:30px 30px 0 0;padding:8px 24px 26px;position:relative}
+
+/* 1 · Giriş */
+.welcome{padding:0 26px 30px;margin-top:auto}
+.welcome .rule{height:1px;background:var(--line-2);margin-bottom:22px}
+.welcome h2{font:300 50px/0.98 var(--display);margin:0 0 16px;letter-spacing:-.01em}
+.welcome p{font-size:15.5px;line-height:1.5;max-width:28ch;color:var(--ink)}
+.welcome .go{margin-top:44px;font-size:15px}
+.welcome .arrow{width:72px}
+
+/* 2 · Rejim seçimi */
+.head{padding:22px 24px 0}
+.head h2{font:300 38px/1 var(--display);margin:0 0 6px}
+.head .sub{font-size:14px;color:var(--mute)}
+.tabs{display:flex;gap:20px;padding:20px 24px 16px;font:500 14px var(--text);color:var(--mute)}
+.tabs .on{color:var(--ink);display:flex;align-items:center;gap:7px}
+.tabs .on::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--coral)}
+.sheet .group{display:flex;justify-content:space-between;font-size:12.5px;color:var(--mute-d);padding:14px 0 4px}
+.mode{padding:16px 0 14px;border-bottom:1px solid var(--line-d)}
+.mode:last-child{border-bottom:0}
+.mode h3{font:300 27px/1.05 var(--display);margin:0 0 7px}
+.mode p{font-size:14px;line-height:1.45;color:var(--mute-d);max-width:31ch}
+.mode .go{margin-top:6px;color:var(--cream)}
+
+/* 3 · Mövzu */
+.topic-head{padding:30px 24px 0}
+.topic-head h2{font:300 46px/0.98 var(--display);margin:0 0 14px;max-width:8ch}
+.topic-head p{font-size:15px;line-height:1.5;max-width:29ch}
+.input-sheet{padding:30px 24px 30px}
+.input-sheet label{display:block;font-size:13px;color:var(--mute-d);margin-bottom:12px}
+.textarea{min-height:112px;border-bottom:1.5px solid var(--cream);font:300 22px/1.3 var(--display);color:var(--mute-d);padding-bottom:12px}
+.example{display:flex;align-items:center;gap:10px;margin-top:18px;flex-wrap:wrap}
+.example small{font-size:12.5px;color:var(--mute-d)}
+.example span{border:1px solid var(--line-d);border-radius:999px;padding:8px 14px;font-size:13.5px}
+.input-sheet .go{margin-top:34px;font-size:15px;color:var(--cream)}
+.input-sheet .arrow{width:72px}
+
+/* 4 · Sessiya */
+.topic-line{padding:16px 22px 14px;font:300 25px/1.1 var(--display)}
+.thread{flex:1;min-height:0;overflow:hidden;padding:4px 16px 12px;display:flex;flex-direction:column;justify-content:flex-end;gap:14px;
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 40px);mask-image:linear-gradient(to bottom,transparent 0,#000 40px)}
+.ai{background:var(--coal);color:var(--cream);border-radius:22px;padding:12px 18px 18px;flex:none}
+.ai header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.num{font:200 34px/1 var(--display);padding-top:4px}
+.tag{font-size:12px;color:var(--mute-d)}
+.ai p{font-size:15px;line-height:1.5}
+.me{border-left:2px solid var(--coral);padding:2px 0 2px 14px;margin:0 8px 0 12px;font-size:15px;line-height:1.5;flex:none}
+.me small{display:block;color:var(--mute);font-size:12px;margin-top:3px}
+.thinking{display:flex;align-items:center;gap:12px;font-size:14px;color:var(--mute-d);padding:4px 0 2px}
+.spin{width:26px;height:26px;border-radius:50%;flex:none;
+  background-image:radial-gradient(circle,var(--cream) 0 1.1px,transparent 1.5px);background-size:4.6px 4.6px;
+  -webkit-mask-image:radial-gradient(circle at 30% 30%,#000 15%,transparent 70%);mask-image:radial-gradient(circle at 30% 30%,#000 15%,transparent 70%);
+  animation:spin 5s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}}
+.dock{padding:12px 18px 18px;border-top:1px solid var(--line);background:var(--paper);flex:none}
+.chips{display:flex;gap:8px;margin-bottom:8px}
+.chip{border:1px solid var(--line-2);border-radius:999px;padding:7px 13px;font:500 13px var(--text)}
+.field{display:flex;align-items:center;gap:12px;border-bottom:1.5px solid var(--ink);padding:6px 0 8px}
+.field .ph{flex:1;color:var(--mute);font-size:15px}
+.send{width:44px;height:44px;border-radius:50%;background:var(--coral);display:grid;place-items:center;flex:none}
+.send i{width:12px;height:12px;background:var(--cream);border-radius:2px}
+.send svg{width:20px;height:14px;color:var(--cream)}
+.dock-foot{display:flex;justify-content:space-between;align-items:center;margin-top:14px;font:500 14px var(--text)}
+.dock-foot .end{display:flex;align-items:center;gap:8px}
+.dock-foot .end::before{content:"";width:8px;height:8px;border-radius:50%;border:1.5px solid var(--coral)}
+
+/* 5 · Panel */
+.round{display:flex;align-items:baseline;justify-content:space-between;padding:0 4px;flex:none}
+.round .num{font-size:30px}
+.round .tag{color:var(--mute)}
+.voice{background:var(--coal);color:var(--cream);border-radius:20px;padding:13px 16px 15px;display:grid;grid-template-columns:28px 1fr;column-gap:12px;row-gap:3px;flex:none}
+.mark{width:26px;height:26px;border-radius:50%;grid-row:span 2}
+.mark.a{background:var(--coral)}
+.mark.b{border:1.5px solid var(--cream)}
+.mark.c{background-image:radial-gradient(circle,var(--cream) 0 1.1px,transparent 1.5px);background-size:4.4px 4.4px;border:1px solid var(--line-d)}
+.mark.d{background:var(--cream)}
+.voice b{font:600 13.5px var(--text);padding-top:4px}
+.voice p{font-size:14.5px;line-height:1.48;color:var(--cream)}
+.mod{border-left:3px solid var(--coral);padding:3px 0 3px 14px;margin:4px 6px 0 2px;flex:none}
+.mod b{display:block;font:600 13.5px var(--text);color:var(--coral);margin-bottom:3px}
+.mod p{font-size:14.5px;line-height:1.48}
+.mod p strong{font-weight:600}
+
+/* 6 · Ayarlar */
+.dim{position:absolute;inset:0;background:rgba(53,49,48,.42);z-index:1}
+.panel{position:absolute;left:0;right:0;bottom:0;z-index:2;background:var(--paper);border-radius:30px 30px 0 0;padding:12px 22px 24px}
+.grab{width:42px;height:4px;border-radius:2px;background:var(--line-2);margin:0 auto 16px}
+.panel h2{font:300 30px/1 var(--display);margin:0 0 6px}
+.panel .note{font-size:13px;color:var(--mute)}
+.row{margin-top:16px}
+.row .lbl{display:block;font:500 12.5px var(--text);color:var(--mute);margin-bottom:7px}
+.seg{display:flex;gap:2px;border:1px solid var(--line-2);border-radius:999px;padding:3px}
+.seg span{flex:1;text-align:center;font:500 12.5px/1 var(--text);padding:10px 2px;border-radius:999px;white-space:nowrap}
+.seg .on{background:var(--coal);color:var(--cream)}
+.hint{font-size:12px;color:var(--mute);margin-top:6px}
+.primary{display:block;margin-top:22px;background:var(--coral);color:var(--cream);text-align:center;border-radius:999px;padding:15px;font:500 15px var(--text)}
+
+/* 7 · Xülasə */
+.sum-head{padding:18px 24px 0;display:flex;align-items:flex-end;gap:16px}
+.big{font:100 148px/0.74 var(--display);letter-spacing:-.03em;padding-top:26px}
+.sum-meta{padding-bottom:6px}
+.sum-meta .tag{color:var(--mute);font-size:13px}
+.sum-meta p{font:300 22px/1.1 var(--display);margin-top:6px}
+.sum{padding:22px 24px 24px}
+.sum h4{font:400 17px/1.1 var(--display);color:var(--coral);margin:0 0 5px}
+.sum section{padding:0 0 13px;margin-bottom:13px;border-bottom:1px solid var(--line-d)}
+.sum section:last-of-type{border-bottom:0;margin-bottom:0}
+.sum p,.sum li{font-size:14px;line-height:1.45;color:var(--cream)}
+.sum ul{margin:0;padding-left:18px}
+.actions{display:flex;gap:8px;margin-top:18px}
+.actions span{border:1px solid var(--line-d);border-radius:999px;padding:10px 14px;font:500 13px var(--text);white-space:nowrap}
+.actions .new{margin-left:auto;background:var(--coral);border-color:var(--coral)}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="arrow" viewBox="0 0 72 16"><path d="M0 8H69M60 1l9 7-9 7" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="back" viewBox="0 0 26 16"><path d="M26 8H2M9 1 2 8l7 7" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+  <symbol id="chev" viewBox="0 0 10 6"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.4"/></symbol>
+</svg>
+
+<div class="intro">
+  <h1>Agora</h1>
+  <p>Ekran nümunələri, birinci variant. Məzmun saxtadır, ölçü 380px mobil ekrandır.</p>
+</div>
+
+<main class="board">
+
+<!-- 1 Giriş -->
+<figure>
+  <div class="phone">
+    <span class="deco fill" style="width:300px;height:300px;left:-150px;top:-120px"></span>
+    <span class="deco dots" style="width:170px;height:170px;left:120px;top:120px"></span>
+    <span class="deco dots" style="width:130px;height:130px;left:190px;top:230px"></span>
+    <span class="deco ring" style="width:250px;height:250px;left:150px;top:60px"></span>
+    <span class="deco ring ink" style="width:120px;height:120px;left:-40px;bottom:-30px"></span>
+    <span class="deco fill" style="width:90px;height:90px;right:-40px;bottom:120px"></span>
+    <div class="top"><span class="wordmark">Agora</span></div>
+    <div class="welcome">
+      <div class="rule"></div>
+      <h2>Fikrini itilə.</h2>
+      <p>Bir iddia, sual və ya plan yaz. Claude qarşı tərəfə keçir: sual verir, etiraz edir, səni sınayır.</p>
+      <div class="go">Başla <svg class="arrow"><use href="#arrow"/></svg></div>
+    </div>
+  </div>
+  <figcaption><b>1</b> Giriş, yalnız ilk açılışda</figcaption>
+</figure>
+
+<!-- 2 Rejim seçimi -->
+<figure>
+  <div class="phone">
+    <span class="deco fill" style="width:210px;height:210px;right:-90px;top:215px"></span>
+    <span class="deco ring" style="width:150px;height:150px;right:40px;top:96px"></span>
+    <div class="top"><span class="wordmark">Agora</span><span class="menu"><i></i><i></i><i></i></span></div>
+    <div class="head">
+      <h2>Rejim seç</h2>
+      <p class="sub">17 rejim, 4 qrup</p>
+    </div>
+    <div class="tabs"><span class="on">Sınaq</span><span>Sual</span><span>Fəlsəfə</span><span>Yaradıcı</span></div>
+    <div class="sheet">
+      <div class="group"><span>Qarşı çıxma və sınaq</span><span>5 rejim</span></div>
+      <div class="mode">
+        <h3>Şeytanın vəkili</h3>
+        <p>İddianın əksini ən güclü şəkildə müdafiə edir, zəif nöqtələri üzə çıxarır.</p>
+        <div class="go">Başla <svg class="arrow"><use href="#arrow"/></svg></div>
+      </div>
+      <div class="mode">
+        <h3>Steelman</h3>
+        <p>Qarşı tərəfin mövqeyini onun ən ağıllı müdafiəçisi kimi qurur.</p>
+        <div class="go">Başla <svg class="arrow"><use href="#arrow"/></svg></div>
+      </div>
+      <div class="mode">
+        <h3>Red team</h3>
+        <p>Planın necə çökə biləcəyini axtarır, düzəlişlərini sınaqdan keçirir.</p>
+        <div class="go">Başla <svg class="arrow"><use href="#arrow"/></svg></div>
+      </div>
+    </div>
+  </div>
+  <figcaption><b>2</b> Rejim seçimi</figcaption>
+</figure>
+
+<!-- 3 Mövzu -->
+<figure>
+  <div class="phone">
+    <span class="deco fill" style="width:250px;height:250px;right:-120px;top:-70px"></span>
+    <span class="deco ring" style="width:200px;height:200px;right:-60px;top:70px"></span>
+    <span class="deco dots" style="width:130px;height:130px;right:36px;top:236px"></span>
+    <div class="top">
+      <span class="left"><svg class="back"><use href="#back"/></svg><span class="title-sm">Sınaq</span></span>
+      <span class="mchip">Avto <svg><use href="#chev"/></svg></span>
+    </div>
+    <div class="topic-head">
+      <h2>Şeytanın vəkili</h2>
+      <p>İddianın əksini ən güclü şəkildə müdafiə edir, zəif nöqtələri üzə çıxarır.</p>
+    </div>
+    <div class="sheet input-sheet">
+      <label>Sınamaq istədiyin iddia</label>
+      <div class="textarea">İddianı bir-iki cümlə ilə yaz…</div>
+      <div class="example"><small>Nümunə</small><span>Pul xoşbəxtliyi artırmır.</span></div>
+      <div class="go">Başla <svg class="arrow"><use href="#arrow"/></svg></div>
+    </div>
+  </div>
+  <figcaption><b>3</b> Mövzu</figcaption>
+</figure>
+
+<!-- 4 Sessiya -->
+<figure>
+  <div class="phone">
+    <span class="deco ring ink" style="width:180px;height:180px;right:-80px;top:40px"></span>
+    <div class="top">
+      <span class="left"><svg class="back"><use href="#back"/></svg><span class="title-sm">Sokratik</span></span>
+      <span class="mchip">Sonnet 5.5 <span class="sep"></span> orta <svg><use href="#chev"/></svg></span>
+    </div>
+    <div class="topic-line">Azadlıq nədir?</div>
+    <div class="thread">
+      <article class="ai">
+        <header><span class="num">01</span><span class="tag">Sokratik</span></header>
+        <p>“Azadlıq” deyəndə ilk ağlına nə gəlir: istədiyini edə bilmək, yoxsa heç kimin sənə mane olmaması?</p>
+      </article>
+      <div class="me">İstədiyini edə bilmək.<small>sən</small></div>
+      <article class="ai">
+        <header><span class="num">02</span><span class="tag">Sokratik</span></header>
+        <p>“İstədiyini” dedin. Bəs istəyin özü haradan gəlir? Reklamın yaratdığı istəyin arxasınca gedəndə də azadsanmı?</p>
+      </article>
+      <div class="me">Bilmirəm. Bəlkə də yox, istəyi də seçə bilmək lazımdır.<small>sən</small></div>
+      <article class="ai">
+        <header><span class="num">03</span><span class="tag">Sokratik</span></header>
+        <div class="thinking"><span class="spin"></span>Düşünür…</div>
+      </article>
+    </div>
+    <div class="dock">
+      <div class="chips"><span class="chip">Nümunə ver</span><span class="chip">Bilmirəm</span></div>
+      <div class="field"><span class="ph">Cavabını yaz…</span><span class="send" title="Dayandır"><i></i></span></div>
+      <div class="dock-foot"><span class="end">Bitir və xülasə</span><span class="menu"><i></i><i></i><i></i></span></div>
+    </div>
+  </div>
+  <figcaption><b>4</b> Debat: cavab gözlənilir</figcaption>
+</figure>
+
+<!-- 5 Panel -->
+<figure>
+  <div class="phone">
+    <div class="top">
+      <span class="left"><svg class="back"><use href="#back"/></svg><span class="title-sm">Panel</span></span>
+      <span class="mchip">Opus 5.5 <span class="sep"></span> yüksək <svg><use href="#chev"/></svg></span>
+    </div>
+    <div class="topic-line">Yeni işə keçim, yoxsa qalım?</div>
+    <div class="thread">
+      <div class="round"><span class="num">01</span><span class="tag">3 iştirakçı</span></div>
+      <article class="voice"><span class="mark a"></span><b>Praqmatik</b>
+        <p>Maaş fərqi böyükdürsə və altı aylıq ehtiyatın varsa, risk idarə olunandır. Keç, amma sınaq müddəti şərtlərini yaxşı oxu.</p></article>
+      <article class="voice"><span class="mark b"></span><b>Skeptik</b>
+        <p>İş elanı həmişə real gündəlikdən parlaq görünür. Oradakı komandadan kimsə ilə danışmısan?</p></article>
+      <article class="voice"><span class="mark c"></span><b>Gələcək sən</b>
+        <p>Beş il sonra hansına daha çox təəssüflənərsən: riskə getdiyinə, yoxsa getmədiyinə?</p></article>
+      <div class="mod"><b>Aparıcı</b>
+        <p>Əsas ayrılıq: indiki sabitlik, yoxsa gələcək inkişaf. <strong>Yeni işdə ilk üç ayda nəyi öyrənmək istəyirsən?</strong></p></div>
+    </div>
+    <div class="dock">
+      <div class="chips"><span class="chip">Nümunə ver</span><span class="chip">Bilmirəm</span></div>
+      <div class="field"><span class="ph">Cavabını yaz…</span><span class="send"><svg><use href="#arrow"/></svg></span></div>
+      <div class="dock-foot"><span class="end">Bitir və xülasə</span><span class="menu"><i></i><i></i><i></i></span></div>
+    </div>
+  </div>
+  <figcaption><b>5</b> Panel: bir neçə səs</figcaption>
+</figure>
+
+<!-- 6 Ayarlar -->
+<figure>
+  <div class="phone">
+    <div class="top">
+      <span class="left"><svg class="back"><use href="#back"/></svg><span class="title-sm">Sokratik</span></span>
+      <span class="mchip">Sonnet 5.5 <span class="sep"></span> orta <svg><use href="#chev"/></svg></span>
+    </div>
+    <div class="topic-line">Azadlıq nədir?</div>
+    <div class="thread" style="justify-content:flex-start">
+      <article class="ai"><header><span class="num">01</span><span class="tag">Sokratik</span></header>
+        <p>“Azadlıq” deyəndə ilk ağlına nə gəlir: istədiyini edə bilmək, yoxsa heç kimin sənə mane olmaması?</p></article>
+    </div>
+    <div class="dim"></div>
+    <div class="panel">
+      <div class="grab"></div>
+      <h2>Ayarlar</h2>
+      <p class="note">Dəyişiklik növbəti cavabdan keçərlidir.</p>
+      <div class="row"><span class="lbl">Model</span>
+        <div class="seg"><span>Avto</span><span>Opus 5.5</span><span class="on">Sonnet 5.5</span><span>Haiku 5.5</span></div>
+        <p class="hint">Avto seçiləndə rejimə uyğun model işləyir.</p></div>
+      <div class="row"><span class="lbl">Effort</span>
+        <div class="seg"><span>Avto</span><span>Aşağı</span><span class="on">Orta</span><span>Yüksək</span></div></div>
+      <div class="row"><span class="lbl">Ton</span>
+        <div class="seg"><span>Yumşaq</span><span class="on">Standart</span><span>Sərt</span></div></div>
+      <div class="row"><span class="lbl">Uzunluq</span>
+        <div class="seg"><span class="on">Qısa</span><span>Orta</span><span>Uzun</span></div></div>
+      <div class="row"><span class="lbl">Cavab dili</span>
+        <div class="seg"><span class="on">AZ</span><span>EN</span><span>TR</span><span>RU</span></div></div>
+      <span class="primary">Hazır</span>
+    </div>
+  </div>
+  <figcaption><b>6</b> Ayarlar: model və effort</figcaption>
+</figure>
+
+<!-- 7 Xülasə -->
+<figure>
+  <div class="phone">
+    <span class="deco fill" style="width:220px;height:220px;right:-110px;top:-96px"></span>
+    <span class="deco ring" style="width:150px;height:150px;right:30px;top:30px"></span>
+    <div class="top">
+      <span class="left"><svg class="back"><use href="#back"/></svg><span class="title-sm">Xülasə</span></span>
+      <span class="menu"><i></i><i></i><i></i></span>
+    </div>
+    <div class="sum-head">
+      <span class="big">06</span>
+      <div class="sum-meta"><span class="tag">dövr, Sokratik</span><p>Azadlıq nədir?</p></div>
+    </div>
+    <div class="sheet sum">
+      <section><h4>Başladığın yer</h4><p>Azadlıq istədiyini edə bilməkdir.</p></section>
+      <section><h4>Nə dəyişdi</h4><p>İstəyin özünün də kənardan formalaşa biləcəyini gördün. Azadlıq təkcə etmək deyil, nəyi istədiyini seçə bilməkdir.</p></section>
+      <section><h4>Açar fərq</h4><p>Maneəsizlik ilə öz istəyinə sahib olmaq eyni şey deyil.</p></section>
+      <section><h4>Düşünməyə davam</h4><ul><li>Hansı istəyin həqiqətən sənindir?</li><li>Qanunla məhdud azadlıq azadlıqdırmı?</li><li>Seçim çoxaldıqca daha azad oluruqmu?</li></ul></section>
+      <div class="actions"><span>Köçür</span><span>.md yüklə</span><span class="new">Yeni sessiya</span></div>
+    </div>
+  </div>
+  <figcaption><b>7</b> Xülasə</figcaption>
+</figure>
+
+</main>
+</body>
+</html>
