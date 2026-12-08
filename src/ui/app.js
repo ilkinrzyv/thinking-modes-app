@@ -6,7 +6,9 @@ import { parseRich } from "../richtext.js";
 
 // ---------- UI mətnləri (bir yerdə; sonra dil əlavə etmək üçün) ----------
 const T = {
-  cat: { challenge: "Sınaq", inquiry: "Sual", philosophy: "Fəlsəfə", creative: "Yaradıcı" },
+  cat: { challenge: "Sına", inquiry: "Öyrən", philosophy: "Perspektiv", creative: "İdeya" },
+  when: "Nə vaxt",
+  gain: "Nə alırsan",
   modesSub: (n, g) => `${n} rejim, ${g} qrup`,
   count: (n) => `${n} rejim`,
   start: "Başla",
@@ -759,7 +761,8 @@ function renderModes() {
         "button",
         { type: "button", class: "mode", onclick: () => pickMode(m.id) },
         h("span", { class: "name", text: m.name.az }),
-        h("span", { class: "tagline", text: m.tagline.az }),
+        h("span", { class: "use" }, h("span", { class: "k", text: T.when + ":" }), " ", m.when.az),
+        h("span", { class: "use" }, h("span", { class: "k", text: T.gain + ":" }), " ", m.gain.az),
         h("span", { class: "go" }, T.start, icon("i-arrow", "arrow")),
       ),
     ),

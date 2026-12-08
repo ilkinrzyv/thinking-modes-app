@@ -4,6 +4,8 @@ category: creative
 name.az: Brainstorm və SCAMPER
 name.en: Brainstorm and SCAMPER
 tagline.az: Bol ideya yaradır, SCAMPER ilə inkişaf etdirir və seçməyə kömək edir.
+when.az: bir məsələyə ideya lazımdır, amma ilişib qalmısan
+gain.az: çoxlu ideya, ən yaxşısının seçimi və ilk sınaq addımı
 inputLabel.az: İdeya axtardığın məsələ
 inputPlaceholder.az: Məsələni və varsa məhdudiyyətləri yaz…
 example.az: Mobil app-ın istifadəçi sayını necə artırım?

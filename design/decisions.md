@@ -20,7 +20,8 @@ Bu fayl UI müzakirəsindən sonra doldurulur (`docs/ui-discussion.md`). Qərar 
 
 | Sahə | Qərar | Qeyd |
 |------|-------|------|
-| A1 Rejim seçimi | Üstdə 4 kateqoriya tabı, altında tünd kart yığını. Kartda ad, `tagline.az`, sağ altda "Başla →". | İstifadəçi. Referansın 2-ci ekranı. |
+| A1 Rejim seçimi | Üstdə 4 kateqoriya tabı, altında tünd kart yığını. Kartda ad, iki sətir izah: **"Nə vaxt:"** (`when.az`, hansı vəziyyətdə lazımdır) və **"Nə alırsan:"** (`gain.az`, sonda nə əldə edirsən), etiketlər mərcan-açıq; sağ altda "Başla →". `tagline.az` (rejim necə işləyir) mövzu ekranında qalır. Hər sətir ən çox 70 simvol (build yoxlayır). | İstifadəçi (2026-12-08: köhnə tagline "nə işə yaradığını" aydın demirdi). İngiliscə adlar (Steelman, Red team...) olduğu kimi qalır. |
+| A1b Kateqoriyalar | Məqsədə görə adlanır: Fikrini sına (tab "Sına"), Öyrən və anla ("Öyrən"), Qərar və perspektiv ("Perspektiv"), İdeya və aydınlıq ("İdeya"). Mövzu ekranının üstündə qısa tab adı (uzun ad model çipinin yanında kəsilir). | İstifadəçi (2026-12-08). |
 | A2 Mövzu daxiletməsi | Kartdan sonra sadə ekran: rejim adı (böyük, nazik), `inputLabel.az`, tək mətn sahəsi, `example.az` çip kimi (toxunanda sahəyə yazılır), "Başla →". Üst paneldə eyni model/effort çipi. | Default. Mikrofon v1-də yoxdur. |
 | A3 Parametrlər | Üst paneldə çip ("Sonnet · orta"). Toxunanda alt pəncərə: Model (Avto / Opus 5.5 / Sonnet 5.5 / Haiku 5.5), Effort (Avto / aşağı / orta / yüksək), Ton (yumşaq / standart / sərt), Uzunluq (qısa / orta / uzun), Cavab dili (AZ / EN / TR / RU). | İstifadəçi. Avto = rejimin `modelTier`-i. Dəyişiklik növbəti çağırışdan keçərlidir. Cavabdakı `modelApplied` göstərilir. |
 | B1 Mesaj təqdimatı | AI cavabı tünd kartda; üstündə dövr nömrəsi (`02`, nazik) və rejim adı. İstifadəçi mesajı krem fonda, solda mərcan xətt, "sən" etiketi. | İstifadəçi. |

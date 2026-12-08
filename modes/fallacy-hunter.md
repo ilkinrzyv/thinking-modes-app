@@ -4,6 +4,8 @@ category: challenge
 name.az: Məntiq səhvləri ovçusu
 name.en: Fallacy Hunter
 tagline.az: Mətndəki arqumenti bərpa edir və məntiq səhvlərini sitatla göstərir.
+when.az: bir yazıda, çıxışda və ya öz arqumentində nəsə düz gəlmir
+gain.az: məntiq səhvləri sitatla və arqumentin düzgün forması
 inputLabel.az: Yoxlanacaq arqument mətni
 inputPlaceholder.az: Öz arqumentini və ya bir mətn parçasını yapışdır…
 example.az: Hamı bu telefonu alır, deməli o ən yaxşısıdır. Əksini deyənlər sadəcə qısqanır.

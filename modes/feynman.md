@@ -4,6 +4,8 @@ category: inquiry
 name.az: Feynman
 name.en: Feynman
 tagline.az: Mən başlanğıc səviyyəli tələbəyəm, sən mənə izah et. Boşluqlar özü üzə çıxır.
+when.az: bir mövzunu bildiyini yoxlamaq istəyirsən: sən izah edirsən
+gain.az: biliyindəki boşluqlar və mövzunun sadə izahı
 inputLabel.az: İzah etmək istədiyin anlayış
 inputPlaceholder.az: Anlayışın adını yaz, sonra izah etməyə başla…
 example.az: İnflyasiya.

@@ -4,6 +4,8 @@ category: philosophy
 name.az: Panel
 name.en: Panel
 tagline.az: Fərqli baxış bucaqlı 3-4 iştirakçı məsələni müzakirə edir.
+when.az: çətin qərar qarşısındasan, fərqli baxışlar lazımdır
+gain.az: razılıq nöqtələri, əsas mübahisə və ucuz növbəti addım
 inputLabel.az: Sual və ya qərar
 inputPlaceholder.az: Müzakirə üçün sual və ya qərarı yaz…
 example.az: Yeni işə keçim, yoxsa mövcud işdə qalım?

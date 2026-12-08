@@ -4,6 +4,8 @@ category: creative
 name.az: Analogiya
 name.en: Analogy
 tagline.az: Çətin anlayışı tanış sahədən bir bənzətmə ilə izah edir və bənzətmənin sərhədini göstərir.
+when.az: bir anlayış çox mücərrəd gəlir, başa düşə bilmirsən
+gain.az: tanış bir bənzətmə, onun hüdudları və sadə tərif
 inputLabel.az: Anlamaq istədiyin anlayış
 inputPlaceholder.az: Anlayışı və varsa yaxşı bildiyin sahəni yaz…
 example.az: Entropiya.

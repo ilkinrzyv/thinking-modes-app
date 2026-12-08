@@ -4,6 +4,8 @@ category: philosophy
 name.az: Fikir təcrübəsi
 name.en: Thought Experiment
 tagline.az: Prinsipini sınayan ssenari qurur və dəyişənləri bir-bir dəyişir.
+when.az: bir prinsipə inanırsan və onun sərhədini görmək istəyirsən
+gain.az: prinsipin işləmədiyi hallar və onun düzəldilmiş forması
 inputLabel.az: Sınamaq istədiyin prinsip və ya sual
 inputPlaceholder.az: Prinsipi və ya intuisiyanı yaz…
 example.az: Hər kəsə bərabər davranmaq ədalətdir.

@@ -4,6 +4,8 @@ category: challenge
 name.az: Steelman
 name.en: Steelman
 tagline.az: Qarşı tərəfin mövqeyini onun ən ağıllı müdafiəçisinin söyləyəcəyi şəkildə qurur.
+when.az: qarşı tərəfin fikrini anlamırsan və ya zəif sayırsan
+gain.az: o fikrin ən güclü forması və əsl ayrılıq nöqtəsi
 inputLabel.az: Qarşı olduğun və ya zəif saydığın mövqe
 inputPlaceholder.az: Mövqeyi yaz və ya öz sözlərinlə xülasə et…
 example.az: Məktəblərdə ev tapşırığı ləğv edilməlidir.

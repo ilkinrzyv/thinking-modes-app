@@ -4,6 +4,8 @@ category: philosophy
 name.az: Dialektika
 name.en: Dialectic
 tagline.az: Tezis, antitezis və sintez: fikrini inkişaf etdirən mübahisə dövrəsi.
+when.az: fikrini əks fikirlə toqquşdurub inkişaf etdirmək istəyirsən
+gain.az: hər iki tərəfi birləşdirən yeni, daha dərin fikir
 inputLabel.az: Tezisin
 inputPlaceholder.az: Müdafiə etdiyin fikri yaz…
 example.az: İnsanın azad iradəsi yoxdur.

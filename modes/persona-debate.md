@@ -4,6 +4,8 @@ category: philosophy
 name.az: Persona debatı
 name.en: Persona Debate
 tagline.az: İki mütəfəkkir (və ya baxış) sənin mövzunda mübahisə edir.
+when.az: iki mütəfəkkirin bir mövzuda mübahisəsini izləmək istəyirsən
+gain.az: hər tərəfin ən güclü arqumenti və onları ayıran əsas sual
 inputLabel.az: Mövzu və iki persona
 inputPlaceholder.az: Mövzunu və iki mütəfəkkiri və ya baxışı yaz…
 example.az: Mövzu: azad iradə. Persona: Spinoza və Sartr.

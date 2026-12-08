@@ -1,9 +1,9 @@
 {
   "categories": [
-    { "id": "challenge", "name": { "az": "Qarşı çıxma və sınaq" } },
-    { "id": "inquiry", "name": { "az": "Sual və öyrənmə" } },
-    { "id": "philosophy", "name": { "az": "Fəlsəfi və dialektik" } },
-    { "id": "creative", "name": { "az": "Yaradıcı və aydınlaşdırma" } }
+    { "id": "challenge", "name": { "az": "Fikrini sına" } },
+    { "id": "inquiry", "name": { "az": "Öyrən və anla" } },
+    { "id": "philosophy", "name": { "az": "Qərar və perspektiv" } },
+    { "id": "creative", "name": { "az": "İdeya və aydınlıq" } }
   ],
   "order": [
     "devils-advocate",

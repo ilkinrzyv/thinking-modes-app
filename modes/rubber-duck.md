@@ -4,6 +4,8 @@ category: creative
 name.az: Rubber duck
 name.en: Rubber Duck
 tagline.az: Səni dinləyir. Həll vermir, yalnız danışdıqca özünün tapmasına yer açır.
+when.az: fikirlərin dolaşıqdır, sadəcə səsli düşünmək lazımdır
+gain.az: problemin aydın ifadəsi və özün tapdığın növbəti addım
 inputLabel.az: Danışmaq istədiyin problem
 inputPlaceholder.az: Nədə ilişdiyini yaz…
 example.az: Kodum işləmir, amma səbəbini görə bilmirəm.

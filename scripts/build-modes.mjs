@@ -127,7 +127,7 @@ export function validateBundle(bundle) {
     seen.add(id);
     need(m.id === id, `${at} id uyğun deyil`);
     need(catIds.includes(m.category), `${at} naməlum kateqoriya: ${m.category}`);
-    for (const f of ["name", "tagline", "inputLabel", "inputPlaceholder", "example"]) {
+    for (const f of ["name", "tagline", "when", "gain", "inputLabel", "inputPlaceholder", "example"]) {
       need(typeof m[f]?.az === "string" && m[f].az.length > 0, `${at} ${f}.az yoxdur`);
     }
     need(typeof m.name?.en === "string" && m.name.en.length > 0, `${at} name.en yoxdur`);
@@ -137,6 +137,7 @@ export function validateBundle(bundle) {
     need(m.wrapUp.length >= 40, `${at} wrapUp çox qısadır`);
     need(Array.isArray(m.checks) && m.checks.length >= 3, `${at} ən az 3 check lazımdır`);
     need(m.example?.az?.length <= 120, `${at} example.az çox uzundur`);
+    for (const f of ["when", "gain"]) need(!(m[f]?.az?.length > 70), `${at} ${f}.az çox uzundur (kartda ən çox 70 simvol)`);
     if (m.multiVoice) need(/Moderator/.test(m.prompt), `${at} çoxsəsli rejim promptunda Moderator yoxdur`);
   }
   return errors;

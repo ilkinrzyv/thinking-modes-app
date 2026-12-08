@@ -35,7 +35,8 @@
 | 16 | analogy | Analogiya | creative | anlayış | – | default |
 | 17 | rubber-duck | Rubber duck | creative | problem | – | quick |
 
-Kateqoriyalar müvəqqətidir (UI müzakirəsində dəyişə bilər): challenge = Qarşı çıxma və sınaq; inquiry = Sual və öyrənmə; philosophy = Fəlsəfi və dialektik; creative = Yaradıcı və aydınlaşdırma.
+Kateqoriyalar məqsədə görə adlanır (2026-12-08): challenge = Fikrini sına; inquiry = Öyrən və anla; philosophy = Qərar və perspektiv; creative = İdeya və aydınlıq.
+Hər rejimin kartında iki izah sətri var: `when.az` ("Nə vaxt") və `gain.az` ("Nə alırsan"), hər biri ≤70 simvol.
 Tier dəyərləri başlanğıcdır; real sınaqdan sonra dəyişdir.
 
 ## Mərhələlər
@@ -58,9 +59,10 @@ Tier dəyərləri başlanğıcdır; real sınaqdan sonra dəyişdir.
 - 2026-12-08: Birinci variant təsdiqləndi. Mərhələ 3: `src/ui/` (template, styles, app), `src/richtext.js` (təhlükəsiz markdown alt çoxluğu), `scripts/build-app.mjs` (tək fayl `dist/index.html` + saxta Claude ilə `dist/dev.html`). 51 test keçir. `dev.html`-də bütün axınlar yoxlanıldı (başlat, axın, göndər, dayandır, xəta+təkrar, geri al, yenidən yarat, model/effort dəyişmə, Panel səsləri, xülasə, XSS mətni, açıq/tünd tema, 375px). Artifact yayımlandı: https://claude.ai/artifact/KHJXhFchW5ggi5HfnmwZxm (slug `940b32ee-def2-4540-ada1-84aaf1f2f8f2`), `sample` declare olundu.
 - 2026-12-08: İstifadəçi real Claude ilə sınadı: "yaxşı işləyir". Xülasələr paneli əlavə olundu (`db` + `user`, yol `data/users/<id>/lists/summaries/<sessionId>`, yalnız sahibi görür). Qərarlar: üst paneldə "Xülasələr" düyməsi + say, kateqoriyalar alt-alta bölmələr, avtomatik saxlama (eyni sessiyanın yeni xülasəsi köhnəni əvəz edir), qutu başlığı = mövzu + rejim, dövr, tarix. `dev.html`-də saxta db ilə yoxlanıldı (saxlama, əvəzetmə, açıb-bağlama, silmə təsdiqi, yenidən yükləmədə qalma, db olmayanda izah). Yayımlandı (versiya `1796710429-02c0`).
 - 2026-12-08: İstifadəçi seçdi: məşqçi rəyi (1–5 ballar), növbəti suallardan yeni söhbət, söhbəti saxla və davam et (ayrıca "Söhbətlər" düyməsi və paneli), paneldə axtarış və statistika; arqument xəritəsi sonraya qaldı, avtomatik QA istənmədi. `_common.md`-yə `wrapUpTail` (`<coach>`, `<next>`) əlavə olundu; engine: `parseWrapUp`, `compactData`, bərpada yoxlama; `parseVoices`-də sonda `<` ilə başlayan adi mətnin silinməsi xətası düzəldildi. 57 test. `dev.html`-də yoxlanıldı, yayımlandı (versiya `1796711468-2288`).
+- 2026-12-08: İstifadəçi rəyi: "hansı rejim nə üçündür, başa düşülmür". Rejim kartlarında köhnə tagline əvəzinə iki sətir: "Nə vaxt:" (`when.az`) və "Nə alırsan:" (`gain.az`), 17 rejimin hamısına yazıldı; tagline mövzu ekranında qalır. Kateqoriyalar məqsədə görə adlandırıldı (Fikrini sına / Öyrən və anla / Qərar və perspektiv / İdeya və aydınlıq). İngiliscə rejim adları qalır (istifadəçi seçdi). Peşəkarlaşdırma təkliflərindən istifadəçi yalnız kateqoriya adlarını seçdi; "Mənə rejim seç" köməkçisi, ilk açılışda tanıtım və `.md` ixracı seçilmədi. `build-modes` `when`/`gain`-i tələb edir (≤70 simvol). 57 test, 375px-də yoxlanıldı, yayımlandı (versiya `1796712273-4062`).
 
 ## Növbəti addım
-İstifadəçi yeni funksiyaları real Claude-da sınayır: Söhbətlər paneli (davam etmə), məşqçi rəyi və ballar, növbəti suallar, statistika və axtarış. Sonra (istifadəçi "sonra" dedi): **arqument xəritəsi** (tezis, etirazlar, cavablar, həll olunmamış nöqtələr; vizual). Yeniləmə: `npm run build` → `publish_files` (slug `940b32ee-def2-4540-ada1-84aaf1f2f8f2`, `base_version` get_artifact-dan).
+İstifadəçi yeni kart izahlarını və funksiyaları real Claude-da sınayır: Söhbətlər paneli (davam etmə), məşqçi rəyi və ballar, növbəti suallar, statistika və axtarış. Sonra (istifadəçi "sonra" dedi): **arqument xəritəsi** (tezis, etirazlar, cavablar, həll olunmamış nöqtələr; vizual). Yeniləmə: `npm run build` → `publish_files` (slug `940b32ee-def2-4540-ada1-84aaf1f2f8f2`, `base_version` get_artifact-dan).
 
 ## Diqqət nöqtələri (işləyərkən yadda saxla)
 - İstifadəçi Azərbaycan dilində yazır; cavabları da Azərbaycan dilində ver.

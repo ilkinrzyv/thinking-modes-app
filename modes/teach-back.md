@@ -4,6 +4,8 @@ category: inquiry
 name.az: Teach-back
 name.en: Teach-Back
 tagline.az: Əvvəl öyrədir, sonra sənə geri izah etdirib yoxlayır.
+when.az: yeni mövzunu sıfırdan öyrənmək istəyirsən
+gain.az: qısa dərs, biliyinin yoxlanması və nəyi təkrarlamalı olduğun
 inputLabel.az: Öyrənmək istədiyin mövzu
 inputPlaceholder.az: Mövzunu yaz…
 example.az: Bayes teoremi.

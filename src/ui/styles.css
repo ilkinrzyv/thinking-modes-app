@@ -99,7 +99,9 @@ button:disabled{cursor:default;opacity:.45}
 .mode{display:block;width:100%;padding:16px 0 10px;border-bottom:1px solid var(--line-d);text-align:left}
 .mode:last-child{border-bottom:0}
 .mode .name{display:block;font:300 27px/1.05 var(--display);margin-bottom:7px}
-.mode .tagline{display:block;max-width:32ch;font-size:14px;line-height:1.45;color:var(--mute-d)}
+.mode .use{display:block;max-width:40ch;font-size:14px;line-height:1.45;color:var(--mute-d)}
+.mode .use+.use{margin-top:4px}
+.mode .use .k{font-weight:600;color:var(--coral-l)}
 .mode .go{color:var(--cream)}
 
 /* Mövzu */

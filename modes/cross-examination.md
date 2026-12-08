@@ -4,6 +4,8 @@ category: challenge
 name.az: Çarpaz sorğu
 name.en: Cross-Examination
 tagline.az: Qısa, dəqiq suallarla izahatdakı ziddiyyət və boşluqları aşkar edir.
+when.az: bir izahatın (öz və ya başqasının) möhkəmliyini yoxlamaq istəyirsən
+gain.az: ziddiyyətlər, dəlilsiz iddialar və açıq suallar
 inputLabel.az: İzahat və ya iddia
 inputPlaceholder.az: Nə baş verdiyini və ya nəyi iddia etdiyini yaz…
 example.az: Komandamız bu rübdə işə qəbul hədəflərinin hamısını yerinə yetirdi.

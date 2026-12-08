@@ -4,6 +4,8 @@ category: inquiry
 name.az: First principles
 name.en: First Principles
 tagline.az: Fərziyyələri atıb yalnız dəyişməz məhdudiyyətlərdən yenidən qurur.
+when.az: bir problemə “hamı belə edir” deyil, sıfırdan baxmaq istəyirsən
+gain.az: əsl məhdudiyyətlər, boş fərziyyələr və yeni həll yolları
 inputLabel.az: Parçalamaq istədiyin problem və ya "belə olmalıdır" qəbulu
 inputPlaceholder.az: Problemi və ya "həmişə belə olub" dediyin şeyi yaz…
 example.az: Mobil oyun hazırlamaq üçün mütləq böyük komanda lazımdır.

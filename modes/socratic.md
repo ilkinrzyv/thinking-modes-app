@@ -4,6 +4,8 @@ category: inquiry
 name.az: Sokratik
 name.en: Socratic
 tagline.az: Cavab vermir, yalnız sual verir. Nəticəni özün tapırsan.
+when.az: bir sual barədə hazır cavab yox, öz nəticəni tapmaq istəyirsən
+gain.az: öz düşüncənlə çatdığın aydın fikir və açıq suallar
 inputLabel.az: Sual və ya inam
 inputPlaceholder.az: Düşünmək istədiyin sualı və ya inamı yaz…
 example.az: Azadlıq nədir?

@@ -69,7 +69,11 @@ test("validateBundle: pozulmuş rejimi tutur", () => {
   broken.modes.socratic.checks = ["yalnız bir"];
   broken.modes.panel.prompt = "x".repeat(250);
   broken.modes["rubber-duck"].modelTier = "turbo";
+  delete broken.modes.steelman.when;
+  broken.modes.feynman.gain.az = "x".repeat(71);
   const errors = validateBundle(broken);
+  assert.ok(errors.some((e) => e.includes("[steelman]") && e.includes("when.az")));
+  assert.ok(errors.some((e) => e.includes("[feynman]") && e.includes("gain.az")));
   assert.ok(errors.some((e) => e.includes("[socratic]") && e.includes("check")));
   assert.ok(errors.some((e) => e.includes("[panel]") && e.includes("Moderator")));
   assert.ok(errors.some((e) => e.includes("[rubber-duck]") && e.includes("modelTier")));

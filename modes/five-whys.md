@@ -4,6 +4,8 @@ category: inquiry
 name.az: 5 niyə
 name.en: 5 Whys
 tagline.az: Problemin kök səbəbinə "niyə?" sualları ilə enir.
+when.az: eyni problem təkrarlanır, səbəbini tapa bilmirsən
+gain.az: kök səbəb və onu aradan qaldıran konkret addım
 inputLabel.az: Problem və ya təkrarlanan vəziyyət
 inputPlaceholder.az: Nə baş verir və səni nə narahat edir?…
 example.az: Hər həftə işlərim son günə qalır.

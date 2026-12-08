@@ -4,6 +4,8 @@ category: challenge
 name.az: Şeytanın vəkili
 name.en: Devil's Advocate
 tagline.az: İddianın əksini ən güclü şəkildə müdafiə edir, zəif nöqtələri üzə çıxarır.
+when.az: bir fikrə çox əminsən və onu yoxlamaq istəyirsən
+gain.az: fikrinin zəif yerləri və onun daha möhkəm forması
 inputLabel.az: Sınamaq istədiyin iddia
 inputPlaceholder.az: İddianı bir-iki cümlə ilə yaz…
 example.az: Pul xoşbəxtliyi artırmır.
