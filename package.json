@@ -9,6 +9,7 @@
   },
   "scripts": {
     "build:modes": "node scripts/build-modes.mjs",
+    "build": "node scripts/build-app.mjs",
     "test": "node --test"
   }
 }

@@ -49,5 +49,9 @@ session { id, modeId, topic, settings{intensity,length,language}, messages[{role
 - Cavab uzunluğu parametri `short` default: həm mobil, həm limit üçün.
 - Uzun mətn: `truncated: true` gələndə "Davam et" imkanı ver.
 
-## Build (Mərhələ 3-də yazılacaq)
-`npm run build:modes` → `dist/modes.bundle.json`. `index.html` bundle-ı və `src/engine.js`-i inline edən sadə build addımı UI qərarlarından sonra əlavə olunur.
+## Build
+`npm run build` (`scripts/build-app.mjs`): `src/ui/template.html` içinə `styles.css`, bundle JSON (`<` → `<`) və bir IIFE skript (`engine.js` + `richtext.js` + `ui/app.js`, import/export silinir) yazılır → `dist/index.html`. `dist/dev.html` eynidir, üstəlik `scripts/dev-fake-claude.js` (saxta `window.claude`) ilə: lokal sınaq üçün, yayımlanmır.
+
+Yayım: `publish_files` (`dist/index.html` → `index.html`), sonra yalnız yeni capability lazım olanda `declare_capabilities`. Artifact: https://claude.ai/artifact/KHJXhFchW5ggi5HfnmwZxm (slug `940b32ee-def2-4540-ada1-84aaf1f2f8f2`), declare: `{ sample: {} }`.
+
+UI faktları: tema `data-theme` ilə görünüşdən gəlir (öz keçid yoxdur); `claude.hot.snapshot` sessiyanı yenidən yayımlamada saxlayır; brauzer yaddaşı (`agora.*`) yalnız ayarlar, seçilmiş qrup və "giriş görüldü" üçündür.

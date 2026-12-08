@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agora</title>
+<meta name="claude:search" content="Agora is a thinking-practice app in Azerbaijani with 17 debate and reasoning modes, such as Socratic questioning, devil's advocate and a multi-voice panel. You pick a mode, write a claim or question, argue it out with Claude inside the page, then get a written summary. It looks like a warm cream reading app with charcoal rounded cards, coral circles and thin geometric type. Also known as a debate trainer or Socratic tutor.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600&family=Josefin+Sans:wght@100;200;300;400&display=swap" rel="stylesheet">
+<style>
+/*__STYLES__*/
+</style>
+<!--__DEV__-->
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-arrow" viewBox="0 0 72 16"><path d="M0 8H69M60 1l9 7-9 7" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-back" viewBox="0 0 26 16"><path d="M26 8H2M9 1 2 8l7 7" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 10 6"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.4"/></symbol>
+  <symbol id="i-send" viewBox="0 0 18 12"><path d="M0 6h16M11 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+</svg>
+
+<div id="app">
+
+  <section id="s-welcome" class="screen" hidden>
+    <span class="deco fill" style="width:300px;height:300px;left:-150px;top:-120px"></span>
+    <span class="deco dots" style="width:170px;height:170px;left:120px;top:120px"></span>
+    <span class="deco dots" style="width:130px;height:130px;left:190px;top:230px"></span>
+    <span class="deco ring" style="width:250px;height:250px;left:150px;top:60px"></span>
+    <span class="deco ring ink" style="width:120px;height:120px;left:-40px;bottom:-30px"></span>
+    <span class="deco fill" style="width:90px;height:90px;right:-40px;bottom:150px"></span>
+    <header class="top"><span class="wordmark">Agora</span></header>
+    <div class="welcome">
+      <div class="rule"></div>
+      <h1 tabindex="-1">Fikrini itilə.</h1>
+      <p>Bir iddia, sual və ya plan yaz. Claude qarşı tərəfə keçir: sual verir, etiraz edir, səni sınayır.</p>
+      <button type="button" class="go big" id="welcome-go">Başla <svg class="arrow" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+    </div>
+  </section>
+
+  <section id="s-modes" class="screen" hidden>
+    <span class="deco fill" style="width:210px;height:210px;right:-90px;top:215px"></span>
+    <span class="deco ring" style="width:150px;height:150px;right:40px;top:96px"></span>
+    <header class="top"><span class="wordmark">Agora</span></header>
+    <div class="head">
+      <h1 tabindex="-1">Rejim seç</h1>
+      <p class="sub" id="modes-sub"></p>
+    </div>
+    <p class="ai-note" id="modes-note" hidden></p>
+    <button type="button" class="resume" id="resume" hidden><span id="resume-text"></span><svg class="arrow sm" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+    <div class="tabs" id="tabs" aria-label="Qruplar"></div>
+    <div class="sheet modes-sheet">
+      <div class="group"><span id="group-name"></span><span id="group-count"></span></div>
+      <div id="mode-list"></div>
+    </div>
+  </section>
+
+  <section id="s-topic" class="screen scroll" hidden>
+    <span class="deco fill" style="width:250px;height:250px;right:-120px;top:-70px"></span>
+    <span class="deco ring" style="width:200px;height:200px;right:-60px;top:70px"></span>
+    <header class="top">
+      <span class="left"><button type="button" class="back" id="topic-back" aria-label="Rejimlərə qayıt"><svg aria-hidden="true"><use href="#i-back"/></svg></button><span class="title-sm" id="topic-cat"></span></span>
+      <button type="button" class="mchip" id="topic-chip"></button>
+    </header>
+    <div class="topic-head">
+      <h1 tabindex="-1" id="topic-mode"></h1>
+      <p id="topic-tagline"></p>
+      <p class="ai-note" id="topic-note" hidden></p>
+    </div>
+    <form class="sheet input-sheet" id="topic-form" novalidate>
+      <label for="topic-input" id="topic-label"></label>
+      <textarea id="topic-input" rows="4"></textarea>
+      <div class="example"><span class="ex-l">Nümunə</span><button type="button" class="ex-chip" id="topic-example"></button></div>
+      <button type="submit" class="go big" id="topic-start">Başla <svg class="arrow" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+    </form>
+  </section>
+
+  <section id="s-session" class="screen" hidden>
+    <span class="deco ring ink" style="width:180px;height:180px;right:-80px;top:40px"></span>
+    <header class="top">
+      <span class="left"><button type="button" class="back" id="ses-back" aria-label="Rejimlərə qayıt"><svg aria-hidden="true"><use href="#i-back"/></svg></button><span class="title-sm" id="ses-mode"></span></span>
+      <button type="button" class="mchip" id="ses-chip"></button>
+    </header>
+    <h1 class="topic-line" id="ses-topic" tabindex="-1"></h1>
+    <div class="thread" id="thread"></div>
+    <form class="dock" id="dock" novalidate>
+      <div class="chips" id="chips"></div>
+      <div class="field">
+        <label for="msg" class="vh">Cavabın</label>
+        <textarea id="msg" rows="1" placeholder="Cavabını yaz…"></textarea>
+        <button type="submit" class="send" id="send" aria-label="Göndər"></button>
+      </div>
+      <div class="dock-foot">
+        <button type="button" class="end" id="wrap">Bitir və xülasə</button>
+        <button type="button" class="menu-btn" id="menu-btn" aria-label="Digər əməllər" aria-haspopup="true" aria-expanded="false"><span class="menu" aria-hidden="true"><i></i><i></i><i></i></span></button>
+      </div>
+    </form>
+    <div class="popmenu" id="menu" hidden>
+      <button type="button" id="m-regen">Son cavabı yenidən yarat</button>
+      <button type="button" id="m-undo">Son dövrü geri al</button>
+      <button type="button" id="m-switch">Rejimi dəyiş, mövzu qalsın</button>
+      <button type="button" id="m-new">Yeni sessiya</button>
+    </div>
+  </section>
+
+  <section id="s-summary" class="screen" hidden>
+    <span class="deco fill" style="width:220px;height:220px;right:-110px;top:-96px"></span>
+    <span class="deco ring" style="width:150px;height:150px;right:-40px;top:-34px"></span>
+    <header class="top">
+      <span class="left"><button type="button" class="back" id="sum-x" aria-label="Sessiyaya qayıt"><svg aria-hidden="true"><use href="#i-back"/></svg></button><span class="title-sm">Xülasə</span></span>
+    </header>
+    <div class="sum-head">
+      <span class="big" id="sum-num"></span>
+      <div class="sum-meta"><span class="tag" id="sum-meta"></span><h1 tabindex="-1" id="sum-topic"></h1></div>
+    </div>
+    <div class="sheet sum">
+      <div class="rich" id="sum-body" aria-live="polite"></div>
+      <div class="actions">
+        <button type="button" id="sum-copy">Köçür</button>
+        <button type="button" id="sum-back">Sessiyaya qayıt</button>
+        <button type="button" class="new" id="sum-new">Yeni sessiya</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="scrim" id="scrim" hidden></div>
+  <div class="panel" id="settings" role="dialog" aria-modal="true" aria-labelledby="set-title" hidden>
+    <div class="grab"></div>
+    <h2 id="set-title">Ayarlar</h2>
+    <p class="note">Dəyişiklik növbəti cavabdan keçərlidir.</p>
+    <p class="note warn" id="set-busy" hidden>Cavab gələnə qədər ayarlar dəyişmir.</p>
+    <div id="set-rows"></div>
+    <button type="button" class="primary" id="set-done">Hazır</button>
+  </div>
+
+</div>
+
+<script type="application/json" id="bundle">__BUNDLE_JSON__</script>
+<script>
+/*__SCRIPT__*/
+</script>
+</body>
+</html>

@@ -18,6 +18,7 @@
 ## Komandalar
 - `npm test` — mühərrik və rejim testləri (real Claude çağırılmır, `sample` saxtadır).
 - `npm run build:modes` — `modes/` → `dist/modes.bundle.json`.
+- `npm run build` — tək fayl `dist/index.html` (artifact) + `dist/dev.html` (saxta Claude ilə lokal sınaq; yayımlanmır). Önizləmə: `.claude/launch.json` → `app` (port 8766).
 
 ## İş qaydası
 - Hər addımdan sonra `PLAN.md`-də "İrəliləyiş jurnalı" və "Növbəti addım"ı yenilə.
@@ -32,6 +33,9 @@
 - `docs/testing.md` — test qatları, əl ilə QA, kənar hallar
 - `design/decisions.md` — UI qərar jurnalı (müzakirədən sonra doldurulur)
 - `modes/` — 17 rejim (`_common.md`, `_index.json`, `<id>.md`)
-- `src/engine.js` — UI-dan asılı olmayan nüvə (prompt yığımı, sessiya, tarixçə, xəta təsnifatı, çoxsəsli parse)
+- `src/engine.js` — UI-dan asılı olmayan nüvə (prompt yığımı, sessiya, tarixçə, xəta təsnifatı, çoxsəsli parse, model/effort)
+- `src/richtext.js` — model mətni → təhlükəsiz bloklar (abzas, qalın, siyahı, başlıq)
+- `src/ui/` — `template.html`, `styles.css`, `app.js` (build bunları birləşdirir)
+- `scripts/build-app.mjs` — artifact build; `scripts/dev-fake-claude.js` — lokal saxta `sample`
 - `scripts/build-modes.mjs` — `modes/` doğrulama və bundle
 - `tests/` — `engine.test.mjs`, `modes.test.mjs`

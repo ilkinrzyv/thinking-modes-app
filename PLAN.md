@@ -41,12 +41,12 @@ Tier dəyərləri başlanğıcdır; real sınaqdan sonra dəyişdir.
 ## Mərhələlər
 - [x] 0. Hazırlıq: plan, rejim spesifikasiyaları, mühərrik, build skripti, testlər (Claude söhbətində hazırlandı)
 - [x] 1. UI müzakirəsi (`docs/ui-discussion.md` protokolu) → `design/decisions.md`
-- [ ] 2. Vizual istiqamət: istifadəçi referans üslubu seçdi → `frontend-design` ilə nümunə ekranlar (`design/mockups/`), istifadəçi təsdiqləyir
-- [ ] 3. Skelet: bundle → artifact (`index.html`), 3 pilot rejim (Sokratik, Şeytanın vəkili, Panel: tək səs, bir-iki dövrlü, çoxsəs), işləyən sessiya
-- [ ] 4. Bütün 17 rejim + xülasə (wrapUp) + parametrlər (intensivlik, uzunluq, dil)
+- [x] 2. Vizual istiqamət: istifadəçi referans üslubu seçdi → `frontend-design` ilə nümunə ekranlar (`design/mockups/agora-screens.html`), təsdiqləndi
+- [x] 3. Skelet: bundle → artifact (`index.html`), işləyən sessiya. Pilot rejimlər (QA fokusu): Sokratik, Şeytanın vəkili, Panel
+- [~] 4. Bütün 17 rejim + xülasə (wrapUp) + parametrlər: kodda hazırdır (UI generikdir, 17-si açıqdır); real Claude ilə yoxlanmayıb
 - [ ] 5. Yaddaş (`db`): tarixçə, davam etmə, ixrac (`downloads`)
 - [ ] 6. QA: hər rejim üçün `checks` əl ilə real Claude ilə yoxlanılır (`docs/testing.md`)
-- [ ] 7. Yayım: artifact publish, capabilities declare, mobil ölçüdə yoxlama
+- [~] 7. Yayım: artifact yayımlandı, `sample` declare olundu (contract 0.2.107). Real Claude ilə mobil yoxlama qalır
 - [ ] Sonra (istəyə görə): `dictation` (səsli yazı), `tts`, `desktop`, paylaşma
 
 ## İrəliləyiş jurnalı
@@ -55,9 +55,10 @@ Tier dəyərləri başlanğıcdır; real sınaqdan sonra dəyişdir.
 - 2026-12-08: UI müzakirəsi bitdi: bütün sahələr `design/decisions.md`-də. App adı Agora. Engine-ə model/effort ayarı əlavə olundu. Repo GitHub-a çıxarıldı.
 - 2026-12-08: `frontend-design` ilə 7 nümunə ekran (`design/mockups/agora-screens.html`): giriş, rejim seçimi, mövzu, debat, panel, ayarlar, xülasə. 375px-də yoxlanıldı. İstifadəçi təsdiqi gözlənilir.
 - 2026-12-08: Stoa istiqaməti (3 istiqamətdən seçilmişdi) istifadəçiyə uyğun gəlmədi; birinci variant (referans üslubu) olduğu kimi bərpa edildi. Stoa və 3 istiqamət git tarixçəsindədir (commit `80ff04e`). İstifadəçi təsdiqi gözlənilir.
+- 2026-12-08: Birinci variant təsdiqləndi. Mərhələ 3: `src/ui/` (template, styles, app), `src/richtext.js` (təhlükəsiz markdown alt çoxluğu), `scripts/build-app.mjs` (tək fayl `dist/index.html` + saxta Claude ilə `dist/dev.html`). 51 test keçir. `dev.html`-də bütün axınlar yoxlanıldı (başlat, axın, göndər, dayandır, xəta+təkrar, geri al, yenidən yarat, model/effort dəyişmə, Panel səsləri, xülasə, XSS mətni, açıq/tünd tema, 375px). Artifact yayımlandı: https://claude.ai/artifact/KHJXhFchW5ggi5HfnmwZxm (slug `940b32ee-def2-4540-ada1-84aaf1f2f8f2`), `sample` declare olundu.
 
 ## Növbəti addım
-Nümunə ekranlar hazırdır: `design/mockups/agora-screens.html` (önizləmə: `.claude/launch.json` → `mockups`, port 8765). İstifadəçinin rəyini al və düzəlt. Təsdiqdən sonra Mərhələ 3: `index.html` skeleti (bundle + engine-i inline edən build), 3 pilot rejim, `sample` ilə işləyən sessiya, model/effort ayarları. Tokenlər və şriftlər: `design/decisions.md` → "Vizual tokenlər".
+Artifact-ı real Claude ilə sına (istifadəçi): ilk çağırışda icazə pəncərəsi çıxır. Pilot rejimlərin `checks`-ini yoxla (`docs/testing.md`): Sokratik, Şeytanın vəkili, Panel; model/effort seçiminin `modelApplied` ilə işlədiyini yoxla. Tapılan problemlərə görə: rejim davranışı → `modes/<id>.md`; UI → `src/ui/`. Sonra Mərhələ 5 (`db` tarixçə, `downloads` ilə `.md` ixracı). Yeniləmə: `npm run build` → `publish_files` (slug yuxarıda, `base_version` get_artifact-dan).
 
 ## Diqqət nöqtələri (işləyərkən yadda saxla)
 - İstifadəçi Azərbaycan dilində yazır; cavabları da Azərbaycan dilində ver.
