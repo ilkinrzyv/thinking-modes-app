@@ -3,37 +3,40 @@
 Bu fayl UI müzakirəsindən sonra doldurulur (`docs/ui-discussion.md`). Qərar yoxdursa UI kodu yazılmır.
 
 ## İstifadəçi təklifləri
-1. **Vizual üslub: referans şəkil** (E-reader konsepti, 6 ekran; məzmun yox, yalnız üslub götürülür):
+1. **Vizual üslub: referans şəkil** (E-reader konsepti, 6 ekran; məzmun yox, yalnız üslub götürülür). Şəkil lokal saxlanılır: `design/reference/style-reference.jpg` (müəllif hüququna görə repoya düşmür, `.gitignore`).
    - Fon: isti krem/bej (~`#EFE6DA`). Əsas aksent: mərcan-qırmızı (~`#E8604C`). Kartlar: tünd kömür boz (~`#4A4846`), içində krem mətn.
    - Böyük dairələr kəsilmiş şəkildə kənarlardan çıxır (dolu mərcan, nazik xətli dairələr, halftone nöqtəli dairələr).
    - Tipoqrafiya: nazik/yüngül həndəsi sans; böyük başlıqlar yüngül çəkidə; çox böyük nazik rəqəmlər (`23`, `07`) vurğu kimi; kiçik etiketlər.
-   - Kartlar böyük radiuslu, üst-üstə yığılan tünd panellər; hər kartda başlıq + qısa mətn + sağ altda mərcan `→` ox və kiçik etiket ("Begin Reading").
-   - Nazik ayırıcı xətlər, ikon sırası (mikrofon, kontrast, `Aa`), minimal üst panel (← geri, ☰ menyu).
-   - Ekran tipləri: giriş/xoş gəldin (böyük başlıq + ox), siyahı (kart yığını), seçim (böyük rəqəm karuseli), oxu (tünd kartda mətn), pleyer, profil/tarixçə (böyük rəqəmli statistika).
-2. **Model və effort seçimi debat (sessiya) səhifəsinin özündə** olsun. (`docs/architecture.md`-dəki "model/effort yalnız istifadəçi adlandırsa" qaydası bu seçim üçün keçərlidir: seçim istifadəçinindir.)
+   - Kartlar böyük radiuslu, üst-üstə yığılan tünd panellər; hər kartda başlıq + qısa mətn + sağ altda mərcan `→` ox və kiçik etiket.
+   - Nazik ayırıcı xətlər, ikon sırası, minimal üst panel (← geri, ☰ menyu).
+   - Ekran tipləri: giriş (böyük başlıq + ox), siyahı (kart yığını), seçim (böyük rəqəm karuseli), oxu (tünd kartda mətn), pleyer, profil/tarixçə (böyük rəqəmli statistika).
+2. **Model və effort seçimi debat (sessiya) səhifəsinin özündə** olsun.
 3. **Vizual icra `frontend-design` skill ilə.**
 4. **Mobilə uyğun** (mobil birinci, desktopda da işləsin).
-5. **İş GitHub-da public repoda saxlanılsın** (itməsin deyə).
+5. **İş GitHub-da public repoda saxlanılsın**: https://github.com/ilkinrzyv/thinking-modes-app
 
 ## Qərarlar
+"İstifadəçi" = istifadəçi seçdi. "Default" = Claude təklifi, etiraz olmadığı üçün qəbul edildi (dəyişə bilər).
+
 | Sahə | Qərar | Qeyd |
 |------|-------|------|
-| A1 Rejim seçimi | — | |
-| A2 Mövzu daxiletməsi | — | |
-| A3 Parametrlər | — | |
-| B1 Mesaj təqdimatı | — | |
-| B2 Çoxsəsli rejimlər | — | |
-| B3 Cavab sahəsi | — | |
-| B4 Sessiya idarəsi | — | |
-| B5 Gözləmə vəziyyəti | — | |
-| C Xülasə ekranı | — | |
-| D Tarixçə | — | |
-| E Vizual kimlik | — | |
-| F Dil | — | |
-| G Xəta və boş hallar | — | |
+| A1 Rejim seçimi | Üstdə 4 kateqoriya tabı, altında tünd kart yığını. Kartda ad, `tagline.az`, sağ altda "Başla →". | İstifadəçi. Referansın 2-ci ekranı. |
+| A2 Mövzu daxiletməsi | Kartdan sonra sadə ekran: rejim adı (böyük, nazik), `inputLabel.az`, tək mətn sahəsi, `example.az` çip kimi (toxunanda sahəyə yazılır), "Başla →". Üst paneldə eyni model/effort çipi. | Default. Mikrofon v1-də yoxdur. |
+| A3 Parametrlər | Üst paneldə çip ("Sonnet · orta"). Toxunanda alt pəncərə: Model (Avto / Opus 5.5 / Sonnet 5.5 / Haiku 5.5), Effort (Avto / aşağı / orta / yüksək), Ton (yumşaq / standart / sərt), Uzunluq (qısa / orta / uzun), Cavab dili (AZ / EN / TR / RU). | İstifadəçi. Avto = rejimin `modelTier`-i. Dəyişiklik növbəti çağırışdan keçərlidir. Cavabdakı `modelApplied` göstərilir. |
+| B1 Mesaj təqdimatı | AI cavabı tünd kartda; üstündə dövr nömrəsi (`02`, nazik) və rejim adı. İstifadəçi mesajı krem fonda, solda mərcan xətt, "sən" etiketi. | İstifadəçi. |
+| B2 Çoxsəsli rejimlər | Hər çıxışçı ayrıca tünd kartda; solda dairə işarəsi (dolu mərcan / xətli / halftone / dolu krem) + ad. Aparıcı (`Moderator`) mərcan zolaqlı ayrıca blok. | İstifadəçi. `parseVoices`. |
+| B3 Cavab sahəsi | Alt panel: mətn sahəsi + mərcan "→". Üstündə sürətli çiplər: "Nümunə ver", "Bilmirəm"; `truncated` olanda "Davam et". | İstifadəçi. |
+| B4 Sessiya idarəsi | Alt sırada görünən "Bitir və xülasə". ☰ menyuda: Yenidən yarat, Geri al, Rejimi dəyiş (eyni mövzu), Yeni sessiya. | Default. |
+| B5 Gözləmə vəziyyəti | Mətn gələnə qədər tünd kartda "Düşünür…" + yavaş fırlanan halftone dairə. Axında mətn canlı yazılır. Göndər oxu "Dayandır ■" olur. | Default. `AbortController`. |
+| C Xülasə ekranı | Böyük nazik rəqəm (dövr sayı), rejim + mövzu, xülasə tünd kartda. Düymələr: Köçür, `.md` yüklə, Yeni sessiya. | Default. `downloads`. |
+| D Tarixçə | Mərhələ 5. Referansın profil ekranı üslubu: böyük rəqəmlər (sessiya sayı, bu həftə), sessiya kartları (rejim, mövzu, tarix), davam et, sil. Şəxsi (yalnız sahibi). | Default. `db` + `user`. |
+| E Vizual kimlik | Referans üslub (yuxarıda). Açıq tema əsasdır; sistem tündsə tünd variant (kömür fon, krem mətn, mərcan qalır) + ☰ menyuda əl ilə keçid. Loqo: mərcan dairə + nazik "Agora". | Default (artifact qaydası tünd variant tələb edir). |
+| F Dil | İnterfeys yalnız Azərbaycan dilində. UI mətnləri bir obyektdə toplanır (sonra dil əlavə etmək asan). Cavab dili ayrıca ayardır. | İstifadəçi. |
+| G Xəta və boş hallar | Xətli (tünd olmayan) kart + qısa izah + bir düymə. `consent`: "AI icazəsi verilməyib" + "Yenidən cəhd". `rate_limit`: "Limitə çatdın, bir az sonra yenə yoxla" (avtomatik təkrar yoxdur). `truncated`: "Davam et" çipi. `sample` null: "Bu görünüşdə AI işləmir", AI düymələri gizlənir. | Default. |
+| Giriş ekranı | Yalnız ilk açılışda: böyük başlıq, dairələr, "Başla →". Sonra birbaşa rejim seçimi. | İstifadəçi. Yadda saxlama `localStorage` (try/catch). |
 
 ## Pilot rejimlər
-—
+`socratic` (tək səs), `devils-advocate` (bir-iki dövrlü sınaq), `panel` (çoxsəs).
 
 ## App adı
-—
+**Agora** (istifadəçi seçdi). Repo adı hələlik `thinking-modes-app` qalır.

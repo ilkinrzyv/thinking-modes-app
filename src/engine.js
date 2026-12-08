@@ -17,7 +17,18 @@ export const DEFAULTS = Object.freeze({
   intensity: "standard", // gentle | standard | hard
   length: "short", //       short | normal | long
   language: "az", //        bundle.common.languages açarı
+  model: null, //           null = Avto (rejimin modelTier-i); yoxsa MODELS-dən id
+  effort: null, //          null = Avto; low | medium | high
 });
+
+/** Ayarlar pəncərəsindəki model siyahısı. Yeni model = bir sətir. */
+export const MODELS = Object.freeze([
+  { id: "claude-opus-5-5", label: "Opus 5.5" },
+  { id: "claude-sonnet-5-5", label: "Sonnet 5.5" },
+  { id: "claude-haiku-5-5", label: "Haiku 5.5" },
+]);
+
+export const EFFORTS = Object.freeze(["low", "medium", "high"]);
 
 export const LIMITS = Object.freeze({
   maxChars: 24000, //       sample-a göndərilən tarixçənin yuxarı həddi (simvol)
@@ -67,6 +78,8 @@ export function buildInstructions(bundle, modeId, settings = {}) {
   const length = c.length?.[s.length];
   if (!intensity) throw engineError("bad_setting", `Naməlum intensivlik: ${s.intensity}`);
   if (!length) throw engineError("bad_setting", `Naməlum uzunluq: ${s.length}`);
+  if (s.effort != null && !EFFORTS.includes(s.effort)) throw engineError("bad_setting", `Naməlum effort: ${s.effort}`);
+  if (s.model != null && (typeof s.model !== "string" || !s.model.trim())) throw engineError("bad_setting", "Model boş ola bilməz");
   return [
     c.preamble,
     `MODE: ${mode.name.en}\n${mode.prompt}`,
@@ -156,7 +169,7 @@ export function classifyError(err) {
 export function createSession(opts) {
   const { bundle, modeId, sample } = opts;
   const mode = getMode(bundle, modeId);
-  const settings = mergeSettings(opts.settings);
+  let settings = mergeSettings(opts.settings);
   const maxChars = opts.maxChars ?? LIMITS.maxChars;
   const maxTopicChars = opts.maxTopicChars ?? LIMITS.maxTopicChars;
   const maxMessageChars = opts.maxMessageChars ?? LIMITS.maxMessageChars;
@@ -183,9 +196,12 @@ export function createSession(opts) {
       const { messages: payload, trimmed } = trimForSend(list, maxChars);
       const sampleOpts = { cache: false, ...callOpts };
       if (mode.modelTier && sampleOpts.modelTier == null) sampleOpts.modelTier = mode.modelTier;
+      // İstifadəçinin seçimi (Avto deyilsə). modelTier yanında qalır: model işləməsə runtime ona qayıdır.
+      if (settings.model && sampleOpts.model == null) sampleOpts.model = settings.model;
+      if (settings.effort && sampleOpts.effort == null) sampleOpts.effort = settings.effort;
       const res = await sample(payload, sampleOpts);
       lastTruncated = Boolean(res?.truncated);
-      return { text: String(res?.text ?? ""), truncated: lastTruncated, trimmed };
+      return { text: String(res?.text ?? ""), truncated: lastTruncated, trimmed, modelApplied: res?.modelApplied ?? null };
     } finally {
       busy = false;
     }
@@ -210,6 +226,23 @@ export function createSession(opts) {
     },
     get truncated() {
       return lastTruncated;
+    },
+
+    /**
+     * Ayarları sessiya ortasında dəyişir (Ayarlar pəncərəsi). Yalnız verilən açarlar dəyişir;
+     * model/effort üçün null = Avto. Növbəti çağırışdan keçərlidir. Ton/uzunluq/dil dəyişəndə
+     * birinci mesaj (təlimat) yenidən qurulur, çünki sample yaddaşsızdır. Sorğu gedərkən olmaz.
+     */
+    setSettings(patch = {}) {
+      if (busy) throw engineError("busy", "Sorğu artıq gedir");
+      const next = { ...settings };
+      for (const k of Object.keys(DEFAULTS)) if (k in patch) next[k] = patch[k] ?? DEFAULTS[k];
+      buildInstructions(bundle, modeId, next); // yoxlama: xəta olarsa heç nə dəyişmir
+      settings = next;
+      if (messages.length && topic) {
+        messages = [{ ...messages[0], content: buildFirstMessage(bundle, modeId, topic, settings) }, ...messages.slice(1)];
+      }
+      return { ...settings };
     },
 
     /** İlk cavab (mövzu göndərilir). */

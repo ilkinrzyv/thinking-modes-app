@@ -13,6 +13,8 @@ import {
   restoreSession,
   listModes,
   modesByCategory,
+  MODELS,
+  EFFORTS,
 } from "../src/engine.js";
 
 const bundle = loadBundle(fileURLToPath(new URL("../modes/", import.meta.url)));
@@ -292,4 +294,98 @@ test("classifyError", () => {
   assert.equal(classifyError({ name: "AbortError" }), "aborted");
   assert.equal(classifyError(new Error("x")), "other");
   assert.equal(classifyError(undefined), "other");
+});
+
+// --- Model və effort (Ayarlar pəncərəsi) ---
+
+test("model/effort Avto: sample-a model və effort getmir, yalnız modelTier", async () => {
+  const sample = fakeSample();
+  const s = createSession({ bundle, modeId: "socratic", topic: "Azadlıq", sample });
+  assert.equal(s.settings.model, null);
+  assert.equal(s.settings.effort, null);
+  await s.start();
+  assert.ok(!("model" in sample.calls[0].opts));
+  assert.ok(!("effort" in sample.calls[0].opts));
+  assert.equal(sample.calls[0].opts.modelTier, "default");
+});
+
+test("seçilmiş model/effort sample-a ötürülür, modelTier yanında qalır, modelApplied qaytarılır", async () => {
+  const calls = [];
+  const sample = async (input, opts) => {
+    calls.push(opts);
+    return { text: "ok", truncated: false, modelApplied: opts.model };
+  };
+  const s = createSession({
+    bundle, modeId: "panel", topic: "İş dəyişim?", sample,
+    settings: { model: MODELS[1].id, effort: "high" },
+  });
+  const r = await s.start();
+  assert.equal(calls[0].model, "claude-sonnet-5-5");
+  assert.equal(calls[0].effort, "high");
+  assert.equal(calls[0].modelTier, "complex");
+  assert.equal(r.modelApplied, "claude-sonnet-5-5");
+  // Təlimat mətninə model/effort düşmür
+  assert.ok(!s.messages[0].content.includes("claude-sonnet"));
+});
+
+test("naməlum effort və boş model rədd olunur; EFFORTS siyahısı", () => {
+  const sample = fakeSample();
+  assert.deepEqual([...EFFORTS], ["low", "medium", "high"]);
+  assert.throws(() => createSession({ bundle, modeId: "socratic", topic: "x", sample, settings: { effort: "max" } }), { code: "bad_setting" });
+  assert.throws(() => createSession({ bundle, modeId: "socratic", topic: "x", sample, settings: { model: "  " } }), { code: "bad_setting" });
+});
+
+test("setSettings: model növbəti çağırışdan keçərlidir, null Avto-ya qaytarır", async () => {
+  const sample = fakeSample();
+  const s = createSession({ bundle, modeId: "socratic", topic: "Azadlıq", sample });
+  await s.start();
+  s.setSettings({ model: "claude-opus-5-5", effort: "low" });
+  await s.send("cavab");
+  assert.equal(sample.calls[1].opts.model, "claude-opus-5-5");
+  assert.equal(sample.calls[1].opts.effort, "low");
+  s.setSettings({ model: null, effort: null });
+  await s.send("yenə");
+  assert.ok(!("model" in sample.calls[2].opts));
+  assert.ok(!("effort" in sample.calls[2].opts));
+});
+
+test("setSettings: dil/uzunluq dəyişəndə birinci mesaj yenidən qurulur, qalanlar toxunulmur", async () => {
+  const sample = fakeSample();
+  const s = createSession({ bundle, modeId: "socratic", topic: "Azadlıq", sample });
+  await s.start();
+  await s.send("birinci cavab");
+  s.setSettings({ language: "en", length: "long" });
+  const m = s.messages;
+  assert.ok(m[0].content.includes("Reply language: English"));
+  assert.ok(m[0].content.includes(bundle.common.length.long));
+  assert.ok(m[0].content.includes("<topic>\nAzadlıq\n</topic>"));
+  assert.equal(m[2].content, "birinci cavab");
+  assert.equal(roles(m), "user,assistant,user,assistant");
+  // xülasə də yeni dildə
+  await s.wrapUp();
+  assert.ok(sample.calls.at(-1).input.at(-1).content.includes("Reply language: English"));
+});
+
+test("setSettings: səhv dəyər heç nəyi dəyişmir; sorğu gedərkən busy", async () => {
+  let release;
+  const sample = (input, opts) => new Promise((res) => { release = () => res({ text: "ok", truncated: false }); });
+  const s = createSession({ bundle, modeId: "socratic", topic: "Azadlıq", sample });
+  assert.throws(() => s.setSettings({ intensity: "extreme" }), { code: "bad_setting" });
+  assert.equal(s.settings.intensity, "standard");
+  const p = s.start();
+  assert.throws(() => s.setSettings({ model: "claude-opus-5-5" }), { code: "busy" });
+  release();
+  await p;
+  assert.equal(s.settings.model, null);
+});
+
+test("serialize/restore model və effort-u saxlayır", async () => {
+  const sample = fakeSample();
+  const s = createSession({ bundle, modeId: "socratic", topic: "Azadlıq", sample, settings: { model: "claude-haiku-5-5", effort: "medium" } });
+  await s.start();
+  const r = restoreSession({ bundle, sample, data: JSON.parse(JSON.stringify(s.serialize())) });
+  assert.equal(r.settings.model, "claude-haiku-5-5");
+  assert.equal(r.settings.effort, "medium");
+  await r.send("davam");
+  assert.equal(sample.calls.at(-1).opts.model, "claude-haiku-5-5");
 });

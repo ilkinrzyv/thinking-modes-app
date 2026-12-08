@@ -10,6 +10,9 @@
 - Vizual dizayn `frontend-design` skill ilə icra olunur (qərarlar bağlandıqdan sonra).
 - Token qənaəti üçün UI-dan asılı olmayan hər şey artıq hazırdır: plan, rejim promptları, mühərrik, testlər.
 - Rejim promptları ingiliscədir (daha etibarlı davranış), cavab dili isə parametrdir (default: Azərbaycan dili).
+- App adı: **Agora**. UI qərarları bağlanıb: `design/decisions.md` (referans üslub: krem fon, mərcan aksent, tünd kartlar, dairə motivləri).
+- Model və effort seçimi debat səhifəsində (üst çip + alt pəncərə). Avto = rejimin `modelTier`-i.
+- Kod GitHub-da (public): https://github.com/ilkinrzyv/thinking-modes-app. Hər mərhələdən sonra commit + push.
 
 ## Rejimlər
 | № | id | Ad | Kateqoriya | İstifadəçi gətirir | Çoxsəs | Tier |
@@ -37,8 +40,8 @@ Tier dəyərləri başlanğıcdır; real sınaqdan sonra dəyişdir.
 
 ## Mərhələlər
 - [x] 0. Hazırlıq: plan, rejim spesifikasiyaları, mühərrik, build skripti, testlər (Claude söhbətində hazırlandı)
-- [ ] 1. UI müzakirəsi (`docs/ui-discussion.md` protokolu) → `design/decisions.md`
-- [ ] 2. Vizual istiqamət: 2–3 nümunə ekran, istifadəçi seçir
+- [x] 1. UI müzakirəsi (`docs/ui-discussion.md` protokolu) → `design/decisions.md`
+- [ ] 2. Vizual istiqamət: istifadəçi referans üslubu seçdi → `frontend-design` ilə nümunə ekranlar (`design/mockups/`), istifadəçi təsdiqləyir
 - [ ] 3. Skelet: bundle → artifact (`index.html`), 3 pilot rejim (Sokratik, Şeytanın vəkili, Panel: tək səs, bir-iki dövrlü, çoxsəs), işləyən sessiya
 - [ ] 4. Bütün 17 rejim + xülasə (wrapUp) + parametrlər (intensivlik, uzunluq, dil)
 - [ ] 5. Yaddaş (`db`): tarixçə, davam etmə, ixrac (`downloads`)
@@ -49,6 +52,7 @@ Tier dəyərləri başlanğıcdır; real sınaqdan sonra dəyişdir.
 ## İrəliləyiş jurnalı
 - 2026-12-08: Layihə qovluğu hazırlandı. 17 rejim `modes/`-də yazıldı. `src/engine.js` və `scripts/build-modes.mjs` yazıldı, testlər keçir. UI və artifact build-i qəsdən yazılmayıb (müzakirə gözləyir).
 - 2026-12-08: Layihə `Desktop/Debat` qovluğuna açıldı. `npm test` 32/32 keçir, `build:modes` OK. UI müzakirəsi başladı (istifadəçinin təklifləri gözlənilir).
+- 2026-12-08: UI müzakirəsi bitdi: bütün sahələr `design/decisions.md`-də. App adı Agora. Engine-ə model/effort ayarı əlavə olundu. Repo GitHub-a çıxarıldı.
 
 ## Növbəti addım
 UI müzakirəsinə başla (`docs/ui-discussion.md`): əvvəl istifadəçinin öz təkliflərini soruş və qeyd et, sonra qərar sahələrini seçimli suallarla, hər biri üçün kiçik nümunə göstərərək bağla. Qərarları `design/decisions.md`-yə yaz. Bundan əvvəl UI kodu yazma.
