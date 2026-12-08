@@ -56,3 +56,23 @@ a second question
 a third question
 </next>
 The scores are whole numbers from 1 to 5 and rate only the person's own messages, never yours: clarity = how precisely they said what they meant; evidence = how well their claims were backed by reasons, examples or facts; logic = how well their steps followed and how they handled objections. 3 means adequate and 5 is rare. Be calibrated and honest; do not inflate scores to be kind. If the content list above already asks for open questions, put them only in the <next> block, not in the summary text.
+
+## stageFormat
+STAGE MARKER
+The app shows the person which stage of this mode the conversation is in. End every reply with a marker alone on its last line: <stage n="K"/>, where K is the number of the stage the conversation is in after your reply, from this list:
+{STAGES}
+Move to a later stage only when the conversation really has; going back to an earlier stage is allowed. Never mention the marker, the stage numbers or this list in your text.
+
+## mapFormat
+Then add an argument map of the session after the other blocks, exactly in this form. The app draws it as a tree. One item per line; keep the line keys in English and write the text in the reply language, at most 15 words per item, faithful to what was actually said.
+<map>
+root: ...
+branch: ...
+reply: ...
+status: held
+branch: ...
+status: open
+unresolved: ...
+end: ...
+</map>
+Each "branch" line starts a new branch; its "reply" and "status" lines follow it. Give 2 to 6 branches, the most important first. Leave out "reply" when the person did not answer that branch; "reply" is always the person's own words or position, never yours. "status" is exactly one word: held, open or conceded, judged from the person's side. Add 0 to 3 "unresolved" lines. What each key means in this mode:

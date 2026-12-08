@@ -22,7 +22,11 @@
     } else {
       text = `“${last.slice(0, 50)}” dedin. Bəs bunu necə yoxlamaq olar?\n\n- birinci baxış\n- ikinci baxış\n\nSənin fikrin nədir?`;
     }
-    if (/xss/i.test(last)) text = '<img src=x onerror="document.title=\'XSS\'"> <b>teq</b> **həqiqi qalın**';
+    // Mərhələli rejim: hər cavabın sonunda işarə (cavab sayı ilə irəliləyir)
+    if (/STAGE MARKER/.test(first) && !/The session is ending/.test(last)) text += `\n<stage n="${input.filter((m) => m.role === "assistant").length + 1}"/>`;
+    // Xəritəli rejimin xülasəsi
+    if (/The session is ending/.test(last) && /<map>/.test(last)) text += "\n<map>\nroot: Pul xoşbəxtliyi artırmır\nbranch: Yoxsulluqda pul stresi azaldır və həyatı yüngülləşdirir\nreply: Müəyyən gəlir həddindən sonra bu təsir azalır\nstatus: held\nbranch: Pul vaxt və azadlıq alır\nstatus: open\nbranch: Araşdırmalar gəlirlə məmnuniyyət arasında əlaqə göstərir\nreply: Qəbul edirəm, mən qismən səhvəm\nstatus: conceded\nunresolved: “Xoşbəxtlik” nə ilə ölçülür?\nunresolved: Pulun özü, yoxsa onunla alınan təhlükəsizlik?\nend: Müəyyən gəlirdən sonra pul xoşbəxtliyi az artırır\n</map>";
+    if (/xss/i.test(last)) text ='<img src=x onerror="document.title=\'XSS\'"> <b>teq</b> **həqiqi qalın**';
     if (/icazə/i.test(last)) { await sleep(300, opts.signal); throw Object.assign(new Error("not granted"), { code: "not_granted" }); }
     if (/xəta/i.test(last)) { await sleep(300, opts.signal); throw Object.assign(new Error("Saxta limit"), { code: "rate_limited" }); }
     await sleep(500, opts.signal);

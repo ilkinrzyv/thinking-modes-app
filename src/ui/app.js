@@ -1,7 +1,7 @@
 // src/ui/app.js — Agora interfeysi.
 // Build (scripts/build-app.mjs) bu faylı engine.js və richtext.js ilə bir skriptə birləşdirir;
 // import/export sətirləri silinir. Qayda: model və istifadəçi mətni yalnız textContent ilə yazılır.
-import { DEFAULTS, LIMITS, MODELS, EFFORTS, modesByCategory, createSession, restoreSession, parseVoices, classifyError, parseWrapUp, compactData } from "../engine.js";
+import { DEFAULTS, LIMITS, MODELS, EFFORTS, modesByCategory, createSession, restoreSession, parseVoices, classifyError, parseWrapUp, compactData, splitStage, currentStage } from "../engine.js";
 import { parseRich } from "../richtext.js";
 
 // ---------- UI mətnləri (bir yerdə; sonra dil əlavə etmək üçün) ----------
@@ -75,6 +75,14 @@ const T = {
   coachTip: "Növbəti dəfə",
   score: { clarity: "Aydınlıq", evidence: "Sübut", logic: "Məntiq" },
   nextTitle: "Növbəti suallar",
+  stageAria: (i, n, name, hint) => `Mərhələ ${i}/${n}: ${name}, ${hint}. Bütün mərhələlərə bax`,
+  mapTitle: "Arqument xəritəsi",
+  mapRoot: "Mərkəz",
+  mapBranch: "Budaq",
+  mapEnd: "Nəticə",
+  mapYou: "Sən",
+  mapUnresolved: "Həll olunmamış",
+  mapStatus: { held: "cavablandı", open: "açıq qaldı", conceded: "qəbul etdin" },
   // Statistika və axtarış
   statTotal: "söhbət",
   statWeek: "bu həftə",
@@ -427,11 +435,61 @@ async function copyText(text, btn, fallbackNode) {
   setTimeout(() => (btn.textContent = label), 2200);
 }
 
-// Xülasə: əsas mətn + məşqçi rəyi + növbəti suallar (düymələr yeni söhbət açır)
+// Arqument xəritəsi: rejimin etiketləri (modes/<id>.md: map.root/branch/end.az), yoxdursa ümumi adlar
+const mapLabels = (modeId) => {
+  const L = bundle.modes[modeId]?.map ?? {};
+  return { root: L.root?.az ?? T.mapRoot, branch: L.branch?.az ?? T.mapBranch, end: L.end?.az ?? T.mapEnd };
+};
+
+// Ağac: mərkəz → budaqlar (sənin cavabın + status dairəsi) → həll olunmamış → nəticə. Mətn yalnız textContent.
+function mapBlock(map, modeId) {
+  const L = mapLabels(modeId);
+  const k = (t) => h("span", { class: "am-k", text: t });
+  return h(
+    "section",
+    { class: "amap" },
+    h("h4", { text: T.mapTitle }),
+    map.root ? h("div", { class: "am-root" }, k(L.root), h("p", { text: map.root })) : null,
+    map.branches.length
+      ? h(
+          "ul",
+          { class: "am-tree" },
+          map.branches.map((b) =>
+            h(
+              "li",
+              { class: "am-b" },
+              k(L.branch),
+              h("p", { text: b.text }),
+              b.reply ? h("div", { class: "am-r" }, k(T.mapYou), h("p", { text: b.reply })) : null,
+              b.status ? h("span", { class: "am-st " + b.status }, h("i", { "aria-hidden": "true" }), T.mapStatus[b.status]) : null,
+            ),
+          ),
+        )
+      : null,
+    map.unresolved.length ? h("div", { class: "am-un" }, k(T.mapUnresolved), h("ul", {}, map.unresolved.map((u) => h("li", { text: u })))) : null,
+    map.end ? h("div", { class: "am-end" }, k(L.end), h("p", { text: map.end })) : null,
+  );
+}
+
+function plainMap(map, modeId) {
+  const L = mapLabels(modeId);
+  const out = [T.mapTitle];
+  if (map.root) out.push(`${L.root}: ${map.root}`);
+  for (const b of map.branches) {
+    out.push(`- ${L.branch}: ${b.text}${b.status ? ` (${T.mapStatus[b.status]})` : ""}`);
+    if (b.reply) out.push(`  ${T.mapYou}: ${b.reply}`);
+  }
+  if (map.unresolved.length) out.push(`${T.mapUnresolved}:`, ...map.unresolved.map((u) => `- ${u}`));
+  if (map.end) out.push(`${L.end}: ${map.end}`);
+  return out.join("\n");
+}
+
+// Xülasə: əsas mətn + arqument xəritəsi + məşqçi rəyi + növbəti suallar (düymələr yeni söhbət açır)
 function renderSummaryContent(text, modeId) {
-  const { body, coach, next } = parseWrapUp(text);
+  const { body, coach, next, map } = parseWrapUp(text);
   const frag = document.createDocumentFragment();
   if (body) frag.append(h("div", { class: "rich" }, renderRich(body)));
+  if (map) frag.append(mapBlock(map, modeId));
   if (coach) {
     const sc = coach.scores;
     const pills = SCORE_KEYS.filter((k) => sc[k] != null).map((k) => h("span", { class: "pill" }, h("b", { text: String(sc[k]) }), T.score[k]));
@@ -461,9 +519,10 @@ function renderSummaryContent(text, modeId) {
   return frag;
 }
 
-function plainSummary(text) {
-  const { body, coach, next } = parseWrapUp(text);
+function plainSummary(text, modeId) {
+  const { body, coach, next, map } = parseWrapUp(text);
   const out = [body];
+  if (map) out.push(plainMap(map, modeId));
   if (coach) {
     const sc = coach.scores;
     const sline = SCORE_KEYS.filter((k) => sc[k] != null)
@@ -558,7 +617,7 @@ function entryBlock(it) {
           h("button", { type: "button", onclick: () => ((lib.confirm = null), renderLibrary()) }, T.cancel),
         ]
       : [
-          h("button", { type: "button", onclick: (e) => copyText(plainSummary(String(it.summary ?? "")), e.currentTarget, body) }, T.copy),
+          h("button", { type: "button", onclick: (e) => copyText(plainSummary(String(it.summary ?? ""), it.modeId), e.currentTarget, body) }, T.copy),
           h("button", { type: "button", class: "danger", onclick: () => ((lib.confirm = it.id), renderLibrary()) }, T.libDel),
         ];
   d.append(
@@ -830,7 +889,66 @@ function renderSession() {
   renderDock();
 }
 
-const head = (num, tag) => h("header", {}, h("span", { class: "num", text: num }), h("span", { class: "tag", text: tag }));
+// Mərhələ göstəricisi (yalnız modes/<id>.md-də ## stages olan rejimlər). Mərhələni model <stage n="K"/> ilə bildirir.
+function stageNow() {
+  const s = state.session;
+  const list = s && bundle.modes[s.modeId]?.stages;
+  if (!list?.length) return null;
+  const p = state.pending;
+  const live = p && p.kind !== "wrap" ? splitStage(p.text ?? "").stage : null; // axında gələn işarə dərhal görünür
+  let msgs = s.messages.slice(1);
+  if (p?.kind === "regen" && msgs.at(-1)?.role === "assistant") msgs = msgs.slice(0, -1); // yenidən yaranan cavab sayılmır
+  const n = live != null ? Math.min(Math.max(live, 1), list.length) : (currentStage(msgs, list.length) ?? 1);
+  return { list, n };
+}
+
+const stepClass = (i, n) => (i + 1 < n ? "done" : i + 1 === n ? "now" : null);
+
+function renderStage() {
+  const b = $("ses-stage");
+  const cur = stageNow();
+  b.hidden = !cur;
+  if (!cur) return;
+  const { list, n } = cur;
+  const st = list[n - 1];
+  $("stage-segs").replaceChildren(...list.map((_, i) => h("i", { class: stepClass(i, n) })));
+  $("stage-text").replaceChildren(h("b", { class: "num", text: `${n}/${list.length}` }), h("span", { class: "nm", text: `${st.name.az}:` }), " ", st.hint.az);
+  b.setAttribute("aria-label", T.stageAria(n, list.length, st.name.az, st.hint.az));
+  if (!$("stages").hidden) renderStageList();
+}
+
+function renderStageList() {
+  const cur = stageNow();
+  if (!cur) return;
+  $("stage-list").replaceChildren(
+    ...cur.list.map((st, i) =>
+      h(
+        "li",
+        { class: stepClass(i, cur.n), "aria-current": i + 1 === cur.n ? "step" : null },
+        h("span", { class: "dot", "aria-hidden": "true" }),
+        h("span", { class: "nm", text: st.name.az }),
+        h("span", { class: "hint", text: st.hint.az }),
+      ),
+    ),
+  );
+}
+
+function openStages() {
+  if (!stageNow()) return;
+  renderStageList();
+  $("scrim").hidden = false;
+  $("stages").hidden = false;
+  $("stages-done").focus();
+}
+
+function closeStages() {
+  if ($("stages").hidden) return;
+  $("scrim").hidden = true;
+  $("stages").hidden = true;
+  if (!$("ses-stage").hidden) $("ses-stage").focus();
+}
+
+const head =(num, tag) => h("header", {}, h("span", { class: "num", text: num }), h("span", { class: "tag", text: tag }));
 const meBlock = (text) => h("div", { class: "me" }, h("p", { text }), h("small", { text: T.you }));
 const thinking = () => h("div", { class: "thinking" }, h("span", { class: "spin", "aria-hidden": "true" }), T.thinking);
 
@@ -850,6 +968,7 @@ function voiceBlock(v) {
 function aiBlock(mode, round, text, streaming) {
   const num = String(round).padStart(2, "0");
   const busy = streaming ? "true" : null;
+  if (!mode.multiVoice) text = splitStage(text, { streaming }).text; // mərhələ işarəsi ekranda görünmür
   if (!text) return h("article", { class: "ai", "aria-busy": "true" }, head(num, mode.name.az), thinking());
   if (!mode.multiVoice) return h("article", { class: "ai", "aria-busy": busy }, head(num, mode.name.az), h("div", { class: "rich" }, renderRich(text)));
   return h(
@@ -897,6 +1016,7 @@ function renderThread(forceBottom = false) {
   const stick = forceBottom || nearBottom(th);
   th.replaceChildren(...kids);
   if (stick) th.scrollTop = th.scrollHeight;
+  renderStage();
 }
 
 function updateStreaming() {
@@ -909,6 +1029,7 @@ function updateStreaming() {
   blk.id = "streaming";
   old.replaceWith(blk);
   if (stick) th.scrollTop = th.scrollHeight;
+  renderStage();
 }
 
 function canSend() {
@@ -1071,7 +1192,7 @@ function renderSummaryBody() {
 
 function copySummary() {
   const text = state.session?.summary;
-  if (text) copyText(plainSummary(text), $("sum-copy"), $("sum-body"));
+  if (text) copyText(plainSummary(text, state.session.modeId), $("sum-copy"), $("sum-body"));
 }
 
 function leaveSummary() {
@@ -1231,13 +1352,19 @@ function bind() {
   $("sum-copy").addEventListener("click", copySummary);
   $("sum-new").addEventListener("click", newSession);
   $("set-done").addEventListener("click", closeSettings);
-  $("scrim").addEventListener("click", closeSettings);
+  $("ses-stage").addEventListener("click", openStages);
+  $("stages-done").addEventListener("click", closeStages);
+  $("scrim").addEventListener("click", () => {
+    closeSettings();
+    closeStages();
+  });
   document.addEventListener("click", (e) => {
     if (!$("menu").hidden && !$("menu").contains(e.target)) closeMenu();
   });
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Escape") return;
     if (!$("settings").hidden) closeSettings();
+    else if (!$("stages").hidden) closeStages();
     else if (!$("menu").hidden) {
       closeMenu();
       $("menu-btn").focus();

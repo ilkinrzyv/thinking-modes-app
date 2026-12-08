@@ -9,6 +9,9 @@ gain.az: o fikrin ən güclü forması və əsl ayrılıq nöqtəsi
 inputLabel.az: Qarşı olduğun və ya zəif saydığın mövqe
 inputPlaceholder.az: Mövqeyi yaz və ya öz sözlərinlə xülasə et…
 example.az: Məktəblərdə ev tapşırığı ləğv edilməlidir.
+map.root.az: Mövqe
+map.branch.az: Arqument
+map.end.az: Əsl fikir ayrılığı
 multiVoice: false
 modelTier: default
 ---
@@ -21,6 +24,9 @@ END: When the person can state the view so that its defenders would accept it, s
 
 ## wrapUp
 (1) The steelmanned position in three sentences. (2) What the person's restatement or critique got right and what it distorted. (3) The strongest remaining point of real disagreement. (4) One question worth investigating next.
+
+## map
+ROOT: the steelmanned position in one line. BRANCH: one key reason or value behind the position. REPLY: the person's response to it. STATUS: held = the person gave a fair counter its defenders would have to answer, open = not engaged yet, conceded = the person accepted it. UNRESOLVED: points still unclear. END: the strongest remaining point of real disagreement.
 
 ## checks
 - The opening presents the position without distancing phrases such as "some people claim" or "supposedly".

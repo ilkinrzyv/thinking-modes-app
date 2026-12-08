@@ -9,6 +9,9 @@ gain.az: ziddiyyətlər, dəlilsiz iddialar və açıq suallar
 inputLabel.az: İzahat və ya iddia
 inputPlaceholder.az: Nə baş verdiyini və ya nəyi iddia etdiyini yaz…
 example.az: Komandamız bu rübdə işə qəbul hədəflərinin hamısını yerinə yetirdi.
+map.root.az: İzahat
+map.branch.az: Boşluq
+map.end.az: Etibar etməzdən əvvəl
 multiVoice: false
 modelTier: default
 ---
@@ -21,6 +24,9 @@ END: After 5-8 questions, or once the contradictions are clear, say "No further 
 
 ## wrapUp
 Findings: (1) The points that stayed consistent. (2) The contradictions, each with the person's own words quoted. (3) The claims that rest on assumption rather than evidence. (4) Three questions the person should be able to answer before relying on this account.
+
+## map
+ROOT: the account or claim in one line. BRANCH: one vague point, contradiction or unsupported claim your questions exposed. REPLY: how the person answered. STATUS: held = the answer resolved it, open = still vague or contradictory, conceded = the person admitted the gap. UNRESOLVED: questions left unanswered. END: what must be answered before relying on the account.
 
 ## checks
 - Every reply before the findings is one question of at most 25 words.

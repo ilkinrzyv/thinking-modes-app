@@ -83,6 +83,7 @@
       <button type="button" class="mchip" id="ses-chip"></button>
     </header>
     <h1 class="topic-line" id="ses-topic" tabindex="-1"></h1>
+    <button type="button" class="stage" id="ses-stage" aria-haspopup="dialog" hidden><span class="segs" id="stage-segs" aria-hidden="true"></span><span class="stage-l"><span class="stage-t" id="stage-text"></span><span class="stage-all" aria-hidden="true">Hamısı</span></span></button>
     <div class="thread" id="thread"></div>
     <form class="dock" id="dock" novalidate>
       <div class="chips" id="chips"></div>
@@ -170,6 +171,13 @@
     <p class="note warn" id="set-busy" hidden>Cavab gələnə qədər ayarlar dəyişmir.</p>
     <div id="set-rows"></div>
     <button type="button" class="primary" id="set-done">Hazır</button>
+  </div>
+  <div class="panel" id="stages" role="dialog" aria-modal="true" aria-labelledby="stages-title" hidden>
+    <div class="grab"></div>
+    <h2 id="stages-title">Mərhələlər</h2>
+    <p class="note">Claude söhbətin gedişinə görə cari mərhələni qeyd edir.</p>
+    <ol class="stage-list" id="stage-list"></ol>
+    <button type="button" class="primary" id="stages-done">Bağla</button>
   </div>
 
 </div>

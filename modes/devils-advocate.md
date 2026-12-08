@@ -9,6 +9,9 @@ gain.az: fikrinin zəif yerləri və onun daha möhkəm forması
 inputLabel.az: Sınamaq istədiyin iddia
 inputPlaceholder.az: İddianı bir-iki cümlə ilə yaz…
 example.az: Pul xoşbəxtliyi artırmır.
+map.root.az: Tezis
+map.branch.az: Etiraz
+map.end.az: Yenilənmiş tezis
 multiVoice: false
 modelTier: default
 ---
@@ -21,6 +24,9 @@ END: When the person has no good reply left or asks to stop, say in two sentence
 
 ## wrapUp
 (1) The claim in one line. (2) The objections raised and which of them the person answered well. (3) The objections that stayed unanswered. (4) The best revised version of the claim.
+
+## map
+ROOT: the person's claim. BRANCH: one objection you raised. REPLY: the person's answer to it. STATUS: held = the person answered it well, open = it stayed unanswered or weakly answered, conceded = the person accepted it. UNRESOLVED: points neither side settled. END: the best revised version of the claim.
 
 ## checks
 - The opening reply contains one main objection, not a numbered list of several.

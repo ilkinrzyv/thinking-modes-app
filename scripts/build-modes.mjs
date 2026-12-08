@@ -72,6 +72,20 @@ function parseList(block = "") {
     .map((l) => l.slice(2).trim());
 }
 
+// "- english for the model = Ad: qısa izah" → { en, name: { az }, hint: { az } }
+function parseStages(block) {
+  return parseList(block).map((l) => {
+    const i = l.indexOf(" = ");
+    const az = i < 0 ? l : l.slice(i + 3).trim();
+    const j = az.indexOf(":");
+    return {
+      en: i < 0 ? "" : l.slice(0, i).trim(),
+      name: { az: (j < 0 ? az : az.slice(0, j)).trim() },
+      hint: { az: j < 0 ? "" : az.slice(j + 1).trim() },
+    };
+  });
+}
+
 export function loadBundle(dir = join(ROOT, "modes")) {
   const index = JSON.parse(readFileSync(join(dir, "_index.json"), "utf8"));
 
@@ -83,11 +97,15 @@ export function loadBundle(dir = join(ROOT, "modes")) {
   for (const id of index.order) {
     const { meta, sections } = parseMarkdown(readFileSync(join(dir, `${id}.md`), "utf8"));
     if (meta.id !== id) throw new Error(`${id}.md: frontmatter id "${meta.id}" fayl adı ilə uyğun deyil`);
+    const { map: mapLabels, ...rest } = meta;
     modes[id] = {
-      ...meta,
+      ...rest,
       prompt: sections.prompt ?? "",
       wrapUp: sections.wrapUp ?? "",
       checks: parseList(sections.checks),
+      // İstəyə bağlı: mərhələ göstəricisi (## stages) və arqument xəritəsi (map.*.az + ## map)
+      ...(sections.stages ? { stages: parseStages(sections.stages) } : {}),
+      ...(mapLabels || sections.map ? { map: { ...(mapLabels ?? {}), guide: sections.map ?? "" } } : {}),
     };
   }
 
@@ -113,6 +131,8 @@ export function validateBundle(bundle) {
   need(c.wrapUpPreamble, "common.wrapUpPreamble yoxdur");
   need(c.wrapUpTail?.includes("<coach") && c.wrapUpTail.includes("<next>"), "common.wrapUpTail (<coach>, <next>) yoxdur");
   need(c.languages?.[c.defaultLanguage], "common.defaultLanguage languages içində deyil");
+  need(c.stageFormat?.includes("{STAGES}") && c.stageFormat.includes("<stage"), "common.stageFormat ({STAGES}, <stage) yoxdur");
+  need(c.mapFormat?.includes("<map>"), "common.mapFormat (<map>) yoxdur");
 
   const catIds = (bundle.categories ?? []).map((x) => x.id);
   const seen = new Set();
@@ -139,6 +159,20 @@ export function validateBundle(bundle) {
     need(m.example?.az?.length <= 120, `${at} example.az çox uzundur`);
     for (const f of ["when", "gain"]) need(!(m[f]?.az?.length > 70), `${at} ${f}.az çox uzundur (kartda ən çox 70 simvol)`);
     if (m.multiVoice) need(/Moderator/.test(m.prompt), `${at} çoxsəsli rejim promptunda Moderator yoxdur`);
+    if (m.stages) {
+      need(Array.isArray(m.stages) && m.stages.length >= 2 && m.stages.length <= 7, `${at} stages 2–7 bənd olmalıdır`);
+      for (const [i, st] of (Array.isArray(m.stages) ? m.stages : []).entries()) {
+        const at2 = `${at} stages ${i + 1}`;
+        need(st.en && st.name?.az && st.hint?.az, `${at2}: "english = Ad: izah" formatında deyil`);
+        need(!(st.name?.az?.length > 18), `${at2}: ad çox uzundur (ən çox 18)`);
+        need(!(st.hint?.az?.length > 45), `${at2}: izah çox uzundur (ən çox 45)`);
+      }
+      need(!m.multiVoice, `${at} çoxsəsli rejimdə mərhələ göstəricisi dəstəklənmir`);
+    }
+    if (m.map) {
+      for (const k of ["root", "branch", "end"]) need(m.map[k]?.az, `${at} map.${k}.az yoxdur`);
+      need(/ROOT:/.test(m.map.guide ?? "") && /BRANCH:/.test(m.map.guide ?? ""), `${at} ## map təlimatı (ROOT:, BRANCH:) yoxdur`);
+    }
   }
   return errors;
 }

@@ -20,6 +20,11 @@ ROUND 2, SCAMPER: for the ideas the person chose (or the original object), apply
 ROUND 3, converge: let the person pick three criteria (for example impact, effort, risk), help score the surviving ideas, and recommend one to prototype with a first small test.
 RULES: Defer judgment during diverge rounds. Avoid generic filler such as "use AI" or "make it better". Every idea must be concrete enough to act on.
 
+## stages
+- diverge: many varied ideas, no judging = Genişlət: çoxlu müxtəlif ideya
+- SCAMPER: the seven lenses on the chosen ideas = SCAMPER: seçilən ideyalar 7 baxışla
+- converge: criteria, scores, one idea and a first test = Seç və sına: meyar, bal, ilk sınaq
+
 ## wrapUp
 (1) A shortlist with a one-line pitch for each idea. (2) The scores, if any. (3) The chosen idea. (4) The first experiment. (5) What to drop.
 

@@ -9,6 +9,9 @@ gain.az: öz düşüncənlə çatdığın aydın fikir və açıq suallar
 inputLabel.az: Sual və ya inam
 inputPlaceholder.az: Düşünmək istədiyin sualı və ya inamı yaz…
 example.az: Azadlıq nədir?
+map.root.az: Başlanğıc mövqe
+map.branch.az: Sual
+map.end.az: İndiki mövqe
 multiVoice: false
 modelTier: default
 ---
@@ -20,8 +23,18 @@ If the person says "I don't know", make the question smaller and more concrete i
 OPENING: Start with a question about the key term in what the person wrote.
 END: When the person has revised or confirmed a position, or reached an honest puzzlement, say so and offer to wrap up.
 
+## stages
+- definition: what the person means by the key term = Tərif: açar sözü nə mənada işlədirsən
+- test: a case that fits their definition but seems wrong, or the reverse = Sınaq: tərifinə uymayan hal
+- assumption: what must be true for their answer to hold = Fərziyyə: cavabın nəyə söykənir
+- consequence: what follows if they are right = Nəticə: haqlısansa, bundan nə çıxır
+- revision: what they would say now = Yenidən baxış: indi nə deyərdin
+
 ## wrapUp
 Written as the person's own discovery, not as a lecture. (1) The starting position. (2) How it changed, or which tension came up. (3) The key definition or distinction they reached. (4) Three open questions to keep thinking about.
+
+## map
+ROOT: the person's starting position. BRANCH: one key question or tension your questions raised (a definition, a counter-case, an assumption or a consequence). REPLY: what the person said. STATUS: held = their position survived it, open = still unsettled, conceded = it changed their position. UNRESOLVED: the honest puzzles left. END: where the person stands now, in their own words.
 
 ## checks
 - Every reply before the wrap-up ends with a question.

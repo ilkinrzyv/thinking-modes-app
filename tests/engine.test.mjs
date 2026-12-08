@@ -17,6 +17,8 @@ import {
   EFFORTS,
   parseWrapUp,
   compactData,
+  splitStage,
+  currentStage,
 } from "../src/engine.js";
 
 const bundle = loadBundle(fileURLToPath(new URL("../modes/", import.meta.url)));
@@ -414,7 +416,7 @@ test("parseWrapUp: bloklar ayrılır, ballar və sətirlər oxunur", () => {
 });
 
 test("parseWrapUp: köhnə xülasə, səhv ballar və axın zamanı yarımçıq blok", () => {
-  assert.deepEqual(parseWrapUp("Sadəcə mətn"), { body: "Sadəcə mətn", coach: null, next: [] });
+  assert.deepEqual(parseWrapUp("Sadəcə mətn"), { body: "Sadəcə mətn", coach: null, next: [], map: null });
   const bad = parseWrapUp('M\n<coach clarity="9" evidence="x">\n+ yaxşı\n</coach>');
   assert.deepEqual(bad.coach.scores, { clarity: null, evidence: null, logic: null });
   assert.equal(bad.coach.plus, "yaxşı");
@@ -452,4 +454,96 @@ test("parseVoices: sonda '<' ilə başlayan adi mətn silinmir", () => {
   const v = parseVoices('<voice name="A">bir</voice>\nx < y deyil');
   assert.equal(v.at(-1).text, "x < y deyil");
   assert.equal(parseVoices('<voice name="A">bir</voice><voice name="Ka').length, 1);
+});
+
+test("mərhələ təlimatı yalnız mərhələli rejimlərə düşür", () => {
+  const soc = buildInstructions(bundle, "socratic");
+  assert.match(soc, /STAGE MARKER/);
+  assert.match(soc, /<stage n="K"\/>/);
+  assert.match(soc, /\n1\. definition: /);
+  assert.match(soc, /\n5\. revision: /);
+  assert.doesNotMatch(soc, /\{STAGES\}/);
+  assert.doesNotMatch(buildInstructions(bundle, "devils-advocate"), /STAGE MARKER/);
+  assert.doesNotMatch(buildInstructions(bundle, "panel"), /STAGE MARKER/);
+});
+
+test("splitStage: işarəni ayırır, axında yarımçıq işarəni gizlədir", () => {
+  assert.deepEqual(splitStage('Sual nədir?\n<stage n="2"/>'), { text: "Sual nədir?", stage: 2 });
+  assert.deepEqual(splitStage("Sual?\n<stage n='3'></stage>"), { text: "Sual?", stage: 3 });
+  assert.deepEqual(splitStage("Adi mətn"), { text: "Adi mətn", stage: null });
+  assert.equal(splitStage("Sual?\n<sta", { streaming: true }).text, "Sual?");
+  assert.equal(splitStage("Sual?\n<stage n=", { streaming: true }).text, "Sual?");
+  assert.equal(splitStage("a < b", { streaming: false }).text, "a < b");
+  assert.equal(splitStage("x <", { streaming: false }).text, "x <");
+});
+
+test("currentStage: son işarəli cavab, hədd daxilində", () => {
+  const msgs = [
+    { role: "user", content: "təlimat" },
+    { role: "assistant", content: 'a <stage n="1"/>' },
+    { role: "user", content: "b" },
+    { role: "assistant", content: 'c <stage n="3"/>' },
+    { role: "user", content: "d" },
+    { role: "assistant", content: "işarəsiz cavab" },
+  ];
+  assert.equal(currentStage(msgs, 5), 3);
+  assert.equal(currentStage(msgs, 2), 2);
+  assert.equal(currentStage(msgs.slice(0, 1), 5), null);
+  assert.equal(currentStage([{ role: "assistant", content: '<stage n="0"/>' }], 4), 1);
+  assert.equal(currentStage(msgs, 0), null);
+});
+
+test("xəritə təlimatı yalnız xəritəli rejimlərin xülasəsinə düşür", () => {
+  const da = buildWrapUpPrompt(bundle, "devils-advocate");
+  assert.match(da, /<map>/);
+  assert.match(da, /ROOT: the person's claim/);
+  assert.ok(da.indexOf("<map>") > da.indexOf("<next>"));
+  assert.match(da, /Reply language: Azerbaijani\.$/);
+  assert.doesNotMatch(buildWrapUpPrompt(bundle, "feynman"), /<map>/);
+  assert.doesNotMatch(buildWrapUpPrompt(bundle, "rubber-duck"), /<map>/);
+});
+
+test("parseWrapUp: <map> ağac kimi oxunur, mətndən çıxır", () => {
+  const text = [
+    "**Tezis**\nPul xoşbəxtliyi artırmır.",
+    '<coach clarity="3" evidence="2" logic="4">\n+ a\n- b\n> c\n</coach>',
+    "<next>\nS1\nS2\n</next>",
+    "<map>",
+    "root: Pul xoşbəxtliyi artırmır",
+    "branch: Yoxsulluqda pul stresi azaldır",
+    "reply: Müəyyən həddən sonra təsir azalır",
+    "status: held",
+    "- branch: Pul vaxt alır",
+    "status: OPEN.",
+    "branch: Araşdırmalar əksini göstərir",
+    "reply: Qəbul edirəm",
+    "status: conceded",
+    "reply: ikinci cavab nəzərə alınmır",
+    "unresolved: Xoşbəxtlik nə ilə ölçülür?",
+    "bilinməyən sətir",
+    "end: Müəyyən gəlirdən sonra az artırır",
+    "</map>",
+    '<stage n="4"/>',
+  ].join("\n");
+  const r = parseWrapUp(text);
+  assert.equal(r.body, "**Tezis**\nPul xoşbəxtliyi artırmır.");
+  assert.equal(r.coach.scores.logic, 4);
+  assert.deepEqual(r.next, ["S1", "S2"]);
+  assert.equal(r.map.root, "Pul xoşbəxtliyi artırmır");
+  assert.equal(r.map.branches.length, 3);
+  assert.deepEqual(r.map.branches[0], { text: "Yoxsulluqda pul stresi azaldır", reply: "Müəyyən həddən sonra təsir azalır", status: "held" });
+  assert.deepEqual(r.map.branches[1], { text: "Pul vaxt alır", reply: null, status: "open" });
+  assert.deepEqual(r.map.branches[2], { text: "Araşdırmalar əksini göstərir", reply: "Qəbul edirəm", status: "conceded" });
+  assert.deepEqual(r.map.unresolved, ["Xoşbəxtlik nə ilə ölçülür?"]);
+  assert.equal(r.map.end, "Müəyyən gəlirdən sonra az artırır");
+});
+
+test("parseWrapUp: xəritəsiz və axında yarımçıq <map>", () => {
+  assert.equal(parseWrapUp("Sadə xülasə").map, null);
+  const partial = parseWrapUp("Xülasə\n<map>\nroot: Tezis\nbranch: Etiraz\nsta");
+  assert.equal(partial.body, "Xülasə");
+  assert.equal(partial.map.root, "Tezis");
+  assert.equal(partial.map.branches[0].status, null);
+  assert.equal(parseWrapUp("Xülasə\n<ma").body, "Xülasə");
+  assert.equal(parseWrapUp("<map>\n</map>").map, null);
 });

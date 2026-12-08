@@ -80,9 +80,11 @@ export function buildInstructions(bundle, modeId, settings = {}) {
   if (!length) throw engineError("bad_setting", `Naməlum uzunluq: ${s.length}`);
   if (s.effort != null && !EFFORTS.includes(s.effort)) throw engineError("bad_setting", `Naməlum effort: ${s.effort}`);
   if (s.model != null && (typeof s.model !== "string" || !s.model.trim())) throw engineError("bad_setting", "Model boş ola bilməz");
+  const stages = mode.stages?.length && c.stageFormat ? c.stageFormat.replace("{STAGES}", mode.stages.map((st, i) => `${i + 1}. ${st.en}`).join("\n")) : null;
   return [
     c.preamble,
     `MODE: ${mode.name.en}\n${mode.prompt}`,
+    stages,
     mode.multiVoice ? c.voiceFormat : null,
     `SETTINGS\n- ${intensity}\n- ${length}\n- Reply language: ${languageName(bundle, s.language)}`,
   ]
@@ -102,21 +104,83 @@ export function buildWrapUpPrompt(bundle, modeId, settings = {}) {
   const mode = getMode(bundle, modeId);
   const s = mergeSettings(settings);
   const tail = bundle.common.wrapUpTail ? `\n\n${bundle.common.wrapUpTail}` : "";
-  return `${bundle.common.wrapUpPreamble}\n${mode.wrapUp}${tail}\n\nReply language: ${languageName(bundle, s.language)}.`;
+  const map = mode.map?.guide && bundle.common.mapFormat ? `\n\n${bundle.common.mapFormat}\n${mode.map.guide}` : "";
+  return `${bundle.common.wrapUpPreamble}\n${mode.wrapUp}${tail}${map}\n\nReply language: ${languageName(bundle, s.language)}.`;
 }
 
-// Axın zamanı sonda yarımçıq qalmış <coach ...> / <next> açılışını gizlədir
-const PARTIAL_WRAP_TAG = /<\/?(?:(?:c|co|coa|coac|coach|n|ne|nex|next)(?:\s[^>]*)?)?$/i;
+// Axın zamanı sonda yarımçıq qalmış <coach ...> / <next> / <map> / <stage> açılışını gizlədir
+const PARTIAL_WRAP_TAG = /<\/?(?:(?:c|co|coa|coac|coach|n|ne|nex|next|m|ma|map|s|st|sta|stag|stage)(?:\s[^>]*)?)?$/i;
+
+// Mərhələ işarəsi: <stage n="2"/> (modelin cavabının sonunda; ekranda göstərilmir)
+const STAGE_TAG = /<stage\b[^>]*?\bn\s*=\s*["']?(\d{1,2})["']?[^>]*>(?:\s*<\/stage>)?/gi;
+const PARTIAL_STAGE = /<\/?(?:s|st|sta|stag|stage)?(?:\s[^>]*)?$/i;
 
 /**
- * Xülasə cavabını hissələrə ayırır (wrapUpTail formatı):
- *   { body, coach: { scores: { clarity, evidence, logic }, plus, minus, tip } | null, next: [sual] }
+ * Cavab mətnindən mərhələ işarəsini ayırır: { text, stage: N | null }.
+ * streaming=true olanda sonda yarımçıq "<sta..." da gizlənir (bitmiş mətndə adi "<" toxunulmur).
+ */
+export function splitStage(text, { streaming = false } = {}) {
+  let stage = null;
+  let out = String(text ?? "").replace(STAGE_TAG, (_, n) => {
+    stage = Number(n);
+    return "";
+  });
+  if (streaming) out = out.replace(PARTIAL_STAGE, "");
+  return { text: out.trimEnd(), stage };
+}
+
+/** Son işarəli assistant mesajındakı mərhələ (1..count); işarə heç yoxdursa null. */
+export function currentStage(messages, count) {
+  if (!(count > 0)) return null;
+  for (let i = (messages?.length ?? 0) - 1; i >= 0; i--) {
+    const m = messages[i];
+    if (m?.role !== "assistant") continue;
+    const { stage } = splitStage(m.content);
+    if (stage != null) return Math.min(Math.max(stage, 1), count);
+  }
+  return null;
+}
+
+const MAP_STATUS = { held: "held", answered: "held", closed: "held", open: "open", conceded: "conceded", accepted: "conceded" };
+const MAP_LINE = /^\s*(?:[-*•]\s*)?(root|branch|reply|status|unresolved|end)\s*:\s*(.*)$/i;
+
+// <map> içi: "root: …", "branch: …", "reply: …", "status: held|open|conceded", "unresolved: …", "end: …"
+function parseMap(inner) {
+  const map = { root: null, branches: [], unresolved: [], end: null };
+  for (const raw of inner.split("\n")) {
+    const m = MAP_LINE.exec(raw);
+    if (!m || !m[2].trim()) continue;
+    const key = m[1].toLowerCase();
+    const val = m[2].trim();
+    const last = map.branches.at(-1);
+    if (key === "root") map.root ??= val;
+    else if (key === "branch") map.branches.push({ text: val, reply: null, status: null });
+    else if (key === "reply" && last) last.reply ??= val;
+    else if (key === "status" && last) last.status = MAP_STATUS[val.toLowerCase().replace(/[^a-z]/g, "")] ?? last.status;
+    else if (key === "unresolved") map.unresolved.push(val);
+    else if (key === "end") map.end ??= val;
+  }
+  map.branches = map.branches.slice(0, 8);
+  map.unresolved = map.unresolved.slice(0, 5);
+  return map.root || map.branches.length ? map : null;
+}
+
+/**
+ * Xülasə cavabını hissələrə ayırır (wrapUpTail + mapFormat):
+ *   { body, coach: { scores: { clarity, evidence, logic }, plus, minus, tip } | null, next: [sual],
+ *     map: { root, branches: [{ text, reply, status: held|open|conceded|null }], unresolved: [], end } | null }
  * Bloklar yoxdursa (köhnə xülasələr) bütün mətn body-dir. Axın zamanı yarımçıq bloklar da işləyir.
  */
 export function parseWrapUp(text) {
-  let src = String(text ?? "");
+  let src = String(text ?? "").replace(STAGE_TAG, "");
   let coach = null;
   let next = [];
+  let map = null;
+  const mm = /<map>([\s\S]*?)(?:<\/map>|$)/i.exec(src);
+  if (mm) {
+    map = parseMap(mm[1]);
+    src = src.slice(0, mm.index) + src.slice(mm.index + mm[0].length);
+  }
   const cm = /<coach\b([^>]*)>([\s\S]*?)(?:<\/coach>|$)/i.exec(src);
   if (cm) {
     const score = (k) => {
@@ -146,7 +210,7 @@ export function parseWrapUp(text) {
       .slice(0, 5);
     src = src.slice(0, nm.index) + src.slice(nm.index + nm[0].length);
   }
-  return { body: src.replace(PARTIAL_WRAP_TAG, "").trim(), coach, next };
+  return { body: src.replace(PARTIAL_WRAP_TAG, "").trim(), coach, next, map };
 }
 
 /** db-yə yazmaq üçün yığcam sessiya: birinci mesaj (təlimat) atılır, bərpada yenidən qurulur. */

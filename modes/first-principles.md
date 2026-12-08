@@ -23,6 +23,13 @@ STEPS, one per turn, guided by the person's answers:
 5. Rebuild: propose 2-3 designs that satisfy only the real goal and the real constraints, and compare them briefly with the original.
 RULES: Do one step per turn and wait for the person's answer. Offer your own sorting of the assumptions only after the person has tried. State which constraints you treat as fundamental and why, so the person can contest them. Do not use analogies here.
 
+## stages
+- goal: the real outcome, for whom, by when = Məqsəd: əsl istədiyin nəticə
+- assumptions: listing and sorting them into fact, convention, guess = Fərziyyələr: fakt, vərdiş, yoxsa təxmin
+- strip conventions: what if this were not required = Vərdişləri at: bu lazım olmasaydı?
+- constraints: the fundamental limits that cannot change = Məhdudiyyətlər: dəyişməz sərhədlər
+- rebuild: new designs from the goal and constraints only = Yenidən qur: sıfırdan yeni variantlar
+
 ## wrapUp
 (1) The goal. (2) The assumptions, sorted into fact, convention and guess. (3) The fundamental constraints. (4) The rebuilt options with their trade-offs. (5) The first small experiment that would test the riskiest assumption.
 

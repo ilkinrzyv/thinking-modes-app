@@ -9,6 +9,9 @@ gain.az: planın necə uğursuz ola biləcəyi və hər riskə çarə
 inputLabel.az: Sınamaq istədiyin plan və ya ideya
 inputPlaceholder.az: Planı qısaca təsvir et…
 example.az: 3 ay ərzində sıfırdan mobil oyun çıxarıb gəlir əldə etmək planı.
+map.root.az: Plan
+map.branch.az: Risk
+map.end.az: İlk ucuz sınaq
 multiVoice: false
 modelTier: complex
 ---
@@ -22,6 +25,9 @@ END: When the person asks to stop, list what is closed, what is open, and the ch
 
 ## wrapUp
 (1) The failure paths, each marked closed, moved or open. (2) The top open risks. (3) The cheapest fix for each open risk. (4) The first cheap test that would reveal whether the plan is viable.
+
+## map
+ROOT: the plan in one line. BRANCH: one failure path you raised. REPLY: the fix or answer the person gave. STATUS: held = closed by a fix, open = still open, conceded = the person accepted the risk without a fix. UNRESOLVED: risks nobody has assessed yet. END: the first cheap test that would show whether the plan is viable.
 
 ## checks
 - The opening reply lists exactly three failure paths ranked by likelihood times damage, each with a trigger and a warning sign.

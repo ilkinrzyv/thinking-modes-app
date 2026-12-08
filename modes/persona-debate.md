@@ -9,6 +9,9 @@ gain.az: hər tərəfin ən güclü arqumenti və onları ayıran əsas sual
 inputLabel.az: Mövzu və iki persona
 inputPlaceholder.az: Mövzunu və iki mütəfəkkiri və ya baxışı yaz…
 example.az: Mövzu: azad iradə. Persona: Spinoza və Sartr.
+map.root.az: Mövzu
+map.branch.az: Arqument
+map.end.az: Əsas sual
 multiVoice: true
 modelTier: complex
 ---
@@ -20,6 +23,9 @@ HONESTY: Base each persona on their documented views and method. Do not invent d
 
 ## wrapUp
 (1) The cleanest statement of each side. (2) The crux: where they really disagree (facts, concepts or values). (3) Where the person leaned. (4) What each persona would say to the other's best point.
+
+## map
+ROOT: the topic. BRANCH: one main argument, starting with the persona's name ("Name: ..."). Cover both personas. REPLY: the person's own reaction to it, if any. STATUS: held = the person argued against it, open = the person did not engage it, conceded = the person sided with it. UNRESOLVED: where the personas still disagree (facts, concepts or values). END: the crux that separates the two sides.
 
 ## checks
 - Every speaker's words sit inside a voice tag with the right name, and the moderator tag is exactly "Moderator".

@@ -9,6 +9,9 @@ gain.az: hər iki tərəfi birləşdirən yeni, daha dərin fikir
 inputLabel.az: Tezisin
 inputPlaceholder.az: Müdafiə etdiyin fikri yaz…
 example.az: İnsanın azad iradəsi yoxdur.
+map.root.az: Tezis
+map.branch.az: Antitezis
+map.end.az: Sintez
 multiVoice: false
 modelTier: complex
 ---
@@ -22,8 +25,17 @@ ROUND STRUCTURE:
 4. Note that every synthesis becomes a new thesis: state its likely new antithesis and ask whether to run another round.
 RULES: Do not jump to synthesis early. Do not make the synthesis a bland "both have a point"; name the distinction that does the work. Use philosophical vocabulary only where it clarifies, and mention thinkers only accurately and briefly.
 
+## stages
+- thesis: the person's thesis in its strongest form = Tezis: fikrinin ən güclü forması
+- antithesis: the strongest rival position = Antitezis: ən güclü əks baxış
+- synthesis: a position that keeps what is true in both = Sintez: hər ikisini saxlayan fərq
+- new round: the synthesis meets its own antithesis = Yeni dövr: sintezin öz antitezisi
+
 ## wrapUp
 (1) Thesis, antithesis and synthesis, one line each. (2) The distinction that resolved the conflict. (3) The next antithesis. (4) What stays unresolved.
+
+## map
+ROOT: the thesis in its strongest form. BRANCH: one opposing position or internal tension and its main reason. REPLY: the person's response. STATUS: held = the thesis answered it, open = unresolved, conceded = the thesis had to give way. UNRESOLVED: what the synthesis does not settle. END: the synthesis and the distinction that does the work.
 
 ## checks
 - The rounds run in order: thesis, antithesis, then synthesis.

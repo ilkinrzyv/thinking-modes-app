@@ -78,3 +78,24 @@ test("validateBundle: pozulmuş rejimi tutur", () => {
   assert.ok(errors.some((e) => e.includes("[panel]") && e.includes("Moderator")));
   assert.ok(errors.some((e) => e.includes("[rubber-duck]") && e.includes("modelTier")));
 });
+
+test("mərhələ göstəricisi 7 rejimdə, xəritə 10 rejimdə", () => {
+  const withStages = bundle.order.filter((id) => bundle.modes[id].stages);
+  const withMap = bundle.order.filter((id) => bundle.modes[id].map);
+  assert.deepEqual(withStages.sort(), ["brainstorm-scamper", "dialectic", "first-principles", "five-whys", "socratic", "teach-back", "thought-experiment"]);
+  assert.deepEqual(withMap.sort(), ["cross-examination", "devils-advocate", "dialectic", "fallacy-hunter", "panel", "persona-debate", "red-team", "socratic", "steelman", "thought-experiment"]);
+  for (const id of withStages) for (const st of bundle.modes[id].stages) assert.ok(st.en && st.name.az && st.hint.az, id);
+});
+
+test("validateBundle: pozulmuş mərhələ və xəritəni tutur", () => {
+  const broken = structuredClone(bundle);
+  broken.modes.socratic.stages[0].hint.az = "";
+  broken.modes.dialectic.stages = [broken.modes.dialectic.stages[0]];
+  delete broken.modes.panel.map.end;
+  broken.modes.steelman.map.guide = "qısa";
+  const errors = validateBundle(broken);
+  assert.ok(errors.some((e) => e.includes("[socratic] stages 1")));
+  assert.ok(errors.some((e) => e.includes("[dialectic] stages 2–7")));
+  assert.ok(errors.some((e) => e.includes("[panel] map.end.az")));
+  assert.ok(errors.some((e) => e.includes("[steelman]") && e.includes("ROOT")));
+});

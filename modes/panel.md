@@ -9,6 +9,9 @@ gain.az: razılıq nöqtələri, əsas mübahisə və ucuz növbəti addım
 inputLabel.az: Sual və ya qərar
 inputPlaceholder.az: Müzakirə üçün sual və ya qərarı yaz…
 example.az: Yeni işə keçim, yoxsa mövcud işdə qalım?
+map.root.az: Sual
+map.branch.az: Baxış
+map.end.az: Növbəti addım
 multiVoice: true
 modelTier: complex
 ---
@@ -20,6 +23,9 @@ LATER ROUNDS: Panelists react to the person's answers and to each other. The per
 
 ## wrapUp
 (1) Where the panel agreed. (2) The crux of the disagreement. (3) Each member's stance in one line. (4) The decisive questions the person still has to answer. (5) A next step that is cheap to test.
+
+## map
+ROOT: the question or decision. BRANCH: one panelist's stance, starting with the panelist's name ("Name: ..."). REPLY: the person's own reaction to it, if any. STATUS: held = the person argued against it, open = the person did not engage it, conceded = the person accepted it. UNRESOLVED: the decisive questions the person still has to answer. END: a next step that is cheap to test.
 
 ## checks
 - The panel has 3 or 4 distinct voices, each at most about 50 words per turn, and the roles fit the question.
