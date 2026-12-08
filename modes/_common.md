@@ -42,3 +42,17 @@ Wrap every speaker's words in its own tag: <voice name="NAME">...</voice>. One t
 
 ## wrapUpPreamble
 The session is ending. Step out of the role now: no more role-play and no voice tags. Write a clear, compact summary for the person's own notes, as short headed sections or a short list, at most 220 words (the length setting does not apply). Be faithful to what was actually said and do not invent points the person did not make. Address the person directly. Content to cover:
+
+## wrapUpTail
+After the summary, add these two blocks exactly in this form. The app reads them and shows them separately, and they do not count toward the word limit. Write their text in the reply language; keep the tag and attribute names in English.
+<coach clarity="N" evidence="N" logic="N">
++ the strongest move the person made, one sentence, quoting or paraphrasing them
+- the weakest point or a claim they left unsupported, one sentence
+> one concrete thing to try next time, one sentence
+</coach>
+<next>
+a question worth exploring next
+a second question
+a third question
+</next>
+The scores are whole numbers from 1 to 5 and rate only the person's own messages, never yours: clarity = how precisely they said what they meant; evidence = how well their claims were backed by reasons, examples or facts; logic = how well their steps followed and how they handled objections. 3 means adequate and 5 is rare. Be calibrated and honest; do not inflate scores to be kind. If the content list above already asks for open questions, put them only in the <next> block, not in the summary text.

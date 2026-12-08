@@ -14,7 +14,7 @@
     const last = input[input.length - 1].content;
     let text;
     if (/The session is ending/.test(last)) {
-      text = "**Başladığın yer**\nAzadlıq istədiyini edə bilməkdir.\n\n**Nə dəyişdi**\nİstəyin özünün də kənardan formalaşa biləcəyini gördün.\n\n**Açar fərq**\nManeəsizlik ilə öz istəyinə sahib olmaq eyni deyil.\n\n**Düşünməyə davam**\n- Hansı istəyin həqiqətən sənindir?\n- Qanunla məhdud azadlıq azadlıqdırmı?\n- Seçim çoxaldıqca daha azad oluruqmu?";
+      text = "**Başladığın yer**\nAzadlıq istədiyini edə bilməkdir.\n\n**Nə dəyişdi**\nİstəyin özünün də kənardan formalaşa biləcəyini gördün.\n\n**Açar fərq**\nManeəsizlik ilə öz istəyinə sahib olmaq eyni deyil.\n<coach clarity=\"4\" evidence=\"2\" logic=\"4\">\n+ “İstəyi də seçmək lazımdır” deyərək tərifini dəqiqləşdirdin.\n- İddialarını bir nümunə ilə dəstəkləmədin.\n> Növbəti dəfə bir konkret həyat nümunəsi ilə gəl.\n</coach>\n<next>\nHansı istəyin həqiqətən sənindir?\nQanunla məhdud azadlıq azadlıqdırmı?\nSeçim çoxaldıqca daha azad oluruqmu?\n</next>";
     } else if (/VOICE FORMAT/.test(first)) {
       text = '<voice name="Praqmatik">Maaş fərqi böyükdürsə və altı aylıq ehtiyatın varsa, risk idarə olunandır.</voice>\n<voice name="Skeptik">İş elanı həmişə real gündəlikdən parlaq görünür. Komanda ilə danışmısan?</voice>\n<voice name="Gələcək sən">Beş il sonra hansına daha çox təəssüflənərsən?</voice>\n<voice name="Moderator">Əsas ayrılıq: sabitlik, yoxsa inkişaf. **Yeni işdə ilk üç ayda nəyi öyrənmək istəyirsən?**</voice>';
     } else if (input.length === 1) {

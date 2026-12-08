@@ -111,6 +111,7 @@ export function validateBundle(bundle) {
   for (const k of ["short", "normal", "long"]) need(c.length?.[k], `common.length.${k} yoxdur`);
   need(c.voiceFormat?.includes("<voice"), "common.voiceFormat yoxdur");
   need(c.wrapUpPreamble, "common.wrapUpPreamble yoxdur");
+  need(c.wrapUpTail?.includes("<coach") && c.wrapUpTail.includes("<next>"), "common.wrapUpTail (<coach>, <next>) yoxdur");
   need(c.languages?.[c.defaultLanguage], "common.defaultLanguage languages içində deyil");
 
   const catIds = (bundle.categories ?? []).map((x) => x.id);

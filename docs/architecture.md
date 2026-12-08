@@ -39,14 +39,18 @@ Birinci user mesajı = `preamble` + `MODE` (rejim promptu) + (çoxsəslidirsə `
 `panel` və `persona-debate` cavabları `<voice name="Ad">…</voice>` teqləri ilə gəlir; moderator həmişə `name="Moderator"` (app tərcümə edir). `parseVoices(text)` axın zamanı yarımçıq teqləri də düzgün işləyir.
 
 ## Məlumat modeli
-Xülasələr (hazır): `db.collection("data/users/" + await user.id() + "/lists/summaries")`, sənəd id = sessiya id (`crypto.randomUUID`). `data/users/<id>/` platformada şəxsidir: başqa baxan, sahib də daxil, oxuya bilmir.
+Hamısı şəxsi: `data/users/<await user.id()>/lists/...` (başqa baxan, sahib də daxil, oxuya bilmir).
 ```
-summary { v:1, modeId, category, topic, rounds, summary, language, createdAt, updatedAt }   // ms
+lists/summaries/<sessionId>   indeks (v:2): { modeId, category, topic, rounds, summary|null, summaryRounds, scores{clarity,evidence,logic}|null, language, createdAt, updatedAt }
+lists/sessions/<sessionId>    mətn: compactData(session.serialize()) — birinci (təlimat) mesajı atılır, compact:true
 ```
-Oxuma: bir dəfə `orderBy("updatedAt","desc").limit(500).onSnapshot(...)`, 10 s gözləmə taymeri. Yazma: `doc(id).set()` (xülasədən sonra), `doc(id).delete()`; `unavailable` olanda bir dəfə təkrar. `db` və ya `user.id()` null → panel izah göstərir, saxlama "saxlanmır" deyir.
+- `summary` varsa sənəd "Xülasələr" panelində, yoxdursa "Söhbətlər" panelində (bitməmiş) görünür. (Ad tarixi səbəbdən `summaries`-dir; v:1 sənədlərdə yalnız xülasə sahələri var.)
+- Yazma: hər uğurlu çağırışdan (start/send/regen/wrap), geri almadan və ayar dəyişikliyindən sonra `persistSession()`: əvvəl indeks, sonra mətn, ardıcıl zəncirdə (bir sənədə eyni anda bir yazı). Mətn 200k simvoldan uzundursa ən köhnə dövrlər atılır.
+- Oxuma: indeksə bir dəfə `orderBy("updatedAt","desc").limit(500).onSnapshot`, 10 s taymer. Mətn yalnız davam edəndə `doc(id).get()` ilə oxunur → `restoreSession` (compact-ı tanıyır, formatı yoxlayır).
+- Silmə: indeks + mətn. `unavailable` olanda bir dəfə təkrar.
 
-Sessiyanın özü (sonra): `session.serialize()` → `{ v, modeId, topic, settings, messages[], summary }`, `restoreSession({ bundle, sample, data })` bərpa edir.
-`session.serialize()` bunu verir, `restoreSession({ bundle, sample, data })` bərpa edir. Məxfilik: `db` sətirlərini kimlərin oxuya biləcəyini qərarlaşdır (şəxsi tarixçə = yalnız sahibi).
+## Xülasə formatı (məşqçi rəyi, növbəti suallar)
+`modes/_common.md` → `wrapUpTail`: model xülasədən sonra `<coach clarity="N" evidence="N" logic="N">` (+ / − / > sətirləri) və `<next>` (sətir başına sual) blokları yazır. `parseWrapUp(text)` → `{ body, coach, next }`; axın zamanı yarımçıq bloklar gizlədilir, bloksuz köhnə xülasələr olduğu kimi göstərilir.
 
 ## Qiymət və keyfiyyət
 - `modelTier` rejim faylında (`quick` yalnız rubber-duck; çoxsəsli və dərin tənqid rejimləri `complex`).

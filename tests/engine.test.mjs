@@ -15,6 +15,8 @@ import {
   modesByCategory,
   MODELS,
   EFFORTS,
+  parseWrapUp,
+  compactData,
 } from "../src/engine.js";
 
 const bundle = loadBundle(fileURLToPath(new URL("../modes/", import.meta.url)));
@@ -388,4 +390,66 @@ test("serialize/restore model və effort-u saxlayır", async () => {
   assert.equal(r.settings.effort, "medium");
   await r.send("davam");
   assert.equal(sample.calls.at(-1).opts.model, "claude-haiku-5-5");
+});
+
+// --- Xülasə formatı (məşqçi rəyi, növbəti suallar) və yığcam saxlama ---
+
+test("buildWrapUpPrompt: coach/next formatı hər rejimdə var", () => {
+  for (const id of bundle.order) {
+    const p = buildWrapUpPrompt(bundle, id);
+    assert.ok(p.includes("<coach") && p.includes("<next>"), id);
+    assert.ok(p.indexOf(bundle.modes[id].wrapUp) < p.indexOf("<coach"), id);
+  }
+});
+
+test("parseWrapUp: bloklar ayrılır, ballar və sətirlər oxunur", () => {
+  const text = 'Başlanğıc: X.\n\n**Nə dəyişdi**\nY.\n<coach clarity="4" evidence="2" logic="5">\n+ Tərifi dəqiqləşdirdin.\n− Sübut yox idi.\n> Nümunə gətir.\n</coach>\n<next>\n1. Birinci sual?\n- İkinci sual?\nÜçüncü sual?\n</next>';
+  const r = parseWrapUp(text);
+  assert.equal(r.body, "Başlanğıc: X.\n\n**Nə dəyişdi**\nY.");
+  assert.deepEqual(r.coach.scores, { clarity: 4, evidence: 2, logic: 5 });
+  assert.equal(r.coach.plus, "Tərifi dəqiqləşdirdin.");
+  assert.equal(r.coach.minus, "Sübut yox idi.");
+  assert.equal(r.coach.tip, "Nümunə gətir.");
+  assert.deepEqual(r.next, ["Birinci sual?", "İkinci sual?", "Üçüncü sual?"]);
+});
+
+test("parseWrapUp: köhnə xülasə, səhv ballar və axın zamanı yarımçıq blok", () => {
+  assert.deepEqual(parseWrapUp("Sadəcə mətn"), { body: "Sadəcə mətn", coach: null, next: [] });
+  const bad = parseWrapUp('M\n<coach clarity="9" evidence="x">\n+ yaxşı\n</coach>');
+  assert.deepEqual(bad.coach.scores, { clarity: null, evidence: null, logic: null });
+  assert.equal(bad.coach.plus, "yaxşı");
+  assert.equal(parseWrapUp("Mətn\n<coa").body, "Mətn");
+  assert.equal(parseWrapUp('Mətn\n<coach clarity="3"').body, "Mətn");
+  const half = parseWrapUp('Mətn\n<coach clarity="3" evidence="4" logic="2">\n+ yarım');
+  assert.equal(half.body, "Mətn");
+  assert.equal(half.coach.plus, "yarım");
+  assert.equal(parseWrapUp("a < b deyil").body, "a < b deyil");
+});
+
+test("compactData + restoreSession: təlimat atılır, bərpada yenidən qurulur", async () => {
+  const sample = fakeSample();
+  const s = createSession({ bundle, modeId: "socratic", topic: "Azadlıq", sample, settings: { language: "en", model: "claude-opus-5-5" } });
+  await s.start();
+  await s.send("cavab");
+  const full = s.serialize();
+  const c = compactData(full);
+  assert.equal(c.compact, true);
+  assert.equal(c.messages.length, full.messages.length - 1);
+  assert.ok(!JSON.stringify(c).includes(bundle.common.preamble.slice(0, 60)));
+  const r = restoreSession({ bundle, sample, data: JSON.parse(JSON.stringify(c)) });
+  assert.deepEqual(r.messages, full.messages);
+  assert.equal(r.settings.model, "claude-opus-5-5");
+});
+
+test("restoreSession: pozulmuş məlumat aydın xəta verir", () => {
+  const sample = fakeSample();
+  assert.throws(() => restoreSession({ bundle, sample, data: null }), { code: "bad_data" });
+  assert.throws(() => restoreSession({ bundle, sample, data: { modeId: "socratic", topic: "x", messages: [{ role: "system", content: "x" }] } }), { code: "bad_data" });
+  assert.throws(() => restoreSession({ bundle, sample, data: { modeId: "nope", topic: "x", compact: true, messages: [] } }), { code: "unknown_mode" });
+});
+
+test("parseVoices: sonda '<' ilə başlayan adi mətn silinmir", () => {
+  const v = parseVoices('<voice name="A">bir</voice>\nx < y deyil');
+  assert.equal(v.at(-1).text, "x < y deyil");
+  assert.equal(parseVoices('<voice name="A">bir</voice><voice name="Ka').length, 1);
 });

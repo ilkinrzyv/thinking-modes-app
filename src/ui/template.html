@@ -42,7 +42,7 @@
   <section id="s-modes" class="screen" hidden>
     <span class="deco fill" style="width:210px;height:210px;right:-90px;top:215px"></span>
     <span class="deco ring" style="width:150px;height:150px;right:40px;top:96px"></span>
-    <header class="top"><span class="wordmark">Agora</span><button type="button" class="lib-btn" id="lib-btn">Xülasələr <span class="count" id="lib-count" hidden></span></button></header>
+    <header class="top"><span class="wordmark">Agora</span><span class="top-acts"><button type="button" class="lib-btn" id="convo-btn">Söhbətlər <span class="count" id="convo-count" hidden></span></button><button type="button" class="lib-btn" id="lib-btn">Xülasələr <span class="count" id="lib-count" hidden></span></button></span></header>
     <div class="head">
       <h1 tabindex="-1">Rejim seç</h1>
       <p class="sub" id="modes-sub"></p>
@@ -115,7 +115,7 @@
       <div class="sum-meta"><span class="tag" id="sum-meta"></span><h1 tabindex="-1" id="sum-topic"></h1></div>
     </div>
     <div class="sheet sum">
-      <div class="rich" id="sum-body" aria-live="polite"></div>
+      <div class="sum-content" id="sum-body" aria-live="polite"></div>
       <p class="save-note" id="sum-save" role="status" hidden></p>
       <div class="actions">
         <button type="button" id="sum-copy">Köçür</button>
@@ -131,12 +131,35 @@
     <header class="top">
       <span class="left"><button type="button" class="back" id="lib-back" aria-label="Rejimlərə qayıt"><svg aria-hidden="true"><use href="#i-back"/></svg></button><span class="title-sm">Rejimlər</span></span>
     </header>
-    <div class="head">
-      <h1 tabindex="-1">Xülasələr</h1>
-      <p class="sub" id="lib-sub"></p>
+    <div class="lib">
+      <div class="lib-head">
+        <h1 tabindex="-1">Xülasələr</h1>
+        <p class="sub" id="lib-sub"></p>
+      </div>
+      <p class="ai-note" id="lib-note" hidden></p>
+      <div class="stats" id="lib-stats" hidden></div>
+      <div class="search" id="lib-search" hidden>
+        <label for="lib-q" class="vh">Xülasələrdə axtar</label>
+        <input type="search" id="lib-q" placeholder="Mövzu, rejim və ya mətn axtar…" autocomplete="off">
+      </div>
+      <div id="lib-list"></div>
     </div>
-    <p class="ai-note" id="lib-note" hidden></p>
-    <div class="lib" id="lib-list"></div>
+  </section>
+
+  <section id="s-convos" class="screen" hidden>
+    <span class="deco ring" style="width:150px;height:150px;right:-60px;top:-40px"></span>
+    <span class="deco dots" style="width:110px;height:110px;right:-20px;top:30px"></span>
+    <header class="top">
+      <span class="left"><button type="button" class="back" id="convo-back" aria-label="Rejimlərə qayıt"><svg aria-hidden="true"><use href="#i-back"/></svg></button><span class="title-sm">Rejimlər</span></span>
+    </header>
+    <div class="lib">
+      <div class="lib-head">
+        <h1 tabindex="-1">Söhbətlər</h1>
+        <p class="sub" id="convo-sub"></p>
+      </div>
+      <p class="ai-note" id="convo-note" hidden></p>
+      <div id="convo-list"></div>
+    </div>
   </section>
 
   <div class="scrim" id="scrim" hidden></div>

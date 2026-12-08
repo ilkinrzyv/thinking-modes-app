@@ -101,7 +101,57 @@ export function buildFirstMessage(bundle, modeId, topic, settings = {}) {
 export function buildWrapUpPrompt(bundle, modeId, settings = {}) {
   const mode = getMode(bundle, modeId);
   const s = mergeSettings(settings);
-  return `${bundle.common.wrapUpPreamble}\n${mode.wrapUp}\n\nReply language: ${languageName(bundle, s.language)}.`;
+  const tail = bundle.common.wrapUpTail ? `\n\n${bundle.common.wrapUpTail}` : "";
+  return `${bundle.common.wrapUpPreamble}\n${mode.wrapUp}${tail}\n\nReply language: ${languageName(bundle, s.language)}.`;
+}
+
+// Axın zamanı sonda yarımçıq qalmış <coach ...> / <next> açılışını gizlədir
+const PARTIAL_WRAP_TAG = /<\/?(?:(?:c|co|coa|coac|coach|n|ne|nex|next)(?:\s[^>]*)?)?$/i;
+
+/**
+ * Xülasə cavabını hissələrə ayırır (wrapUpTail formatı):
+ *   { body, coach: { scores: { clarity, evidence, logic }, plus, minus, tip } | null, next: [sual] }
+ * Bloklar yoxdursa (köhnə xülasələr) bütün mətn body-dir. Axın zamanı yarımçıq bloklar da işləyir.
+ */
+export function parseWrapUp(text) {
+  let src = String(text ?? "");
+  let coach = null;
+  let next = [];
+  const cm = /<coach\b([^>]*)>([\s\S]*?)(?:<\/coach>|$)/i.exec(src);
+  if (cm) {
+    const score = (k) => {
+      const m = new RegExp(`${k}\\s*=\\s*["']?([1-5])\\b`, "i").exec(cm[1]);
+      return m ? Number(m[1]) : null;
+    };
+    const lines = cm[2].split("\n").map((l) => l.trim()).filter(Boolean);
+    const pick = (...marks) => {
+      const l = lines.find((x) => marks.some((mk) => x.startsWith(mk)));
+      return l ? l.slice(1).trim() || null : null;
+    };
+    const c = {
+      scores: { clarity: score("clarity"), evidence: score("evidence"), logic: score("logic") },
+      plus: pick("+"),
+      minus: pick("-", "−", "–"),
+      tip: pick(">", "→"),
+    };
+    if (c.plus || c.minus || c.tip || Object.values(c.scores).some((v) => v != null)) coach = c;
+    src = src.slice(0, cm.index) + src.slice(cm.index + cm[0].length);
+  }
+  const nm = /<next>([\s\S]*?)(?:<\/next>|$)/i.exec(src);
+  if (nm) {
+    next = nm[1]
+      .split("\n")
+      .map((l) => l.replace(/^\s*(?:[-*•]|\d{1,2}[.)])\s*/, "").trim())
+      .filter(Boolean)
+      .slice(0, 5);
+    src = src.slice(0, nm.index) + src.slice(nm.index + nm[0].length);
+  }
+  return { body: src.replace(PARTIAL_WRAP_TAG, "").trim(), coach, next };
+}
+
+/** db-yə yazmaq üçün yığcam sessiya: birinci mesaj (təlimat) atılır, bərpada yenidən qurulur. */
+export function compactData(data) {
+  return { ...data, compact: true, messages: (data.messages ?? []).slice(1) };
 }
 
 /**
@@ -126,7 +176,7 @@ export function trimForSend(messages, maxChars = LIMITS.maxChars) {
 }
 
 // Axın zamanı yarımçıq qalmış teq hissəsini gizlədir: "<", "</vo", '<voice name="Ka'
-const PARTIAL_TAG = /<\/?(?:v|vo|voi|voic|voice)?(?:\s[^>]*)?$/;
+const PARTIAL_TAG = /<\/?(?:(?:v|vo|voi|voic|voice)(?:\s[^>]*)?)?$/;
 
 /**
  * <voice name="Ad">...</voice> teqlərini ayırır.
@@ -310,14 +360,20 @@ export function createSession(opts) {
 
 /** serialize() nəticəsindən sessiyanı bərpa edir. */
 export function restoreSession({ bundle, sample, data, ...rest }) {
+  if (!data || !Array.isArray(data.messages)) throw engineError("bad_data", "Sessiya məlumatı düzgün deyil");
+  for (const m of data.messages) {
+    if (!m || (m.role !== "user" && m.role !== "assistant") || typeof m.content !== "string") throw engineError("bad_data", "Mesaj formatı düzgün deyil");
+  }
+  // Yığcam formada birinci mesaj (təlimat + mövzu) yenidən qurulur
+  const messages = data.compact ? [{ role: "user", content: buildFirstMessage(bundle, data.modeId, data.topic, data.settings ?? {}) }, ...data.messages] : data.messages;
   return createSession({
     bundle,
     sample,
     modeId: data.modeId,
     topic: data.topic,
     settings: data.settings,
-    messages: data.messages,
-    summary: data.summary,
+    messages,
+    summary: data.summary ?? null,
     ...rest,
   });
 }

@@ -233,6 +233,58 @@ button:disabled{cursor:default;opacity:.45}
 .lib-wait .spin{color:var(--ink)}
 @media (prefers-reduced-motion:reduce){.entry .chev{transition:none}}
 
+.top-acts{display:flex;gap:6px;flex:none}
+.top-acts .lib-btn{padding:0 10px 0 12px;font-size:12.5px;gap:6px}
+.lib-head{padding:18px 10px 0}
+.lib-head h1{font:300 38px/1 var(--display);margin-bottom:6px}
+.lib-head .sub{font-size:14px;color:var(--mute)}
+.lib .ai-note{margin:12px 10px 0}
+
+/* Statistika */
+.stats{margin:18px 0 0;padding:16px 18px 14px;border:1px solid var(--line-2);border-radius:22px;background:var(--paper)}
+.stats[hidden]{display:none}
+.stat-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stat .n{display:block;font:200 46px/0.95 var(--display);padding-top:4px}
+.stat .l{display:block;margin-top:4px;font-size:12.5px;color:var(--mute)}
+.stat-line{margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font-size:13.5px}
+.score-row{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:6px;font-size:13.5px}
+.score-row b{font:300 22px/1 var(--display);margin-right:4px}
+.score-row .d{font-size:12px;color:var(--mute);margin-left:4px}
+.score-note{margin-top:6px;font-size:12px;color:var(--mute)}
+
+/* Axtarış */
+.search{margin:14px 0 0}
+.search[hidden]{display:none}
+#lib-q{width:100%;min-height:46px;padding:0 18px;border:1px solid var(--line-2);border-radius:999px;background:var(--paper);color:var(--ink);font-size:16px;outline:none}
+#lib-q::placeholder{color:var(--mute);opacity:1}
+#lib-q:focus-visible{border-color:var(--coral)}
+.no-hit{margin:22px 10px;font-size:14px;color:var(--mute)}
+
+/* Məşqçi rəyi və növbəti suallar (xülasə ekranı və panel) */
+.coach,.next{margin-top:18px;padding-top:14px;border-top:1px solid var(--line-d)}
+.coach h4,.next h4{margin:0 0 10px;font:400 18px/1.15 var(--display);color:var(--coral-l)}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.pill{display:inline-flex;align-items:baseline;gap:6px;padding:5px 12px 6px;border:1px solid var(--line-d);border-radius:999px;font-size:12.5px;color:var(--mute-d)}
+.pill b{font:300 20px/1 var(--display);color:var(--cream)}
+.c-line{display:grid;grid-template-columns:18px minmax(0,1fr);gap:8px;font-size:14px;line-height:1.45}
+.c-line+.c-line{margin-top:6px}
+.c-line .mk{font-weight:600;color:var(--coral-l)}
+.q{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:46px;padding:10px 0;border-top:1px solid var(--line-d);font-size:14.5px;line-height:1.4;text-align:left}
+.q:first-of-type{border-top:0}
+.q .arrow{width:34px}
+
+/* Söhbətlər paneli */
+.convo-group{margin-top:18px;background:var(--coal);color:var(--cream);border-radius:22px;padding:2px 8px 2px 18px}
+.convo{display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center;border-bottom:1px solid var(--line-d)}
+.convo:last-child{border-bottom:0}
+.convo-main{display:grid;gap:5px;min-height:44px;padding:15px 0 14px;text-align:left}
+.convo-main .t{font:300 21px/1.12 var(--display);overflow-wrap:anywhere}
+.convo-main .m{font-size:12.5px;color:var(--mute-d)}
+.convo-del{display:grid;place-items:center;width:44px;height:44px;color:var(--mute-d);font-size:22px;line-height:1}
+.convo-ask{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:0 0 14px;font-size:13.5px}
+.convo-ask button{min-height:40px;padding:0 15px;border:1px solid var(--line-d);border-radius:999px;font:500 13px var(--text)}
+.convo-ask .danger{border-color:var(--coral-l);color:var(--coral-l)}
+
 /* Ayarlar */
 .scrim{position:absolute;inset:0;z-index:20;background:rgba(40,34,30,.45)}
 .scrim[hidden]{display:none}
