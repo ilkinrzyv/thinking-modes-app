@@ -14,6 +14,7 @@ import {
   listModes,
   modesByCategory,
   MODELS,
+  DEFAULT_MODEL,
   EFFORTS,
   parseWrapUp,
   compactData,
@@ -308,15 +309,31 @@ test("classifyError", () => {
 
 // --- Model və effort (Ayarlar pəncərəsi) ---
 
-test("model/effort Avto: sample-a model və effort getmir, yalnız modelTier", async () => {
+test("default model Sonnet, effort Avto: sample-a model gedir, effort getmir, modelTier yanında qalır", async () => {
   const sample = fakeSample();
   const s = createSession({ bundle, modeId: "socratic", topic: "Azadlıq", sample });
-  assert.equal(s.settings.model, null);
+  assert.equal(DEFAULT_MODEL, "claude-sonnet-5-5");
+  assert.ok(MODELS.some((m) => m.id === DEFAULT_MODEL));
+  assert.equal(s.settings.model, DEFAULT_MODEL);
   assert.equal(s.settings.effort, null);
   await s.start();
-  assert.ok(!("model" in sample.calls[0].opts));
+  assert.equal(sample.calls[0].opts.model, DEFAULT_MODEL);
   assert.ok(!("effort" in sample.calls[0].opts));
   assert.equal(sample.calls[0].opts.modelTier, "default");
+});
+
+test("köhnə saxlanmış model: null (Avto) bərpada Sonnet olur", async () => {
+  const sample = fakeSample();
+  const s = createSession({ bundle, modeId: "panel", topic: "İş dəyişim?", sample, settings: { model: null } });
+  assert.equal(s.settings.model, DEFAULT_MODEL);
+  await s.start();
+  const data = s.serialize();
+  data.settings = { ...data.settings, model: null };
+  const r = restoreSession({ bundle, sample, data });
+  assert.equal(r.settings.model, DEFAULT_MODEL);
+  await r.send("davam");
+  assert.equal(sample.calls.at(-1).opts.model, DEFAULT_MODEL);
+  assert.equal(sample.calls.at(-1).opts.modelTier, "complex");
 });
 
 test("seçilmiş model/effort sample-a ötürülür, modelTier yanında qalır, modelApplied qaytarılır", async () => {
@@ -345,7 +362,7 @@ test("naməlum effort və boş model rədd olunur; EFFORTS siyahısı", () => {
   assert.throws(() => createSession({ bundle, modeId: "socratic", topic: "x", sample, settings: { model: "  " } }), { code: "bad_setting" });
 });
 
-test("setSettings: model növbəti çağırışdan keçərlidir, null Avto-ya qaytarır", async () => {
+test("setSettings: model növbəti çağırışdan keçərlidir, null default-a (Sonnet, effort Avto) qaytarır", async () => {
   const sample = fakeSample();
   const s = createSession({ bundle, modeId: "socratic", topic: "Azadlıq", sample });
   await s.start();
@@ -355,7 +372,7 @@ test("setSettings: model növbəti çağırışdan keçərlidir, null Avto-ya qa
   assert.equal(sample.calls[1].opts.effort, "low");
   s.setSettings({ model: null, effort: null });
   await s.send("yenə");
-  assert.ok(!("model" in sample.calls[2].opts));
+  assert.equal(sample.calls[2].opts.model, DEFAULT_MODEL);
   assert.ok(!("effort" in sample.calls[2].opts));
 });
 
@@ -386,7 +403,7 @@ test("setSettings: səhv dəyər heç nəyi dəyişmir; sorğu gedərkən busy",
   assert.throws(() => s.setSettings({ model: "claude-opus-5-5" }), { code: "busy" });
   release();
   await p;
-  assert.equal(s.settings.model, null);
+  assert.equal(s.settings.model, DEFAULT_MODEL);
 });
 
 test("serialize/restore model və effort-u saxlayır", async () => {

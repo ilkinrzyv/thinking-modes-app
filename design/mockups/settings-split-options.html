@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ton və uzunluq: seçilmiş</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600&family=Josefin+Sans:wght@100;200;300;400&display=swap" rel="stylesheet">
+<style>
+/* Agora — Ton və Uzunluq model ayarlarından ayrılır. Seçilmiş (2026-12-09): 1A, 3A, dil ton ilə, hər söhbət Sonnet; digər variantlar silindi (design/decisions.md K1). Statik, saxta məzmun. Tokenlər: design/decisions.md, src/ui/styles.css. */
+:root{--board:#E2D7CA;--paper:#EFE6DB;--coral:#E8573F;--coal:#474443;--ink:#353130;--cream:#F5EEE5;
+  --mute:#6E6760;--mute-d:#BDB3AA;--line:rgba(53,49,48,.16);--line-2:rgba(53,49,48,.34);
+  --display:"Josefin Sans","Albert Sans",system-ui,sans-serif;--text:"Albert Sans",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--board);color:var(--ink);font-family:var(--text);-webkit-font-smoothing:antialiased}
+p{margin:0}
+.intro{max-width:1240px;margin:0 auto;padding:36px 16px 0}
+.intro h1{margin:0;font:300 32px/1.05 var(--display);display:flex;align-items:center;gap:12px}
+.intro h1::before{content:"";width:14px;height:14px;border-radius:50%;background:var(--coral);transform:translateY(-3px)}
+.intro p{margin-top:10px;max-width:74ch;font-size:15px;line-height:1.5;color:var(--mute)}
+section{max-width:1240px;margin:0 auto;padding:34px 16px 8px}
+section>h2{margin:0;font:300 26px/1.1 var(--display)}
+section>h2 b{font-weight:400;color:var(--coral);margin-right:10px}
+section>p{margin-top:6px;font-size:14.5px;color:var(--mute);max-width:74ch;line-height:1.45}
+.row{display:flex;flex-wrap:wrap;gap:28px;margin-top:20px}
+figure{margin:0;width:380px;max-width:100%}
+figcaption{margin-top:12px;font-size:14px;line-height:1.45;color:var(--mute)}
+figcaption b{display:block;font:400 19px var(--display);color:var(--ink);margin-bottom:2px}
+figcaption b i{font-style:normal;color:var(--coral);margin-right:8px}
+.hl{outline:2px dashed var(--coral);outline-offset:3px;border-radius:10px}
+
+.phone{width:380px;max-width:100%;height:600px;background:var(--paper);border-radius:32px;position:relative;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 30px 56px -38px rgba(70,46,34,.5)}
+.phone.short{height:470px}
+.top{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;height:58px;padding:10px 16px 0;border-bottom:1px solid var(--line)}
+.back{display:flex;align-items:center;gap:10px;font:500 14px var(--text);white-space:nowrap}
+.back::before{content:"";width:18px;height:1.5px;background:var(--ink)}
+.pill{display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:0 12px;border:1px solid var(--line-2);border-radius:999px;font:500 12.5px var(--text);white-space:nowrap;flex:none}
+.pill .s{width:1px;height:13px;background:var(--line-2)}
+.pill.soft{border-style:solid;background:transparent}
+.pill.ring::before{content:"";width:9px;height:9px;border-radius:50%;border:1.5px solid var(--coral)}
+.topic{flex:none;padding:12px 22px 0;font:300 21px/1.2 var(--display)}
+.strip{flex:none;display:flex;align-items:center;gap:8px;margin:10px 16px 0;padding:7px 12px;border:1px solid var(--line-2);border-radius:999px;font-size:12.5px}
+.strip .k{color:var(--mute)}
+.strip .d{width:4px;height:4px;border-radius:50%;background:var(--line-2)}
+.strip .chev{margin-left:auto;color:var(--mute);font-size:11px}
+.chat{flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:12px;padding:14px 12px 10px;overflow:hidden}
+.ai{background:var(--coal);color:var(--cream);border-radius:22px;padding:10px 16px 14px;font-size:14px;line-height:1.5}
+.ai .hd{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}
+.ai .n{font:200 26px/1 var(--display)}
+.ai .t{font-size:11.5px;color:var(--mute-d)}
+.me{margin:0 8px 0 12px;padding:2px 0 2px 14px;border-left:2px solid var(--coral);font-size:14px;line-height:1.45}
+.me small{display:block;font-size:11px;color:var(--mute)}
+.dock{flex:none;padding:10px 16px 14px;border-top:1px solid var(--line)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+.chip{display:inline-flex;align-items:center;min-height:34px;padding:0 13px;border:1px solid var(--line-2);border-radius:999px;font:500 12.5px var(--text)}
+.field{display:flex;align-items:center;justify-content:space-between;height:42px;font-size:14px;color:var(--mute);border-bottom:1.5px solid var(--ink)}
+.field::after{content:"";width:34px;height:34px;border-radius:50%;background:var(--coral);flex:none}
+.acts{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;font-size:13px}
+.end{display:inline-flex;align-items:center;gap:8px;min-height:36px;font-weight:500;white-space:nowrap}
+.end::before{content:"";width:9px;height:9px;border-radius:50%;border:1.3px solid var(--coral)}
+.menu{font-size:18px;letter-spacing:2px;color:var(--mute)}
+.acts .right{display:flex;align-items:center;gap:10px}
+
+/* seqment (ayarlar pəncərəsindəki kimi) */
+.lab{margin:14px 0 6px;font:500 12px var(--text);color:var(--mute)}
+.seg{display:flex;gap:2px;padding:3px;border:1px solid var(--line-2);border-radius:999px}
+.seg span{flex:1;display:grid;place-items:center;min-height:34px;border-radius:999px;font:500 12.5px/1 var(--text);white-space:nowrap}
+.seg span.on{background:var(--ink);color:var(--cream)}
+.seg.lock span{opacity:.5}
+
+/* alt pəncərə */
+.sheet{position:absolute;left:0;right:0;bottom:0;padding:10px 22px 20px;border-radius:26px 26px 0 0;background:var(--paper);box-shadow:0 -20px 50px -30px rgba(0,0,0,.45)}
+.sheet .grab{width:40px;height:4px;margin:0 auto 10px;border-radius:2px;background:var(--line-2)}
+.sheet h3{margin:0;font:300 26px/1 var(--display)}
+.sheet .note{margin-top:4px;font-size:12px;color:var(--mute)}
+.sheet .done{margin-top:16px;display:grid;place-items:center;height:44px;border-radius:999px;background:var(--coral);color:#fff;font:600 14px var(--text)}
+.scrim{position:absolute;inset:0;background:rgba(53,49,48,.28)}
+
+/* mövzu ekranı */
+.h1{padding:16px 22px 0;font:300 34px/1 var(--display)}
+.tagline{padding:8px 22px 0;font-size:14px;line-height:1.45;color:var(--mute)}
+.in{margin:14px 22px 0;height:74px;border-bottom:1.5px solid var(--ink);font-size:14px;color:var(--mute);padding-top:8px}
+.ex{margin:10px 22px 0;display:inline-flex;align-self:flex-start;padding:6px 12px;border:1px dashed var(--line-2);border-radius:999px;font-size:12.5px;color:var(--mute)}
+.inline{margin:4px 22px 0}
+.go{margin:auto 22px 18px;display:flex;justify-content:space-between;align-items:center;height:48px;padding:0 20px;border-radius:999px;background:var(--coral);color:#fff;font:600 15px var(--text)}
+</style>
+</head>
+<body>
+<div class="intro">
+  <h1>Ton və uzunluq ayrıca: seçilmiş</h1>
+  <p>Əvvəl bir çip ("Avto · orta") bir pəncərə açırdı: Model, Effort, Ton, Uzunluq, Cavab dili. Seçilmiş (2026-12-09): model çipi yalnız Model + Effort; Ton, Uzunluq, Cavab dili ayrıca, söhbətdə aşağıdakı çiplə və mövzu ekranında açıq sıralarla. Hər yeni söhbət Sonnet ilə. Qərar: design/decisions.md K1. Məzmun saxtadır.</p>
+</div>
+
+<!-- 1. Söhbətdə harada -->
+<section>
+  <h2><b>1</b>Söhbət ekranında Ton və Uzunluq harada</h2>
+  <p>Model çipi yuxarıda qalır və yalnız Model + Effort açır.</p>
+  <div class="row">
+
+    <figure>
+      <div class="phone">
+        <div class="top"><span class="back">Sokratik</span><span class="pill">Sonnet<span class="s"></span>orta</span></div>
+        <p class="topic">Sosial şəbəkə tələbələrin diqqətini azaldır</p>
+        <div class="chat">
+          <div class="ai"><div class="hd"><span class="n">02</span><span class="t">Sokratik</span></div>"Diqqət" dedikdə nəyi ölçürsən: dərsdə fokus müddətini, yoxsa ümumi oxu vərdişini?</div>
+          <div class="me">Dərsdə fokus müddətini.<small>sən</small></div>
+        </div>
+        <div class="dock"><div class="chips"><span class="chip">Nümunə ver</span><span class="chip">Bilmirəm</span></div><div class="field">Cavabını yaz…</div>
+          <div class="acts"><span class="end">Bitir və xülasə</span><span class="right"><span class="pill ring hl">Standart · Qısa</span><span class="menu">☰</span></span></div></div>
+        <div class="scrim" style="display:none"></div>
+      </div>
+      <figcaption><b><i>1A</i>Aşağıda, yazı sahəsinin yanında</b>"Bitir və xülasə" sırasında kiçik çip "Standart · Qısa". Toxunanda kiçik pəncərə: yalnız Ton və Uzunluq. Yazarkən baş barmaq altında.</figcaption>
+    </figure>
+
+    
+
+    
+
+  </div>
+</section>
+
+<!-- 2. Kiçik pəncərə və model pəncərəsi -->
+<section>
+  <h2><b>2</b>İki ayrı pəncərə</h2>
+  <p>Seçim toxunan kimi keçərlidir; "Hazır" yalnız bağlayır. Model pəncərəsində Avto yoxdur, Sonnet seçilib.</p>
+  <div class="row">
+    <figure>
+      <div class="phone short">
+        <div class="top"><span class="back">Sokratik</span><span class="pill">Sonnet<span class="s"></span>orta</span></div>
+        <p class="topic">Sosial şəbəkə tələbələrin diqqətini azaldır</p>
+        <div class="scrim"></div>
+        <div class="sheet">
+          <div class="grab"></div>
+          <h3>Ton və uzunluq</h3>
+          <p class="note">Növbəti cavabdan keçərlidir.</p>
+          <p class="lab">Ton</p>
+          <div class="seg"><span>Yumşaq</span><span class="on">Standart</span><span>Sərt</span></div>
+          <p class="lab">Uzunluq</p>
+          <div class="seg"><span class="on">Qısa</span><span>Orta</span><span>Uzun</span></div>
+          <p class="lab">Cavab dili</p>
+          <div class="seg"><span class="on">AZ</span><span>EN</span><span>TR</span><span>RU</span></div>
+          <div class="done">Hazır</div>
+        </div>
+      </div>
+      <figcaption><b><i>2</i>Ton və uzunluq pəncərəsi</b>Ton, Uzunluq, Cavab dili. Amansız rəqabətdə Ton passivdir: "Bu rejimdə həmişə: Sərt."</figcaption>
+    </figure>
+    <figure>
+      <div class="phone short">
+        <div class="top"><span class="back">Sokratik</span><span class="pill">Sonnet<span class="s"></span>orta</span></div>
+        <p class="topic">Sosial şəbəkə tələbələrin diqqətini azaldır</p>
+        <div class="scrim"></div>
+        <div class="sheet">
+          <div class="grab"></div>
+          <h3>Model</h3>
+          <p class="note">Növbəti cavabdan keçərlidir.</p>
+          <p class="lab">Model</p>
+          <div class="seg"><span>Opus 5.5</span><span class="on">Sonnet 5.5</span><span>Haiku 5.5</span></div>
+          <p class="lab">Effort</p>
+          <div class="seg"><span class="on">Avto</span><span>Aşağı</span><span>Orta</span><span>Yüksək</span></div>
+          <div class="done">Hazır</div>
+        </div>
+      </div>
+      <figcaption><b><i>2</i>Model pəncərəsi</b>Yalnız Model və Effort. Hər yeni söhbət Sonnet ilə başlayır; seçim yalnız həmin söhbətə aiddir.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- 3. Mövzu ekranı -->
+<section>
+  <h2><b>3</b>Mövzu ekranında (söhbətdən əvvəl)</h2>
+  <div class="row">
+    <figure>
+      <div class="phone">
+        <div class="top"><span class="back">İdrak</span><span class="pill">Sonnet<span class="s"></span>orta</span></div>
+        <div class="h1">Sokratik</div>
+        <p class="tagline">Suallarla inamının əsasını yoxlayır.</p>
+        <div class="in">İnamını yaz…</div>
+        <span class="ex">Sosial şəbəkə diqqəti azaldır</span>
+        <div class="inline hl">
+          <p class="lab">Ton</p>
+          <div class="seg"><span>Yumşaq</span><span class="on">Standart</span><span>Sərt</span></div>
+          <p class="lab">Uzunluq</p>
+          <div class="seg"><span class="on">Qısa</span><span>Orta</span><span>Uzun</span></div>
+          <p class="lab">Cavab dili</p>
+          <div class="seg"><span class="on">AZ</span><span>EN</span><span>TR</span><span>RU</span></div>
+        </div>
+        <div class="go">Başla <span>→</span></div>
+      </div>
+      <figcaption><b><i>3A</i>Açıq sıralar</b>Ton, Uzunluq, Cavab dili başlamazdan əvvəl görünür, bir toxunuşla seçilir. Söhbətdə aşağıdakı çiplə dəyişmək olur.</figcaption>
+    </figure>
+    
+  </div>
+</section>
+</body>
+</html>

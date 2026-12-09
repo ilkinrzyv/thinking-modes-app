@@ -13,20 +13,23 @@
 // Qayda: xəta olarsa sessiyanın vəziyyəti dəyişmir (istifadəçi mesajı əlavə olunmur),
 // UI qaralamanı saxlayıb təkrar cəhd verə bilər. `err.text` varsa, yarımçıq cavabdır.
 
-export const DEFAULTS = Object.freeze({
-  intensity: "standard", // gentle | standard | hard
-  length: "short", //       short | normal | long
-  language: "az", //        bundle.common.languages açarı
-  model: null, //           null = Avto (rejimin modelTier-i); yoxsa MODELS-dən id
-  effort: null, //          null = Avto; low | medium | high
-});
-
 /** Ayarlar pəncərəsindəki model siyahısı. Yeni model = bir sətir. */
 export const MODELS = Object.freeze([
   { id: "claude-opus-5-5", label: "Opus 5.5" },
   { id: "claude-sonnet-5-5", label: "Sonnet 5.5" },
   { id: "claude-haiku-5-5", label: "Haiku 5.5" },
 ]);
+
+/** Hər yeni söhbət bu modellə başlayır (design/decisions.md K1). Avto (rejimin modelTier-i) yoxdur. */
+export const DEFAULT_MODEL = "claude-sonnet-5-5";
+
+export const DEFAULTS = Object.freeze({
+  intensity: "standard", // gentle | standard | hard
+  length: "short", //       short | normal | long
+  language: "az", //        bundle.common.languages açarı
+  model: DEFAULT_MODEL, //  MODELS-dən id; null (köhnə saxlanmış "Avto") da DEFAULT_MODEL olur
+  effort: null, //          null = Avto; low | medium | high
+});
 
 export const EFFORTS = Object.freeze(["low", "medium", "high"]);
 
@@ -336,7 +339,7 @@ export function createSession(opts) {
       const { messages: payload, trimmed } = trimForSend(list, maxChars);
       const sampleOpts = { cache: false, ...callOpts };
       if (mode.modelTier && sampleOpts.modelTier == null) sampleOpts.modelTier = mode.modelTier;
-      // İstifadəçinin seçimi (Avto deyilsə). modelTier yanında qalır: model işləməsə runtime ona qayıdır.
+      // Seçilmiş model (default Sonnet) və effort (Avto deyilsə). modelTier yanında qalır: model işləməsə runtime ona qayıdır.
       if (settings.model && sampleOpts.model == null) sampleOpts.model = settings.model;
       if (settings.effort && sampleOpts.effort == null) sampleOpts.effort = settings.effort;
       const res = await sample(payload, sampleOpts);
@@ -370,7 +373,7 @@ export function createSession(opts) {
 
     /**
      * Ayarları sessiya ortasında dəyişir (Ayarlar pəncərəsi). Yalnız verilən açarlar dəyişir;
-     * model/effort üçün null = Avto. Növbəti çağırışdan keçərlidir. Ton/uzunluq/dil dəyişəndə
+     * null default-a qaytarır (model: DEFAULT_MODEL, effort: Avto). Növbəti çağırışdan keçərlidir. Ton/uzunluq/dil dəyişəndə
      * birinci mesaj (təlimat) yenidən qurulur, çünki sample yaddaşsızdır. Sorğu gedərkən olmaz.
      */
     setSettings(patch = {}) {

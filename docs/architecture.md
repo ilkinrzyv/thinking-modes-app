@@ -27,7 +27,7 @@ modes/*.md ──build──► dist/modes.bundle.json ──► index.html (art
   - `input`: string və ya `[{ role: "user"|"assistant", content }]` (user ilə bitməlidir).
   - Yaddaşsızdır: hər çağırışda təlimat + məlumat + format göndərilir. `src/engine.js` tam mesaj massivini özü yığır.
   - `opts`: `onText({ text, delta })` (`text` BÜTÖV cavabdır: əlavə etmə, təyin et; mətn gələnə qədər "Thinking..."), `signal` (hər çağırış üçün yeni `AbortController`), `modelTier` (`quick|default|complex`), `cache` (çat üçün `false`; engine bunu edir), `tools`, `images`.
-  - `model`/`effort` yalnız istifadəçi Ayarlar pəncərəsində seçəndə ötürülür (`settings.model`, `settings.effort`; `null` = Avto → yalnız `modelTier`). Model işləməsə runtime `modelTier`-ə qayıdır; cavabdakı `modelApplied` UI-da göstərilir. Model siyahısı: `MODELS` (`src/engine.js`), effort: `low|medium|high`.
+  - `model` həmişə ötürülür: default `DEFAULT_MODEL` (`claude-sonnet-5-5`, istifadəçinin seçimi, `design/decisions.md` K1); hər yeni söhbət onunla başlayır, model `localStorage`-a yazılmır; köhnə saxlanmış `null` (Avto) bərpada Sonnet olur. `effort` yalnız seçiləndə (`null` = Avto). Model işləməsə runtime `modelTier`-ə qayıdır; cavabdakı `modelApplied` UI-da göstərilir. Model siyahısı: `MODELS` (`src/engine.js`), effort: `low|medium|high`.
 - Xətalar: reject olur `{ code, message, text? }`. `not_granted` → AI funksiyasını gizlət/izah et; `rate_limited` → gözlə, heç vaxt dövrə salma. `classifyError()` bunları `consent` / `rate_limit` / `aborted` / `busy` / `other`-ə çevirir.
 - İlk çağırış istifadəçidən icazə istəyir → klik və ya sabit yüklənmə anında çağır.
 - Hər çağırış istifadəçinin Claude limitindən çıxır.

@@ -27,6 +27,12 @@
 - Paket 3-ün 8 rejimi üçün əl sınaqları (aşağıdakı cədvəl). Status: gözləyir (2026-12-09).
 - Mobil ölçüdə sessiya başlayır, cavab axınla gəlir, xülasə alınır, tarixçədən davam edilir.
 
+## Ayarlar əl sınağı (K1)
+- Real Claude-da yeni söhbət: cavabdakı `modelApplied` Sonnet-dir; xəbərdarlıq ("Seçilən model işləmədi") çıxmır.
+- Mövzu ekranında Opus seç, başla: söhbət Opus ilə gedir. Rejimlərə qayıt, başqa rejim seç: çip yenə "Sonnet 5.5".
+- Söhbətdə aşağıdakı "Standart · Qısa" çipi: Ton/Uzunluq/Dil dəyiş, növbəti cavab ona uyğundur; səhifəni yenilə: ton, uzunluq, dil qalır, model qalmır.
+- Amansız rəqabət: Ton hər iki yerdə passiv, çipdə "Sərt".
+
 ## Profil əl sınağı
 - Bir neçə söhbəti "Bitir və xülasə" ilə bitir: Profildə üç xətt görünür, rəqəm son 5-in ortasıdır, xəttə toxunanda həmin xülasənin balı, rejimi və tarixi çıxır.
 - Aktivlik təqvimində bu günün dairəsi rənglidir; toxunanda gün adı və söhbət sayı görünür; bu həftənin gələcək günləri boşdur.

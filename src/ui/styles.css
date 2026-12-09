@@ -134,7 +134,7 @@ button:disabled{cursor:default;opacity:.45}
 .topic-head>p{max-width:29ch;font-size:15px;line-height:1.5}
 .topic-head .ai-note{margin:14px 0 0}
 .input-sheet{margin-top:auto;padding:28px 24px max(24px,env(safe-area-inset-bottom));flex:none}
-.input-sheet label{display:block;margin-bottom:12px;font-size:13px;color:var(--mute-d)}
+.input-sheet>label{display:block;margin-bottom:12px;font-size:13px;color:var(--mute-d)}
 #topic-input{display:block;width:100%;min-height:110px;padding:0 0 12px;resize:none;background:transparent;border:0;border-bottom:1.5px solid var(--cream);border-radius:0;color:var(--cream);font:300 21px/1.3 var(--display);outline:none}
 #topic-input::placeholder{color:var(--mute-d);opacity:1}
 #topic-input:focus-visible{border-bottom-color:var(--coral-l)}
@@ -142,6 +142,16 @@ button:disabled{cursor:default;opacity:.45}
 .ex-l{font-size:12.5px;color:var(--mute-d)}
 .ex-chip{min-height:40px;padding:8px 14px;border:1px solid var(--line-d);border-radius:20px;font-size:13.5px;line-height:1.35;text-align:left}
 .input-sheet .go{margin-top:24px;color:var(--cream)}
+/* Ton, uzunluq, cavab dili: mövzu ekranında açıq sıralar (K1), tünd vərəqdə */
+.sets-inline{margin-top:6px}
+.sets-inline .row{margin-top:14px}
+.sets-inline .row legend{color:var(--mute-d)}
+.sets-inline .seg{border-color:var(--line-d)}
+.sets-inline .seg label{color:var(--cream)}
+.sets-inline .seg input:checked+label{background:var(--cream);color:var(--coal)}
+.sets-inline .seg input:focus-visible+label{outline-color:var(--coral-l)}
+.sets-inline .hint{color:var(--mute-d)}
+.sets-inline .hint.fixed{color:var(--cream)}
 
 /* Sessiya */
 .topic-line{flex:none;padding:14px 22px 0;margin-bottom:12px;font:300 24px/1.15 var(--display);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -219,9 +229,14 @@ button:disabled{cursor:default;opacity:.45}
 .send{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--coral);color:var(--cream)}
 .send svg{width:20px;height:14px}
 .send .sq{width:12px;height:12px;border-radius:2px;background:var(--cream)}
-.dock-foot{display:flex;justify-content:space-between;align-items:center;margin-top:4px}
-.end{display:flex;align-items:center;gap:8px;min-height:44px;font:500 14px var(--text)}
-.end::before{content:"";width:8px;height:8px;border-radius:50%;border:1.5px solid var(--coral)}
+.dock-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:4px}
+.end{display:flex;align-items:center;gap:8px;min-height:44px;font:500 14px/1.25 var(--text);text-align:left}
+.foot-r{display:flex;align-items:center;gap:4px;flex:none}
+/* Ton və uzunluq çipi (K1) */
+.style-chip{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 12px;border:1px solid var(--line-2);border-radius:999px;font:500 12.5px var(--text);white-space:nowrap}
+.style-chip .ring{flex:none;width:9px;height:9px;border-radius:50%;border:1.5px solid var(--coral)}
+.style-chip:disabled{opacity:.5}
+.end::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;border:1.5px solid var(--coral)}
 .menu-btn{display:grid;place-items:center;width:44px;height:44px;margin-right:-10px}
 .menu{display:grid;gap:4px;justify-items:end;width:22px}
 .menu i{display:block;height:1.5px;border-radius:1px;background:var(--ink)}

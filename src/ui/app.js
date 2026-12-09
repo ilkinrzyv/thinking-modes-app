@@ -1,7 +1,7 @@
 // src/ui/app.js — Agora interfeysi.
 // Build (scripts/build-app.mjs) bu faylı engine.js və richtext.js ilə bir skriptə birləşdirir;
 // import/export sətirləri silinir. Qayda: model və istifadəçi mətni yalnız textContent ilə yazılır.
-import { DEFAULTS, LIMITS, MODELS, EFFORTS, modesByCategory, createSession, restoreSession, parseVoices, classifyError, parseWrapUp, compactData, splitStage, currentStage } from "../engine.js";
+import { DEFAULTS, DEFAULT_MODEL, LIMITS, MODELS, EFFORTS, modesByCategory, createSession, restoreSession, parseVoices, classifyError, parseWrapUp, compactData, splitStage, currentStage } from "../engine.js";
 import { listChains, getChain, chainCostFloor, createChainRun, restoreChainRun } from "../chain.js";
 import { parseRich } from "../richtext.js";
 import { SCORE_KEYS, computeProfile, heatLevel } from "../stats.js";
@@ -25,8 +25,10 @@ const T = {
   intensity: { gentle: "Yumşaq", standard: "Standart", hard: "Sərt" },
   length: { short: "Qısa", normal: "Orta", long: "Uzun" },
   sets: { model: "Model", effort: "Effort", intensity: "Ton", length: "Uzunluq", language: "Cavab dili" },
-  hintAuto: "Avto seçiləndə rejimə uyğun model işləyir.",
-  chipLabel: (s) => `Ayarlar: ${s}`,
+  hintModel: (m) => `Hər yeni söhbət ${m} ilə başlayır. Seçim yalnız bu söhbətə aiddir.`,
+  chipLabel: (s) => `Model: ${s}`,
+  setTitle: { model: "Model", style: "Ton və uzunluq" },
+  styleLabel: (s) => `Ton və uzunluq: ${s}`,
   thinking: "Düşünür…",
   you: "sən",
   moderator: "Aparıcı",
@@ -227,7 +229,7 @@ const chainById = (id) => chainList.find((c) => c.id === id) ?? null;
 const SCREENS = ["welcome", "modes", "topic", "session", "summary", "library", "convos", "profile", "handoff", "report"];
 
 const SETTING_VALUES = {
-  model: [null, ...MODELS.map((m) => m.id)],
+  model: MODELS.map((m) => m.id),
   effort: [null, ...EFFORTS],
   intensity: Object.keys(bundle.common.intensity),
   length: Object.keys(bundle.common.length),
@@ -248,7 +250,7 @@ const state = {
   modeId: null,
   topicDraft: "",
   switchTopic: null,
-  settings: cleanSettings(store.get("settings")),
+  settings: { ...cleanSettings(store.get("settings")), model: DEFAULT_MODEL }, // model yadda saxlanmır (K1)
   session: null,
   sessionId: null,
   sessionCreatedAt: 0,
@@ -676,6 +678,7 @@ function plainSummary(text, modeId) {
 }
 
 function startFromQuestion(modeId, q) {
+  freshModel();
   Object.assign(state, { modeId, topicDraft: q, switchTopic: null });
   go("topic");
 }
@@ -1202,10 +1205,11 @@ function refreshNotes() {
   }
 }
 
+// Model çipi (üst panel): Model + Effort
 function renderChip(btn) {
   const st = current();
-  const m = MODELS.find((x) => x.id === st.model);
-  const parts = [m ? m.label : T.auto];
+  const m = MODELS.find((x) => x.id === st.model) ?? MODELS.find((x) => x.id === DEFAULT_MODEL);
+  const parts = [m.label];
   if (st.effort) parts.push(T.effort[st.effort]);
   const kids = [];
   parts.forEach((p, i) => {
@@ -1214,6 +1218,16 @@ function renderChip(btn) {
   });
   btn.replaceChildren(...kids, icon("i-chev"));
   btn.setAttribute("aria-label", T.chipLabel(parts.join(", ")));
+}
+
+// Ton və uzunluq çipi (söhbətdə aşağıda, K1): kilidli ton varsa o göstərilir; dil AZ deyilsə əlavə olunur
+function renderStyleChip(btn) {
+  const st = current();
+  const tone = activeMode()?.fixed?.intensity ?? st.intensity;
+  const parts = [T.intensity[tone], T.length[st.length]];
+  if (st.language !== DEFAULTS.language) parts.push(String(st.language).toUpperCase());
+  btn.replaceChildren(h("span", { class: "ring", "aria-hidden": "true" }), parts.join(" · "));
+  btn.setAttribute("aria-label", T.styleLabel(parts.join(", ")));
 }
 
 // Rejim seçimi
@@ -1323,7 +1337,13 @@ function modeCard(m) {
   );
 }
 
+// Hər yeni söhbət Sonnet ilə başlayır (K1): mövzu ekranında seçilən model yalnız o söhbətə keçir
+const freshModel = () => {
+  state.settings = { ...state.settings, model: DEFAULT_MODEL };
+};
+
 function pickMode(id) {
+  freshModel();
   state.modeId = id;
   state.chainPick = null;
   state.topicDraft = state.switchTopic ?? "";
@@ -1331,6 +1351,7 @@ function pickMode(id) {
 }
 
 function pickChain(id) {
+  freshModel();
   state.chainPick = id;
   state.topicDraft = "";
   go("topic");
@@ -1359,6 +1380,7 @@ function renderTopic() {
   ta.value = state.topicDraft;
   $("topic-example").textContent = m.example.az;
   renderChip($("topic-chip"));
+  syncSettings();
   refreshNotes();
 }
 
@@ -1499,6 +1521,7 @@ function renderSession() {
   $("ses-notice-text").textContent = mode.noticeShort?.az ?? mode.notice?.az ?? "";
   sn.title = mode.notice?.az ?? "";
   renderChip($("ses-chip"));
+  renderStyleChip($("style-chip"));
   renderThread(true);
   renderDock();
 }
@@ -2009,57 +2032,79 @@ function newChain() {
   newSession();
 }
 
-// Ayarlar
-const SETS = [
-  { key: "model", opts: [[null, T.auto], ...MODELS.map((m) => [m.id, m.label])], hint: T.hintAuto },
-  { key: "effort", opts: [[null, T.auto], ...EFFORTS.map((e) => [e, T.effortName[e]])] },
-  { key: "intensity", opts: Object.entries(T.intensity) },
-  { key: "length", opts: Object.entries(T.length) },
-  { key: "language", opts: Object.keys(bundle.common.languages).map((k) => [k, k.toUpperCase()]) },
+// Ayarlar (K1): iki qrup. "model" üst paneldəki çipdən açılır; "style" söhbətdə aşağıdakı çipdən
+// və mövzu ekranında açıq sıralar kimi görünür. Hər görünüşün öz prefiksi var (radio id-ləri təkrarlanmasın).
+const SETS = {
+  model: { opts: MODELS.map((m) => [m.id, m.label]), hint: () => T.hintModel(MODELS.find((m) => m.id === DEFAULT_MODEL)?.label ?? DEFAULT_MODEL) },
+  effort: { opts: [[null, T.auto], ...EFFORTS.map((e) => [e, T.effortName[e]])] },
+  intensity: { opts: Object.entries(T.intensity) },
+  length: { opts: Object.entries(T.length) },
+  language: { opts: Object.keys(bundle.common.languages).map((k) => [k, k.toUpperCase()]) },
+};
+const SET_GROUPS = { model: ["model", "effort"], style: ["intensity", "length", "language"] };
+const setId = (prefix, key, v) => `${prefix}-${key}-${v ?? "auto"}`;
+// Görünüşlər: pəncərə (açılan qrup) və mövzu ekranındakı açıq sıralar (həmişə style)
+const setViews = () => [
+  { prefix: "set", keys: SET_GROUPS[state.setGroup] ?? [] },
+  { prefix: "tp", keys: SET_GROUPS.style },
 ];
-const setId = (key, v) => `set-${key}-${v ?? "auto"}`;
 
-function buildSettings() {
-  $("set-rows").replaceChildren(
-    ...SETS.map((def) =>
+function settingRows(prefix, keys) {
+  return keys.map((key) => {
+    const def = SETS[key];
+    return h(
+      "fieldset",
+      { class: "row" },
+      h("legend", { text: T.sets[key] }),
       h(
-        "fieldset",
-        { class: "row" },
-        h("legend", { text: T.sets[def.key] }),
-        h(
-          "div",
-          { class: "seg" },
-          def.opts.map(([v, label]) => [
-            h("input", { type: "radio", name: "set-" + def.key, id: setId(def.key, v), value: v ?? "", onchange: () => applySetting(def.key, v) }),
-            h("label", { for: setId(def.key, v), text: label }),
-          ]),
-        ),
-        def.hint ? h("p", { class: "hint", text: def.hint }) : null,
-        h("p", { class: "hint fixed", id: "set-fixed-" + def.key, hidden: true }),
+        "div",
+        { class: "seg" },
+        def.opts.map(([v, label]) => [
+          h("input", { type: "radio", name: `${prefix}-${key}`, id: setId(prefix, key, v), value: v ?? "", onchange: () => applySetting(key, v) }),
+          h("label", { for: setId(prefix, key, v), text: label }),
+        ]),
       ),
-    ),
-  );
+      def.hint ? h("p", { class: "hint", text: def.hint() }) : null,
+      h("p", { class: "hint fixed", id: `${prefix}-fixed-${key}`, hidden: true }),
+    );
+  });
 }
 
-// Ayarlar pəncərəsi hansı rejim üçündür: söhbətdə sessiyanın, mövzu ekranında seçilən rejimin
+function buildSettings(group) {
+  state.setGroup = group;
+  $("set-title").textContent = T.setTitle[group];
+  $("set-rows").replaceChildren(...settingRows("set", SET_GROUPS[group]));
+}
+
+// Ayarlar hansı rejim üçündür: söhbətdə sessiyanın, mövzu ekranında seçilən rejimin
 const activeMode = () => bundle.modes[inSession() ? state.session.modeId : state.screen === "topic" && !state.chainPick ? state.modeId : null] ?? null;
 
 function syncSettings() {
   const st = current();
   const busy = !!state.pending && !!inSession();
   const fixed = activeMode()?.fixed ?? {};
-  for (const def of SETS) {
-    const lock = fixed[def.key] ?? null; // rejim bu ayarı kilidləyib (məs. fixed.intensity: hard)
-    for (const [v, label] of def.opts) {
-      const el = $(setId(def.key, v));
-      el.checked = lock != null ? v === lock : (st[def.key] ?? null) === v;
-      el.disabled = busy || lock != null;
-      if (lock != null && v === lock) $("set-fixed-" + def.key).textContent = T.fixedSet(label);
+  for (const { prefix, keys } of setViews()) {
+    for (const key of keys) {
+      const lock = fixed[key] ?? null; // rejim bu ayarı kilidləyib (məs. fixed.intensity: hard)
+      const note = $(`${prefix}-fixed-${key}`);
+      if (!note) continue;
+      for (const [v, label] of SETS[key].opts) {
+        const el = $(setId(prefix, key, v));
+        el.checked = lock != null ? v === lock : (st[key] ?? null) === v;
+        el.disabled = busy || lock != null;
+        if (lock != null && v === lock) note.textContent = T.fixedSet(label);
+      }
+      note.hidden = lock == null;
     }
-    $("set-fixed-" + def.key).hidden = lock == null;
   }
   $("set-busy").hidden = !busy;
 }
+
+// Model yadda saxlanmır (hər yeni söhbət Sonnet), qalan ayarlar saxlanır
+const persistable = (st) => {
+  const { model, ...rest } = st;
+  return rest;
+};
 
 function applySetting(key, v) {
   try {
@@ -2071,14 +2116,16 @@ function applySetting(key, v) {
     return syncSettings();
   }
   state.settings = { ...state.settings, [key]: v };
-  store.set("settings", state.settings);
+  store.set("settings", persistable(state.settings));
   syncSettings();
   renderChip($("topic-chip"));
   renderChip($("ses-chip"));
+  renderStyleChip($("style-chip"));
 }
 
-function openSettings(from) {
+function openSettings(from, group = "model") {
   state.setFrom = from;
+  buildSettings(group);
   $("scrim").hidden = false;
   $("settings").hidden = false;
   syncSettings();
@@ -2120,6 +2167,7 @@ function bind() {
   $("topic-form").addEventListener("submit", startSession);
   $("topic-chip").addEventListener("click", (e) => openSettings(e.currentTarget));
   $("ses-chip").addEventListener("click", (e) => openSettings(e.currentTarget));
+  $("style-chip").addEventListener("click", (e) => openSettings(e.currentTarget, "style"));
   $("ses-back").addEventListener("click", () => go("modes"));
   $("dock").addEventListener("submit", (e) => {
     e.preventDefault();
@@ -2230,7 +2278,8 @@ function snapshot() {
 
 function start(data) {
   const d = data && typeof data === "object" ? data : {};
-  buildSettings();
+  buildSettings("model");
+  $("topic-sets").replaceChildren(...settingRows("tp", SET_GROUPS.style));
   bind();
   const knownCat = (c) => groups.some((g) => g.id === c) || (c === CHAINS_TAB && chainList.length > 0);
   const cat = knownCat(d.cat) ? d.cat : store.get("cat");

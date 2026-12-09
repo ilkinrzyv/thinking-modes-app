@@ -74,6 +74,7 @@
       <label for="topic-input" id="topic-label"></label>
       <textarea id="topic-input" rows="4"></textarea>
       <div class="example"><span class="ex-l">Nümunə</span><button type="button" class="ex-chip" id="topic-example"></button></div>
+      <div class="sets-inline" id="topic-sets"></div>
       <button type="submit" class="go big" id="topic-start">Başla <svg class="arrow" aria-hidden="true"><use href="#i-arrow"/></svg></button>
     </form>
   </section>
@@ -97,7 +98,10 @@
       </div>
       <div class="dock-foot">
         <button type="button" class="end" id="wrap">Bitir və xülasə</button>
-        <button type="button" class="menu-btn" id="menu-btn" aria-label="Digər əməllər" aria-haspopup="true" aria-expanded="false"><span class="menu" aria-hidden="true"><i></i><i></i><i></i></span></button>
+        <span class="foot-r">
+          <button type="button" class="style-chip" id="style-chip" aria-haspopup="dialog"></button>
+          <button type="button" class="menu-btn" id="menu-btn" aria-label="Digər əməllər" aria-haspopup="true" aria-expanded="false"><span class="menu" aria-hidden="true"><i></i><i></i><i></i></span></button>
+        </span>
       </div>
     </form>
     <div class="popmenu" id="menu" hidden>
@@ -227,7 +231,7 @@
   <div class="scrim" id="scrim" hidden></div>
   <div class="panel" id="settings" role="dialog" aria-modal="true" aria-labelledby="set-title" hidden>
     <div class="grab"></div>
-    <h2 id="set-title">Ayarlar</h2>
+    <h2 id="set-title">Model</h2>
     <p class="note">Dəyişiklik növbəti cavabdan keçərlidir.</p>
     <p class="note warn" id="set-busy" hidden>Cavab gələnə qədər ayarlar dəyişmir.</p>
     <div id="set-rows"></div>
