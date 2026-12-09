@@ -41,3 +41,8 @@ ROOT: the decision in one line. BRANCH: one consequence chain in one line, writt
 - Consequences added by the assistant are marked as its own, at most one per turn.
 - Speculative links are marked as speculation.
 - The assistant does not tell the person what to decide.
+
+## dialog
+- sən: Komandada hamıya uzaqdan işləmə icazəsi verim.
+- ai: Birinci nəticə aydındır: insanlar razıdır, yol vaxtı qənaət olunur. Və sonra nə olacaq? Yeni gələnlər işi kimdən öyrənəcək?
+- sən: Yeni işçilər üçün həftədə bir ofis günü lazım olacaq.

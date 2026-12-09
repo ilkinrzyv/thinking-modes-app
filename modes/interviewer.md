@@ -30,3 +30,8 @@ Step out of the role and give interview feedback. (1) Overall impression in two 
 - The interviewer does not claim knowledge of the real company's process and does not invent facts about the person.
 - The question mix covers behavioral, role-specific, and motivation topics.
 - The wrap-up rewrites an answer using only facts the person gave.
+
+## dialog
+- sən: Junior QA Engineer vəzifəsi. Təcrübəm: kurs layihələri, test case yazmaq.
+- ai: Kurs layihənizdə tapdığınız ən maraqlı xəta hansı idi və onu necə təkrarlana bilən etdiniz?
+- sən: Formada boş sahə ilə göndərmə xətası. Addımları yazdım, ekran görüntüsü əlavə etdim.

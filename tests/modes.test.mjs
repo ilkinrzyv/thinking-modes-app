@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { fileURLToPath } from "node:url";
-import { loadBundle, validateBundle, parseMarkdown } from "../scripts/build-modes.mjs";
+import { loadBundle, validateBundle, parseMarkdown, parseDialog } from "../scripts/build-modes.mjs";
 
 const bundle = loadBundle(fileURLToPath(new URL("../modes/", import.meta.url)));
 
@@ -133,4 +133,34 @@ test("validateBundle: pozulmuş mərhələ və xəritəni tutur", () => {
   assert.ok(errors.some((e) => e.includes("[dialectic] stages 2–7")));
   assert.ok(errors.some((e) => e.includes("[panel] map.end.az")));
   assert.ok(errors.some((e) => e.includes("[steelman]") && e.includes("ROOT")));
+});
+
+test("parseDialog: sən / ai ön ekləri, mətndə iki nöqtə, tanınmayan sətir", () => {
+  const s = parseDialog("- sən: Salam: necəsən?\n- AI: Spinoza: Yaxşı.\n- kimsə: x\nadi sətir");
+  assert.deepEqual(s, [
+    { role: "user", text: { az: "Salam: necəsən?" } },
+    { role: "ai", text: { az: "Spinoza: Yaxşı." } },
+    { role: null, text: { az: "kimsə: x" } },
+  ]);
+});
+
+test("hər rejimdə nümunə dialoq: sən / ai / sən, hər replika ≤140 simvol", () => {
+  for (const id of bundle.order) {
+    const s = bundle.modes[id].dialog;
+    assert.deepEqual(s.map((x) => x.role), ["user", "ai", "user"], id);
+    for (const x of s) assert.ok(x.text.az.length > 0 && x.text.az.length <= 140, `${id}: ${x.text.az.length}`);
+  }
+});
+
+test("validateBundle: pozulmuş nümunə dialoqu tutur", () => {
+  const broken = structuredClone(bundle);
+  broken.modes.socratic.dialog = broken.modes.socratic.dialog.slice(0, 2);
+  broken.modes.steelman.dialog[0].role = "ai";
+  broken.modes.panel.dialog[1].text.az = "x".repeat(141);
+  delete broken.modes.feynman.dialog;
+  const errors = validateBundle(broken);
+  assert.ok(errors.some((e) => e.includes("[socratic]") && e.includes("3 sətir")));
+  assert.ok(errors.some((e) => e.includes("[steelman]") && e.includes("sırası")));
+  assert.ok(errors.some((e) => e.includes("[panel]") && e.includes("dialog 2")));
+  assert.ok(errors.some((e) => e.includes("[feynman]") && e.includes("3 sətir")));
 });

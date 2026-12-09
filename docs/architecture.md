@@ -54,6 +54,9 @@ lists/sessions/<chainId-uuid>  zəncir mətni: run.serialize(), hər addımın d
 ## Xülasə formatı (məşqçi rəyi, növbəti suallar)
 `modes/_common.md` → `wrapUpTail`: model xülasədən sonra `<coach clarity="N" evidence="N" logic="N">` (+ / − / > sətirləri) və `<next>` (sətir başına sual) blokları yazır. `parseWrapUp(text)` → `{ body, coach, next }`; axın zamanı yarımçıq bloklar gizlədilir, bloksuz köhnə xülasələr olduğu kimi göstərilir.
 
+## Nümunə dialoq (kartda "Nümunə")
+Rejim faylında `## dialog`: düz 3 sətir `- sən: …` / `- ai: …` / `- sən: …` (AZ, hər biri ≤140 simvol, build yoxlayır). Bundle-da `dialog: [{ role: "user" | "ai", text: { az } }]`. Yalnız UI üçündür: modelə getmir (`buildInstructions` onu oxumur; ad `sample` deyil, çünki o, Claude çağırışının adıdır). Kartda `textContent` ilə yazılır; açıq kartlar tab dəyişəndə açıq qalır (yaddaşda, saxlanmır). Mətn rejimin real açılış davranışına uyğun olmalıdır: promptu dəyişəndə nümunəni də yoxla.
+
 ## Gizli işarələr (mərhələ və gizli qeyd)
 - Mərhələ: rejimdə `## stages` → təlimata `stageFormat`; model hər cavabın sonunda `<stage n="K"/>` yazır.
 - Gizli qeyd: rejimdə `secret: true` → təlimata `secretFormat`; model ilk cavabın əvvəlində bir dəfə `<secret>…</secret>` yazır (ingiliscə, ≤120 söz). Nümunə: Danışıqlar (hədd, BATNA), Rəqib oyunu (rəqibin planı), Kalibrləmə (cavab açarı). Çoxsəsli rejimdə dəstəklənmir.

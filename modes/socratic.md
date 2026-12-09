@@ -42,3 +42,8 @@ ROOT: the person's starting position. BRANCH: one key question or tension your q
 - The question quotes or paraphrases the person's own previous words.
 - Only one question is asked per turn.
 - "I don't know" is answered by narrowing the question, not by explaining.
+
+## dialog
+- sən: Azadlıq nədir?
+- ai: "Azad" deyəndə nədən azad olmağı nəzərdə tutursan: başqalarından, yoxsa öz istəklərindən?
+- sən: Başqalarından... Amma öz vərdişlərim də məni məhdudlaşdırır. Maraqlıdır.

@@ -45,3 +45,8 @@ ROOT: the motion and the person's side. BRANCH: one clash point between the two 
 - Cross-examination asks one question per turn, aimed at the weakest link.
 - The verdict judges both sides by the same criteria and can rule against the AI's own side.
 - No invented statistics, studies or quotes are used as evidence.
+
+## dialog
+- sən: Universitet təhsili pulsuz olmalıdır. Mən lehinəyəm.
+- ai: Əleyhinə çıxıram. Pulsuz təhsili universitetə getməyən vergi ödəyiciləri də ödəyir. Bu, kasıbdan varlıya köçürmə deyilmi?
+- sən: Cavabım: məzunlar sonradan daha çox vergi ödəyir, xərc geri qayıdır.

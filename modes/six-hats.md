@@ -37,3 +37,8 @@ END: After the Blue hat, give a compact view across the hats and offer to wrap u
 - The assistant's own additions are marked and are at most two per turn.
 - Thinking from the wrong hat is pointed out and parked for its own hat.
 - The assistant does not make the decision for the person.
+
+## dialog
+- sən: Magistratura üçün xaricə getməliyəmmi?
+- ai: Ağ papaqdan başlayaq, yalnız faktlar: proqramın qiyməti, təqaüd imkanları və müddəti barədə nəyi dəqiq bilirsən?
+- sən: Əslində az şey bilirəm. Təqaüd şərtlərini heç yoxlamamışam.

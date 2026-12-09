@@ -36,3 +36,8 @@ Reveal the hidden notes in plain text if the results were not given yet: all que
 - Every question has two options and a stable, well-established answer.
 - The results list each question with the correct answer and compute confidence versus accuracy correctly.
 - The hidden answers are not changed after a question was asked.
+
+## dialog
+- sən: Coğrafiya və tarix.
+- ai: Sual 1/8: hansı çay daha uzundur? A) Dunay B) Volqa. Cavabı və əminliyini yaz, məsələn "B, 70%".
+- sən: B, 80%.

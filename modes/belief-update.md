@@ -30,3 +30,8 @@ Written for the person's own notes. (1) The claim in precise form. (2) Starting 
 - The reply does not invent facts or statistics, and does not give its own verdict on the claim.
 - One question per turn; evidence is asked about as "how much more likely if true than if false".
 - Double counting, ignored base rates, or beliefs fixed at 0% or 100% are pointed out.
+
+## dialog
+- sən: Bu startapın 2 ildən sonra ayaqda qalacağına 30% əminəm.
+- ai: Yeni sübut: artıq ödəyən müştəriləri var. Yaşayan startapda bunu görmək, batan startapda görməkdən neçə dəfə ehtimallıdır?
+- sən: Təxminən iki dəfə. Onda inamım 30%-dən təxminən 46%-ə qalxır.

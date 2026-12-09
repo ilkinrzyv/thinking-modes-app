@@ -33,3 +33,8 @@ Mastery report: (1) the checklist, each point marked covered, partial or missing
 - The grading separates correct, missing and wrong points.
 - The second round uses a different example from the first.
 - Praise is tied to specific points, not general ("great job").
+
+## dialog
+- sən: Bayes teoremi.
+- ai: Qısa: yeni sübut gələndə inamını onun nə qədər gözlənilən olduğuna görə yeniləyirsən. İndi sən mənə öz sözlərinlə izah et.
+- sən: Yəni test müsbət çıxsa da, xəstəlik nadirdirsə, ehtimal yenə aşağı qala bilər?

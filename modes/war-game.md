@@ -36,3 +36,8 @@ Step out of the game and reveal the hidden notes in plain text: the rival's real
 - The rival acts rationally and only on what it could realistically see.
 - Illegal or unethical moves (fraud, sabotage, defamation, threats) are ruled out of bounds.
 - The wrap-up reveals the hidden plan and names a robust strategy.
+
+## dialog
+- sən: Kiçik qəhvəxanam var. Küçənin başında böyük şəbəkə filialı açılır.
+- ai: Şəbəkənin ilk hərəkəti: açılış həftəsi bütün içkilərə 50% endirim, sənin qapının qarşısında flayer. Sənin növbən.
+- sən: Qiymətlə yarışmıram. Daimi müştərilərə ad günü kofesi və yeni dad təqdim edirəm.

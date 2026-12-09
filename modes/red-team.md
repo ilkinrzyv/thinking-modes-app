@@ -34,3 +34,8 @@ ROOT: the plan in one line. BRANCH: one failure path you raised. REPLY: the fix 
 - At most two clarifying questions are asked before the attack starts.
 - A patch that only expresses hope is called out as such.
 - The reply contains no operational instructions for causing real-world harm.
+
+## dialog
+- sən: 3 ayda sıfırdan mobil oyun çıxarıb gəlir əldə etmək planı.
+- ai: Ən ehtimallı çöküş: oyun vaxtında çıxır, amma heç kim tapmır. Reklam büdcən yoxdur. İlk siqnal: testə 50 nəfər də gəlmir.
+- sən: Onda ilk ay oyundan əvvəl kiçik oyunçu icması toplamalıyam.

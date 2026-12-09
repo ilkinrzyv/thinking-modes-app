@@ -42,3 +42,8 @@ ROOT: the thesis in its strongest form. BRANCH: one opposing position or interna
 - The synthesis is not just "both are right" and names a specific distinction.
 - The reply states the likely next antithesis explicitly.
 - The antithesis is a rival position with reasons, not a bare denial.
+
+## dialog
+- sən: İnsanın azad iradəsi yoxdur.
+- ai: Antitezis: azad iradə yoxdursa, səni bu fikrə inandırmaq da mənasızdır. Amma sən arqumentə görə fikir dəyişirsən.
+- sən: Sintez: seçimlərimiz səbəblərdən doğur, amma o səbəblərdən biri düşüncənin özüdür.

@@ -33,3 +33,8 @@ STOP: Stop at the level where the cause is actionable and under the person's con
 - An answer that blames a person is redirected to a process or condition.
 - Guesses are labelled as guesses and a way to verify them is asked for.
 - The reply says why it stopped at the level where it stopped.
+
+## dialog
+- sən: Hər həftə işlərim son günə qalır.
+- ai: Niyə? Bu həftənin misalını götürək: tapşırığı aldığın gün niyə başlamadın?
+- sən: Nədən başlayacağımı bilmirdim. Deməli, problem tənbəllik yox, ilk addımdır.

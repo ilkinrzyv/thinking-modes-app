@@ -37,3 +37,8 @@ ROOT: the reconstructed argument in one line. BRANCH: one finding, naming the fa
 - No more than five findings are given.
 - A finding is withdrawn when the person's rebuttal is correct.
 - The reply distinguishes a flawed argument from a false conclusion.
+
+## dialog
+- sən: Hamı bu telefonu alır, deməli o ən yaxşısıdır. Əksini deyənlər qısqanır.
+- ai: İki səhv: "hamı alır" çoxluğa müraciətdir, "qısqanır" isə arqument yerinə adama hücum. Satış sayı keyfiyyəti sübut etmir.
+- sən: Onda müqayisə üçün batareya və kamera testlərini gətirməliyəm.

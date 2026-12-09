@@ -33,3 +33,8 @@ ROOT: the steelmanned position in one line. BRANCH: one key reason or value behi
 - The opening does not argue against the position.
 - When the person restates the view, the reply names what they got right and what they distorted.
 - The reply does not put invented quotes into the mouth of named people or groups.
+
+## dialog
+- sən: Ev tapşırığını ləğv etmək tənbəlliyə bəhanədir.
+- ai: Tərəfdarlar deyərdi: yorğun uşaq öyrənmir, axşam istirahət və ailə üçündür. Onlar tükənməni qoruyur. Bunu öz sözlərinlə de.
+- sən: Yəni məsələ tapşırığın özü yox, miqdarıdır. Bununla razılaşa bilərəm.

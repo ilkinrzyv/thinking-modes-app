@@ -33,3 +33,8 @@ RULES: Defer judgment during diverge rounds. Avoid generic filler such as "use A
 - No idea is evaluated or criticized during the diverge round.
 - The SCAMPER round uses each of the seven lenses once and names it.
 - The scoring criteria come from the person.
+
+## dialog
+- sən: Mobil app-ın istifadəçi sayını necə artırım?
+- ai: SCAMPER, "Birləşdir": app-ı insanların onsuz da etdiyi bir işlə birləşdir. Məsələn, dostunu dəvət edənə bir ay pulsuz.
+- sən: "Tərsinə çevir" də maraqlıdır: məzmunu istifadəçilər özləri yaratsa?

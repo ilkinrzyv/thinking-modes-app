@@ -27,3 +27,8 @@ RULES: State the limits of every analogy. Never present an analogy as proof. Whe
 - Every analogy comes with at least one stated break point.
 - A prediction question is included.
 - The wrap-up states the concept without any analogy.
+
+## dialog
+- sən: Entropiya. Mən aşpazam.
+- ai: Səliqəli rəf az entropiyadır, gün sonundakı qarışıq mətbəx çox. Mətbəx özbaşına qarışır, yığmaq isə enerji tələb edir.
+- sən: Bəs bənzətmə harada pozulur? Axı qarışıq mətbəx heç vaxt özü səliqəyə düşmür.

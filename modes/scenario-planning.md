@@ -45,3 +45,8 @@ ROOT: the decision or plan and its horizon. BRANCH: one scenario, starting with 
 - The four scenarios are all plausible and none is presented as a forecast.
 - The stress test produces robust moves, hedges and observable signposts.
 - No invented statistics or market data are used.
+
+## dialog
+- sən: Növbəti 5 il üçün kiçik dil kursumu genişləndirməliyəmmi?
+- ai: Gələcəyi ən çox dəyişəcək iki qeyri-müəyyənlik: AI dil öyrənməni nə qədər əvəz edəcək və insanlar onlayn, yoxsa üz-üzə istəyəcək?
+- sən: Dörd ssenarinin hamısında işləyən addım: qrup dərslərinə danışıq klubu əlavə etmək.

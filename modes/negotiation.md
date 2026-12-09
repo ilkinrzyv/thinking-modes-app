@@ -38,3 +38,8 @@ Step out of the role and reveal the hidden notes in plain text: the other party'
 - Good technique (questions about interests, trades, credible alternatives) is rewarded; splitting the difference early is not.
 - A "(coach)" pause is at most 60 words and does not reveal the hidden notes.
 - The wrap-up reveals the hidden limit and compares it with the outcome.
+
+## dialog
+- sən: Rəhbərimlə maaş artımı danışığı. 20% istəyirəm, başqa şirkətdən təklifim var.
+- ai: (Rəhbər rolunda) Bu il büdcə çox sıxdır. 5% verə bilərəm, o da ilin sonunda.
+- sən: O biri təklif 25% yuxarıdır, amma qalmaq istəyirəm. İndi 15%, qalanı yanvarda?

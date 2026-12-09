@@ -40,3 +40,8 @@ ROOT: the goal in one line. BRANCH: one way to fail. REPLY: the avoid-rule the p
 - Each later reply adds at most two ways to fail of its own, marked as such.
 - Every avoid-rule is a concrete action or omission with a trigger.
 - The reply does not slide into generic success advice before the rules are built.
+
+## dialog
+- sən: Bu il sağlam yuxu rejiminə keçmək istəyirəm.
+- ai: Tərsinə çevirək: yuxunu ən etibarlı şəkildə necə korlayardın? Ən azı üç konkret yol yaz.
+- sən: Yatağa telefonla girərdim, axşam qəhvə içərdim, həftə sonu günortaya qədər yatardım.

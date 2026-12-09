@@ -13,6 +13,10 @@ const T = {
   modesSub: (n, g, c) => `${n} rejim, ${g} qrup` + (c ? `, ${c} zəncir` : ""),
   count: (n) => `${n} rejim`,
   start: "Başla",
+  sample: "Nümunə",
+  sampleLabel: (m) => `${m}: nümunə söhbət`,
+  sampleYou: "sən",
+  sampleAi: "AI",
   resume: (m, t) => `Davam et: ${m}, “${t}”`,
   auto: "Avto",
   effort: { low: "aşağı", medium: "orta", high: "yüksək" },
@@ -1030,18 +1034,52 @@ function renderModes() {
   const g = groups.find((x) => x.id === state.cat) ?? groups[0];
   $("group-name").textContent = g.name.az;
   $("group-count").textContent = T.count(g.modes.length);
-  $("mode-list").replaceChildren(
-    ...g.modes.map((m) =>
-      h(
-        "button",
-        { type: "button", class: "mode", onclick: () => pickMode(m.id) },
-        m.notice
-          ? h("span", { class: "name-row" }, h("span", { class: "name", text: m.name.az }), h("span", { class: "badge", text: m.badge?.az ?? T.noticeBadge }))
-          : h("span", { class: "name", text: m.name.az }),
-        h("span", { class: "use" }, h("span", { class: "k", text: T.when + ":" }), " ", m.when.az),
-        h("span", { class: "use" }, h("span", { class: "k", text: T.gain + ":" }), " ", m.gain.az),
-        h("span", { class: "go" }, T.start, icon("i-arrow", "arrow")),
-      ),
+  $("mode-list").replaceChildren(...g.modes.map(modeCard));
+}
+
+// Rejim kartı (A1 + I2). Kartın içində iki düymə ola bilmədiyi üçün: əsas düymə (ad, izah) + alt sıra ("Nümunə", "Başla →").
+// "Başla →" əsas düymənin təkrarıdır: toxunuş üçün görünür, klaviatura və ekran oxuyucu üçün gizlidir.
+const openSamples = new Set(); // açıq nümunələr tab dəyişəndə də açıq qalır
+
+function modeCard(m) {
+  const dialog = Array.isArray(m.dialog) ? m.dialog : [];
+  const open = dialog.length > 0 && openSamples.has(m.id);
+  const sid = "sample-" + m.id;
+  const toggle = (e) => {
+    const now = !openSamples.has(m.id);
+    if (now) openSamples.add(m.id);
+    else openSamples.delete(m.id);
+    e.currentTarget.setAttribute("aria-expanded", String(now));
+    $(sid).hidden = !now;
+  };
+  return h(
+    "div",
+    { class: "mode" },
+    h(
+      "button",
+      { type: "button", class: "mode-main", onclick: () => pickMode(m.id) },
+      m.notice
+        ? h("span", { class: "name-row" }, h("span", { class: "name", text: m.name.az }), h("span", { class: "badge", text: m.badge?.az ?? T.noticeBadge }))
+        : h("span", { class: "name", text: m.name.az }),
+      h("span", { class: "use" }, h("span", { class: "k", text: T.when + ":" }), " ", m.when.az),
+      h("span", { class: "use" }, h("span", { class: "k", text: T.gain + ":" }), " ", m.gain.az),
+    ),
+    dialog.length
+      ? h(
+          "div",
+          { class: "sample", id: sid, role: "group", "aria-label": T.sampleLabel(m.name.az), hidden: !open },
+          dialog.map((s) =>
+            h("p", { class: s.role === "ai" ? "s-ai" : "s-u" }, h("span", { class: "who", text: s.role === "ai" ? T.sampleAi : T.sampleYou }), h("span", { class: "tx", text: s.text.az })),
+          ),
+        )
+      : null,
+    h(
+      "div",
+      { class: "go-row" },
+      dialog.length
+        ? h("button", { type: "button", class: "peek", "aria-expanded": String(open), "aria-controls": sid, onclick: toggle }, T.sample, h("span", { class: "chev", "aria-hidden": "true" }))
+        : h("span"),
+      h("button", { type: "button", class: "go", tabindex: "-1", "aria-hidden": "true", onclick: () => pickMode(m.id) }, T.start, icon("i-arrow", "arrow")),
     ),
   );
 }

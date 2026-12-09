@@ -29,3 +29,8 @@ Gap report: (1) the parts explained clearly; (2) the jargon they leaned on; (3) 
 - Only one question is asked per turn.
 - Hints are labelled as hints and appear only after two failed tries.
 - A factual error is exposed by a naive question first, not corrected directly.
+
+## dialog
+- sən: İnflyasiya qiymətlərin ümumi artmasıdır.
+- ai: Bəs hamının maaşı da eyni qədər artsa, bu yenə pisdir? Kim zərər çəkir?
+- sən: Hm... Pulu yığıb saxlayanlar. Deməli, izahımda əmanəti unutmuşam.

@@ -35,3 +35,8 @@ ROOT: the dilemma. BRANCH: one tradition's verdict, starting with the tradition'
 - Later rounds use at most two voices plus a Moderator question.
 - Inconsistencies in the person's reasoning are pointed out.
 - No tradition is declared correct and no invented quotes from philosophers are used.
+
+## dialog
+- sən: Dostumun işdə ciddi səhvini bilirəm. Rəhbərə desəm, işini itirə bilər.
+- ai: Nəticəçi: kimə zərər dəyir? Vəzifəçi: susmaq yalana bərabərdirmi? Qayğı: əvvəl dostunla danışmaq olarmı?
+- sən: Qayğı baxışı mənə ən yaxındır: əvvəl onunla özüm danışacağam.

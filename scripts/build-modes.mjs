@@ -13,6 +13,7 @@
 //   ## prompt   ... mətn ...
 //   ## wrapUp   ... mətn ...
 //   ## checks   - maddə
+//   ## dialog   - sən: … / - ai: … / - sən: …   (kartdakı nümunə dialoq, modelə getmir)
 //
 // Qeyd: "## " ilə başlayan sətir bölmə başlığıdır; prompt mətnində belə sətir olmamalıdır.
 
@@ -86,6 +87,16 @@ function parseStages(block) {
   });
 }
 
+// Nümunə dialoq (kartda göstərilir, modelə getmir): "- sən: mətn" / "- ai: mətn" → { role: "user" | "ai", text: { az } }
+// Tanınmayan sətir role: null alır ki, doğrulama onu tutsun.
+export function parseDialog(block) {
+  return parseList(block).map((l) => {
+    const m = l.match(/^(sən|ai):\s*(.*)$/i);
+    if (!m) return { role: null, text: { az: l } };
+    return { role: m[1].toLowerCase() === "ai" ? "ai" : "user", text: { az: m[2].trim() } };
+  });
+}
+
 export function loadBundle(dir = join(ROOT, "modes")) {
   const index = JSON.parse(readFileSync(join(dir, "_index.json"), "utf8"));
 
@@ -103,6 +114,7 @@ export function loadBundle(dir = join(ROOT, "modes")) {
       prompt: sections.prompt ?? "",
       wrapUp: sections.wrapUp ?? "",
       checks: parseList(sections.checks),
+      dialog: parseDialog(sections.dialog),
       // İstəyə bağlı: mərhələ göstəricisi (## stages) və arqument xəritəsi (map.*.az + ## map)
       ...(sections.stages ? { stages: parseStages(sections.stages) } : {}),
       ...(mapLabels || sections.map ? { map: { ...(mapLabels ?? {}), guide: sections.map ?? "" } } : {}),
@@ -159,6 +171,14 @@ export function validateBundle(bundle) {
     need(m.example?.az?.length <= 120, `${at} example.az çox uzundur`);
     for (const f of ["when", "gain"]) need(!(m[f]?.az?.length > 70), `${at} ${f}.az çox uzundur (kartda ən çox 70 simvol)`);
     if (m.multiVoice) need(/Moderator/.test(m.prompt), `${at} çoxsəsli rejim promptunda Moderator yoxdur`);
+    // Nümunə dialoq (kartda "Nümunə"): düz 3 replika, sən / ai / sən, hər biri ≤140 simvol
+    const dialog = Array.isArray(m.dialog) ? m.dialog : [];
+    need(dialog.length === 3, `${at} ## dialog 3 sətir olmalıdır ("- sən:", "- ai:", "- sən:")`);
+    need(dialog.map((s) => s.role).join() === "user,ai,user", `${at} ## dialog sırası sən / ai / sən olmalıdır`);
+    for (const [i, s] of dialog.entries()) {
+      const len = s.text?.az?.length ?? 0;
+      need(len > 0 && len <= 140, `${at} ## dialog ${i + 1}: mətn 1–140 simvol olmalıdır (indi ${len})`);
+    }
     // İstəyə bağlı: xəbərdarlıq qeydi (notice, noticeShort, badge) və kilidli ton (fixed.intensity)
     if (m.notice != null) need(typeof m.notice.az === "string" && m.notice.az.length >= 10 && m.notice.az.length <= 200, `${at} notice.az 10–200 simvol olmalıdır`);
     if (m.noticeShort != null) need(m.notice && typeof m.noticeShort.az === "string" && m.noticeShort.az.length <= 60, `${at} noticeShort.az ən çox 60 simvol və notice ilə birlikdə olmalıdır`);

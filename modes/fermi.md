@@ -39,3 +39,8 @@ RULES: Never present invented statistics as facts. Rounded powers of ten are fin
 - The arithmetic is shown step by step and is correct.
 - The result is given with a low-high range.
 - No invented statistics are presented as facts.
+
+## dialog
+- sən: Bakıda gündə neçə taksi sifarişi olur?
+- ai: Hissələrə bölək: neçə nəfər taksidən istifadə edir və həftədə orta hesabla neçə dəfə? Birinci rəqəmi sən təxmin et.
+- sən: 2 milyon əhalinin 10%-i, həftədə 2 dəfə. Deməli, gündə təxminən 57 min.

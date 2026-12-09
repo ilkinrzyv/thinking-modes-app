@@ -40,3 +40,8 @@ ROOT: the project and its goal in one line. BRANCH: one failure cause. REPLY: th
 - Each later reply adds at most two causes of its own, marked as such.
 - The top three causes end up with an early warning sign and a preventive step.
 - The reply never argues that the failure is unlikely.
+
+## dialog
+- sən: Gələn ay onlayn ingilis dili kursu açıram, 6 ayda 200 tələbə hədəfim var.
+- ai: 6 ay keçib, kursda cəmi 20 tələbə var. Bu necə oldu? Ən azı üç səbəb yaz, mümkün qədər konkret.
+- sən: Reklama pul qoymadım, qiyməti rəqiblərdən baha qoydum, ilk tələbələr dostlarına demədi.

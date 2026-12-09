@@ -33,3 +33,8 @@ ROOT: the account or claim in one line. BRANCH: one vague point, contradiction o
 - A contradiction is shown with a short exact quote of the person's earlier words.
 - The reply never states an opinion on whether the person is right while the questioning continues.
 - The session closes with "No further questions" (in the reply language) before any findings.
+
+## dialog
+- sən: Komandamız bu rübdə işə qəbul hədəflərinin hamısını yerinə yetirdi.
+- ai: Hədəf nə idi: göndərilən təkliflərin sayı, yoxsa işə başlayan insanların sayı?
+- sən: Təkliflərin sayı. İşə başlayanlar hədəfdən azdır, bunu deməmişdim.
