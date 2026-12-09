@@ -57,6 +57,9 @@ lists/sessions/<chainId-uuid>  zəncir mətni: run.serialize(), hər addımın d
 ## Nümunə dialoq (kartda "Nümunə")
 Rejim faylında `## dialog`: düz 3 sətir `- sən: …` / `- ai: …` / `- sən: …` (AZ, hər biri ≤140 simvol, build yoxlayır). Bundle-da `dialog: [{ role: "user" | "ai", text: { az } }]`. Yalnız UI üçündür: modelə getmir (`buildInstructions` onu oxumur; ad `sample` deyil, çünki o, Claude çağırışının adıdır). Kartda `textContent` ilə yazılır; açıq kartlar tab dəyişəndə açıq qalır (yaddaşda, saxlanmır). Mətn rejimin real açılış davranışına uyğun olmalıdır: promptu dəyişəndə nümunəni də yoxla.
 
+## Profil (I1)
+`src/stats.js` → `computeProfile(items, { now, categoryOf })`: yalnız `db` indeksindən (əlavə Claude sorğusu yoxdur). Söhbət sayı, bu həftə, ardıcıl günlər (yaradılma və ya son yenilənmə günü, yerli tarix), son 10 ballı xülasənin balları (son 5-in ortası, əvvəlki 5 ilə fərq), qruplar (zəncir sayılmır; `categoryOf` rejim başqa qrupa köçübsə bundle-dakını verir), son 10 həftənin gün sayları (bazar ertəsindən), ən güclü / zəif bal, məşqçinin son `→` məsləhəti (`parseWrapUp`). UI: üst paneldə mərcan dairə (`db` yoxdursa gizli), `#s-profile`. Qrafiklər SVG/HTML, real piksel enində (ResizeObserver); ipucu siçan, toxunuş və klaviatura (oxlar) ilə, ekran oxuyucu üçün `#prof-live` və gizli bal cədvəli. Aktivlik rəng pilləsi `--heat-1..3` (dataviz validatoru ilə yoxlanılıb). Xülasələr panelindəki köhnə statistika bloku çıxarıldı.
+
 ## Gizli işarələr (mərhələ və gizli qeyd)
 - Mərhələ: rejimdə `## stages` → təlimata `stageFormat`; model hər cavabın sonunda `<stage n="K"/>` yazır.
 - Gizli qeyd: rejimdə `secret: true` → təlimata `secretFormat`; model ilk cavabın əvvəlində bir dəfə `<secret>…</secret>` yazır (ingiliscə, ≤120 söz). Nümunə: Danışıqlar (hədd, BATNA), Rəqib oyunu (rəqibin planı), Kalibrləmə (cavab açarı). Çoxsəsli rejimdə dəstəklənmir.

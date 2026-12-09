@@ -42,7 +42,7 @@
   <section id="s-modes" class="screen" hidden>
     <span class="deco fill" style="width:210px;height:210px;right:-90px;top:215px"></span>
     <span class="deco ring" style="width:150px;height:150px;right:40px;top:96px"></span>
-    <header class="top"><span class="wordmark">Agora</span><span class="top-acts"><button type="button" class="lib-btn" id="convo-btn">Söhbətlər <span class="count" id="convo-count" hidden></span></button><button type="button" class="lib-btn" id="lib-btn">Xülasələr <span class="count" id="lib-count" hidden></span></button></span></header>
+    <header class="top"><span class="wordmark">Agora</span><span class="top-acts"><button type="button" class="lib-btn" id="convo-btn">Söhbətlər <span class="count" id="convo-count" hidden></span></button><button type="button" class="lib-btn" id="lib-btn">Xülasələr <span class="count" id="lib-count" hidden></span></button><button type="button" class="me-btn" id="profile-btn" aria-label="Profil" hidden><span aria-hidden="true"></span></button></span></header>
     <div class="head">
       <h1 tabindex="-1">Rejim seç</h1>
       <p class="sub" id="modes-sub"></p>
@@ -184,12 +184,27 @@
         <p class="sub" id="lib-sub"></p>
       </div>
       <p class="ai-note" id="lib-note" hidden></p>
-      <div class="stats" id="lib-stats" hidden></div>
       <div class="search" id="lib-search" hidden>
         <label for="lib-q" class="vh">Xülasələrdə axtar</label>
         <input type="search" id="lib-q" placeholder="Mövzu, rejim və ya mətn axtar…" autocomplete="off">
       </div>
       <div id="lib-list"></div>
+    </div>
+  </section>
+
+  <section id="s-profile" class="screen" hidden>
+    <span class="deco ring" style="width:170px;height:170px;right:-70px;top:-64px"></span>
+    <span class="deco dots" style="width:120px;height:120px;right:-24px;top:18px"></span>
+    <header class="top">
+      <span class="left"><button type="button" class="back" id="profile-back" aria-label="Rejimlərə qayıt"><svg aria-hidden="true"><use href="#i-back"/></svg></button><span class="title-sm">Rejimlər</span></span>
+    </header>
+    <div class="lib prof" id="prof">
+      <div class="lib-head">
+        <h1 tabindex="-1">Profil</h1>
+      </div>
+      <p class="ai-note" id="prof-note" hidden></p>
+      <div id="prof-body"></div>
+      <p class="vh" id="prof-live" aria-live="polite"></p>
     </div>
   </section>
 

@@ -27,6 +27,12 @@
 - Paket 3-ün 8 rejimi üçün əl sınaqları (aşağıdakı cədvəl). Status: gözləyir (2026-12-09).
 - Mobil ölçüdə sessiya başlayır, cavab axınla gəlir, xülasə alınır, tarixçədən davam edilir.
 
+## Profil əl sınağı
+- Bir neçə söhbəti "Bitir və xülasə" ilə bitir: Profildə üç xətt görünür, rəqəm son 5-in ortasıdır, xəttə toxunanda həmin xülasənin balı, rejimi və tarixi çıxır.
+- Aktivlik təqvimində bu günün dairəsi rənglidir; toxunanda gün adı və söhbət sayı görünür; bu həftənin gələcək günləri boşdur.
+- "Ən güclü / Üzərində işlə" son 5-in ortasına uyğundur; məşqçinin son məsləhəti ən son xülasədəndir.
+- Boş hallar: söhbət yoxdursa sıfırlar və "Rejim seç"; bal yoxdursa izah sətri; `db` yoxdursa üst paneldə dairə görünmür. 360px-də üst panel bir sırada qalır.
+
 ## Zəncir əl sınaqları (real Claude ilə)
 Saxta Claude ilə (`dev.html`, 375px, tünd və açıq tema) hamısı keçib (2026-12-09). Real Claude ilə yoxla:
 

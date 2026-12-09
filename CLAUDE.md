@@ -39,8 +39,9 @@
 - `PLAN-ADDITIONS.md` — 7 rejim + zəncir paketinin planı (əl sınaqları 7-ci bölmə, UI sualları 10-cu bölmə)
 - `src/engine.js` — UI-dan asılı olmayan nüvə (prompt yığımı, sessiya, tarixçə, xəta təsnifatı, çoxsəsli parse, model/effort)
 - `src/chain.js` — zəncir icrası (`createChainRun`, `restoreChainRun`, `buildStepTopic`, `validateChains`; keçid: `summarize()` + `next(opts, { baton })`); UI-da istifadə olunur ("Zəncirlər" tabı, keçid və hesabat ekranları)
+- `src/stats.js` — Profil statistikası (`computeProfile`: saylar, ballar, qruplar, aktivlik, son məsləhət); yalnız `db` indeksindən
 - `src/richtext.js` — model mətni → təhlükəsiz bloklar (abzas, qalın, siyahı, başlıq)
 - `src/ui/` — `template.html`, `styles.css`, `app.js` (build bunları birləşdirir)
 - `scripts/build-app.mjs` — artifact build; `scripts/dev-fake-claude.js` — lokal saxta `sample`
 - `scripts/build-modes.mjs` — `modes/` doğrulama və bundle; `scripts/build-chains.mjs` — zəncir doğrulaması
-- `tests/` — `engine.test.mjs`, `modes.test.mjs`, `chain.test.mjs`, `new-modes.test.mjs`, `pack3-modes.test.mjs`
+- `tests/` — `engine.test.mjs`, `modes.test.mjs`, `chain.test.mjs`, `new-modes.test.mjs`, `pack3-modes.test.mjs`, `stats.test.mjs`

@@ -59,6 +59,6 @@ test("UI-dakı hər id template-də var", () => {
   const tpl = readFileSync(join(ROOT, "src/ui/template.html"), "utf8");
   const app = readFileSync(join(ROOT, "src/ui/app.js"), "utf8");
   const ids = new Set([...app.matchAll(/\$\("([a-z0-9-]+)"\)/g)].map((m) => m[1]));
-  const dynamic = new Set(["streaming"]);
+  const dynamic = new Set(["streaming", "prof-tip"]); // prof-tip: Profil panelinin içində yaradılır (mövqe paneldən hesablanır)
   for (const id of ids) if (!dynamic.has(id)) assert.ok(tpl.includes(`id="${id}"`), `template-də id="${id}" yoxdur`);
 });

@@ -4,6 +4,7 @@
 import { DEFAULTS, LIMITS, MODELS, EFFORTS, modesByCategory, createSession, restoreSession, parseVoices, classifyError, parseWrapUp, compactData, splitStage, currentStage } from "../engine.js";
 import { listChains, getChain, chainCostFloor, createChainRun, restoreChainRun } from "../chain.js";
 import { parseRich } from "../richtext.js";
+import { SCORE_KEYS, computeProfile, heatLevel } from "../stats.js";
 
 // ---------- UI mətnləri (bir yerdə; sonra dil əlavə etmək üçün) ----------
 const T = {
@@ -94,8 +95,30 @@ const T = {
   statTotal: "söhbət",
   statWeek: "bu həftə",
   statStreak: "gün ardıcıl",
-  statTop: (m, n) => `Ən çox: ${m} (${n})`,
-  scoreNote: (n, trend) => `Son ${n} xülasənin orta balı (1–5).` + (trend ? " Ox əvvəlki xülasələrlə fərqi göstərir." : ""),
+  // Profil (I1)
+  profScores: "Ballar",
+  profScoresN: (n) => `son ${n} xülasə`,
+  profScoresEmpty: "Ballar məşqçi rəyindən gəlir: söhbəti “Bitir və xülasə” ilə bitirəndə burada görünəcək.",
+  profScoresNote: "Rəqəm son 5 xülasənin ortasıdır, ox əvvəlki 5 ilə fərqdir. Xəttə toxunanda hər xülasənin balı görünür.",
+  profGroups: "Qruplar",
+  profActivity: "Aktivlik",
+  profActivityN: "son 10 həftə",
+  profActiveSum: (days, n) => (days ? `${days} gün aktiv oldun, ${n} söhbət.` : "Bu 10 həftədə hələ söhbət yoxdur."),
+  heatLess: "az",
+  heatMore: "çox",
+  profSW: "Güclü və zəif tərəf",
+  profStrong: "Ən güclü",
+  profWeak: "Üzərində işlə",
+  profTip: "Məşqçinin son məsləhəti",
+  profEmpty: "Hələ söhbət yoxdur. İlk söhbətdən sonra irəliləyişin burada görünəcək.",
+  profTable: "Ballar cədvəl kimi",
+  profDate: "Tarix",
+  profMode: "Rejim",
+  tipChat: "söhbət",
+  sparkAria: (name, n, avg) => `${name}: son ${n} xülasə, orta ${avg}. Sol və sağ oxlarla xülasələrə bax.`,
+  calAria: (sum) => `Aktivlik təqvimi, son 10 həftə. ${sum} Oxlarla günlərə bax.`,
+  weekday: ["bazar", "bazar ertəsi", "çərşənbə axşamı", "çərşənbə", "cümə axşamı", "cümə", "şənbə"],
+  weekdayShort: ["B.e.", "Ç.a.", "Ç.", "C.a.", "C.", "Ş.", "B."],
   noHit: "Heç nə tapılmadı.",
   // Söhbətlər paneli
   convoCount: (n) => (n ? `${n} bitməmiş söhbət` : "Bitməmiş söhbət yoxdur"),
@@ -201,7 +224,7 @@ const chainsData = JSON.parse($("chains").textContent);
 const chainList = listChains(chainsData);
 const CHAINS_TAB = "chains";
 const chainById = (id) => chainList.find((c) => c.id === id) ?? null;
-const SCREENS = ["welcome", "modes", "topic", "session", "summary", "library", "convos", "handoff", "report"];
+const SCREENS = ["welcome", "modes", "topic", "session", "summary", "library", "convos", "profile", "handoff", "report"];
 
 const SETTING_VALUES = {
   model: [null, ...MODELS.map((m) => m.id)],
@@ -312,7 +335,6 @@ async function sampleProxy(input, opts = {}) {
 // Mətn:    data/users/<id>/lists/sessions/<sessionId>   yığcam sessiya (compactData), davam etmək üçün
 const lib = { col: null, sess: null, items: [], status: "init", open: new Set(), confirm: null, busy: null, timer: null, ready: null, chain: Promise.resolve() };
 const MONTHS = ["yan", "fev", "mar", "apr", "may", "iyn", "iyl", "avq", "sen", "okt", "noy", "dek"];
-const SCORE_KEYS = ["clarity", "evidence", "logic"];
 const DAY = 864e5;
 const summaries = () => lib.items.filter((i) => i.summary);
 const convos = () => lib.items.filter((i) => !i.summary);
@@ -387,6 +409,7 @@ function refreshLibrary() {
   renderLibCount();
   if (state.screen === "library") renderLibrary();
   else if (state.screen === "convos") renderConvos();
+  else if (state.screen === "profile") renderProfile();
   else if (state.screen === "summary") renderSummaryBody();
   else if (state.screen === "report") renderReportSave();
 }
@@ -400,6 +423,7 @@ function renderLibCount() {
     c.textContent = String(n);
     c.hidden = !n;
   }
+  $("profile-btn").hidden = lib.status === "off" || lib.status === "init"; // db yoxdursa Profil yoxdur (I1)
 }
 
 async function withRetry(fn) {
@@ -656,71 +680,286 @@ function startFromQuestion(modeId, q) {
   go("topic");
 }
 
-// Statistika (bütün saxlanmış söhbətlər üzrə)
-function computeStats(items) {
-  const now = Date.now();
-  const key = (ms) => {
-    const d = new Date(Number(ms));
-    return Number.isNaN(d.getTime()) ? null : `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
-  };
-  const days = new Set(items.flatMap((i) => [key(i.createdAt), key(i.updatedAt)]).filter(Boolean));
-  const d = new Date();
-  if (!days.has(key(d.getTime()))) d.setDate(d.getDate() - 1); // bu gün hələ yoxdursa, seriya dünəndən sayılır
-  let streak = 0;
-  while (days.has(key(d.getTime()))) {
-    streak++;
-    d.setDate(d.getDate() - 1);
-  }
-  const counts = {};
-  for (const i of items) if (bundle.modes[i.modeId]) counts[i.modeId] = (counts[i.modeId] || 0) + 1;
-  const top = Object.entries(counts).sort((a, b) => b[1] - a[1])[0] ?? null;
-  const scored = items.filter((i) => i.scores && typeof i.scores === "object").sort((a, b) => Number(b.updatedAt) - Number(a.updatedAt));
-  const avg = (list, k) => {
-    const v = list.map((i) => Number(i.scores[k])).filter((n) => n >= 1 && n <= 5);
-    return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null;
-  };
-  const last = scored.slice(0, 5);
-  const prev = scored.slice(5, 10);
-  return {
-    total: items.length,
-    week: items.filter((i) => now - Number(i.createdAt) < 7 * DAY).length,
-    streak,
-    top,
-    scored: last.length,
-    scores: SCORE_KEYS.map((k) => ({ k, now: avg(last, k), before: avg(prev, k) })),
-  };
+// ---------- Profil (I1): rəqəmlər, ballar (üç kiçik xətt), qruplar, aktivlik, güclü və zəif tərəf ----------
+// Hesab src/stats.js-dədir (computeProfile). Qrafiklər real piksel enində çəkilir; dəyər siçan, toxunuş və
+// klaviatura ilə eyni ipucunda görünür, ekran oxuyucu üçün canlı sətir və gizli cədvəl var.
+const prof = { data: null, active: null };
+const SPARK_H = 36;
+const SPARK_PX = 7;
+const SPARK_PY = 6;
+const fmt1 = (x) => x.toFixed(1).replace(".", ",");
+const profDay = (t) => `${T.weekday[new Date(t).getDay()]}, ${fmtDate(t)}`;
+
+function svgEl(tag, attrs = {}) {
+  const el = document.createElementNS(SVGNS, tag);
+  for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, String(v));
+  return el;
 }
 
-function renderStats() {
-  const box = $("lib-stats");
-  const st = computeStats(lib.items);
-  box.hidden = !st.total;
-  if (!st.total) return;
+function initProfileCharts() {
+  const redraw = () => state.screen === "profile" && drawSparks();
+  if (typeof ResizeObserver === "function") new ResizeObserver(redraw).observe($("prof-body"));
+  else window.addEventListener("resize", redraw);
+  // Toxunuşla açılan ipucu qrafikdən kənara toxunanda bağlanır
+  $("prof-body").addEventListener("pointerdown", (e) => {
+    if (!e.target.closest?.(".spark, .cal")) hideProfTip();
+  });
+}
+
+function renderProfile() {
+  statusNote("prof-note");
+  const body = $("prof-body");
+  prof.active = null;
+  if (lib.status === "off") return body.replaceChildren();
+  if ((lib.status === "init" || lib.status === "loading") && !lib.items.length) return body.replaceChildren(loadingRow());
+  const p = computeProfile(lib.items, { categoryOf: (i) => bundle.modes[i.modeId]?.category ?? i.category ?? null });
+  prof.data = p;
   const stat = (n, l) => h("div", { class: "stat" }, h("span", { class: "n", text: String(n) }), h("span", { class: "l", text: l }));
-  const fmt = (x) => x.toFixed(1).replace(".", ",");
-  const scores = st.scores.filter((s) => s.now != null);
-  // null uşaqlar atılır: replaceChildren null-u "null" mətni kimi yazır (yalnız zəncir xülasələri olanda görünürdü)
-  const kids = [
-    h("div", { class: "stat-row" }, stat(st.total, T.statTotal), stat(st.week, T.statWeek), stat(st.streak, T.statStreak)),
-    st.top ? h("p", { class: "stat-line", text: T.statTop(bundle.modes[st.top[0]].name.az, st.top[1]) }) : null,
-    scores.length
-      ? h(
+  const nums = h("div", { class: "stat-row prof-nums" }, stat(p.total, T.statTotal), stat(p.week, T.statWeek), stat(p.streak, T.statStreak));
+  if (!p.total) {
+    return body.replaceChildren(nums, h("div", { class: "lib-empty" }, h("p", { text: T.profEmpty }), h("button", { type: "button", class: "lib-btn", onclick: () => go("modes") }, T.libPick)));
+  }
+  body.replaceChildren(
+    nums,
+    h(
+      "div",
+      { class: "prof-sheet" },
+      scoresBlock(p),
+      groupsBlock(p),
+      activityBlock(p),
+      swBlock(p),
+      h("div", { class: "ptip", id: "prof-tip", "aria-hidden": "true", hidden: true }),
+    ),
+  );
+  drawSparks();
+}
+
+function scoresBlock(p) {
+  const head = h("h2", {}, T.profScores, p.scored ? h("span", { text: T.profScoresN(p.scored) }) : null);
+  if (!p.scored) return h("section", { class: "pb" }, head, h("p", { class: "pb-empty", text: T.profScoresEmpty }));
+  const rows = p.scores
+    .filter((s) => s.points.length)
+    .map((s) => {
+      const diff = s.before != null ? s.now - s.before : null;
+      const d = diff == null || Math.abs(diff) < 0.05 ? null : `${diff > 0 ? "↑" : "↓"} ${fmt1(Math.abs(diff))}`;
+      const svg = svgEl("svg", { class: "spark", tabindex: 0, role: "img", "aria-label": T.sparkAria(T.score[s.k], s.points.length, fmt1(s.now)) });
+      svg.dataset.k = s.k;
+      bindSpark(svg);
+      return h("div", { class: "spark-row" }, h("span", { class: "lab", text: T.score[s.k] }), svg, h("span", { class: "val" }, h("b", { text: fmt1(s.now) }), d ? h("small", { text: d }) : null));
+    });
+  return h("section", { class: "pb" }, head, rows, h("p", { class: "pb-note", text: T.profScoresNote }), scoresTable(p));
+}
+
+// Ekran oxuyucu üçün: hər xülasənin balları cədvəldə
+function scoresTable(p) {
+  const rows = new Map();
+  for (const s of p.scores)
+    for (const pt of s.points) {
+      const r = rows.get(pt.t) ?? { t: pt.t, modeId: pt.modeId };
+      r[s.k] = pt.v;
+      rows.set(pt.t, r);
+    }
+  return h(
+    "table",
+    { class: "vh" },
+    h("caption", { text: T.profTable }),
+    h("thead", {}, h("tr", {}, [T.profDate, T.profMode, ...SCORE_KEYS.map((k) => T.score[k])].map((x) => h("th", { scope: "col", text: x })))),
+    h("tbody", {}, [...rows.values()].map((r) => h("tr", {}, h("td", { text: fmtDate(r.t) }), h("td", { text: modeName(r.modeId) }), SCORE_KEYS.map((k) => h("td", { text: r[k] ?? "–" }))))),
+  );
+}
+
+function sparkGeom(svg, n) {
+  const W = svg.clientWidth || 160;
+  const x = (i) => (n < 2 ? W / 2 : SPARK_PX + (i * (W - 2 * SPARK_PX)) / (n - 1));
+  const y = (v) => SPARK_PY + ((5 - v) * (SPARK_H - 2 * SPARK_PY)) / 4;
+  return { W, x, y };
+}
+
+const sparkSeries = (svg) => prof.data?.scores.find((x) => x.k === svg.dataset.k)?.points ?? [];
+
+function drawSparks() {
+  for (const svg of $("prof-body").querySelectorAll("svg.spark")) drawSpark(svg);
+}
+
+// Bal 1–5: altda nazik xətt (bal 1), 2px xətt, sonda (və ya seçilmiş nöqtədə) halqalı nöqtə
+function drawSpark(svg) {
+  const pts = sparkSeries(svg);
+  if (!pts.length) return;
+  const { W, x, y } = sparkGeom(svg, pts.length);
+  svg.setAttribute("viewBox", `0 0 ${W} ${SPARK_H}`);
+  const cur = svg._cur ?? null;
+  const kids = [svgEl("line", { class: "base", x1: 0, x2: W, y1: y(1) + 0.5, y2: y(1) + 0.5 })];
+  if (cur != null) kids.push(svgEl("line", { class: "cross", x1: x(cur), x2: x(cur), y1: 0, y2: SPARK_H }));
+  if (pts.length > 1) kids.push(svgEl("path", { class: "ln", d: pts.map((p, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(p.v).toFixed(1)}`).join("") }));
+  const at = cur ?? pts.length - 1;
+  kids.push(svgEl("circle", { class: "dot", cx: x(at), cy: y(pts[at].v), r: 4 }));
+  svg.replaceChildren(...kids);
+}
+
+function bindSpark(svg) {
+  const pick = (e) => {
+    const n = sparkSeries(svg).length;
+    if (!n) return;
+    const { x } = sparkGeom(svg, n);
+    const px = e.clientX - svg.getBoundingClientRect().left;
+    let best = 0;
+    for (let i = 1; i < n; i++) if (Math.abs(x(i) - px) < Math.abs(x(best) - px)) best = i;
+    showSpark(svg, best, false);
+  };
+  svg.addEventListener("pointerdown", pick);
+  svg.addEventListener("pointermove", pick);
+  svg.addEventListener("pointerleave", (e) => e.pointerType === "mouse" && hideProfTip());
+  svg.addEventListener("focus", () => svg._cur == null && showSpark(svg, sparkSeries(svg).length - 1, true));
+  svg.addEventListener("blur", hideProfTip);
+  svg.addEventListener("keydown", (e) => {
+    const n = sparkSeries(svg).length;
+    const cur = svg._cur ?? n - 1;
+    const next = { ArrowLeft: cur - 1, ArrowRight: cur + 1, Home: 0, End: n - 1 }[e.key];
+    if (next == null || !n) return;
+    e.preventDefault();
+    showSpark(svg, Math.max(0, Math.min(n - 1, next)), true);
+  });
+}
+
+function showSpark(svg, i, announce) {
+  const pts = sparkSeries(svg);
+  const pt = pts[i];
+  if (!pt) return;
+  if (prof.active && prof.active !== svg) clearProfActive();
+  prof.active = svg;
+  svg._cur = i;
+  drawSpark(svg);
+  const { x, y } = sparkGeom(svg, pts.length);
+  const r = svg.getBoundingClientRect();
+  const sub = `${modeName(pt.modeId)}, ${fmtDate(pt.t)}`;
+  placeProfTip(r.left + x(i), r.top + y(pt.v), String(pt.v), T.score[svg.dataset.k], sub, announce && `${T.score[svg.dataset.k]}: ${pt.v}. ${sub}`);
+}
+
+function clearProfActive() {
+  const a = prof.active;
+  prof.active = null;
+  if (!a || a._cur == null) return;
+  a._cur = null;
+  if (a.matches("svg.spark")) drawSpark(a);
+  else a.querySelector(".hc.cur")?.classList.remove("cur");
+}
+
+function hideProfTip() {
+  clearProfActive();
+  const tip = $("prof-tip");
+  if (tip) tip.hidden = true;
+}
+
+// İpucu: dəyər qabaqda (böyük), ad və tarix arxada; nöqtənin üstündə, yer yoxdursa altında
+function placeProfTip(cx, cy, value, label, sub, say) {
+  const tip = $("prof-tip");
+  if (!tip) return;
+  tip.replaceChildren(h("b", { text: value }), label, h("small", { text: sub }));
+  tip.hidden = false;
+  const box = tip.offsetParent?.getBoundingClientRect() ?? { left: 0, top: 0, width: 360 };
+  const w = tip.offsetWidth;
+  const th = tip.offsetHeight;
+  tip.style.left = `${Math.max(6, Math.min(box.width - w - 6, cx - box.left - w / 2))}px`;
+  const top = cy - box.top - th - 12;
+  tip.style.top = `${top < 4 ? cy - box.top + 14 : top}px`;
+  if (say) $("prof-live").textContent = say;
+}
+
+function groupsBlock(p) {
+  if (!p.groups.length) return null;
+  const max = p.groups[0].n;
+  return h(
+    "section",
+    { class: "pb" },
+    h("h2", {}, T.profGroups),
+    h(
+      "div",
+      { class: "gbars" },
+      p.groups.map((g) =>
+        h(
           "div",
-          { class: "stat-line" },
-          h(
-            "div",
-            { class: "score-row" },
-            scores.map((s) => {
-              const diff = s.before != null ? s.now - s.before : null;
-              const d = diff == null || Math.abs(diff) < 0.05 ? null : `${diff > 0 ? "↑" : "↓"} ${fmt(Math.abs(diff))}`;
-              return h("span", {}, h("b", { text: fmt(s.now) }), T.score[s.k], d ? h("span", { class: "d", text: d }) : null);
-            }),
-          ),
-          h("p", { class: "score-note", text: T.scoreNote(st.scored, scores.some((x) => x.before != null)) }),
-        )
+          { class: "gbar" },
+          h("span", { class: "gn", text: T.cat[g.id] ?? groups.find((x) => x.id === g.id)?.name.az ?? g.id }),
+          h("span", { class: "gt", "aria-hidden": "true" }, h("i", { style: `width:${((g.n / max) * 100).toFixed(1)}%` })),
+          h("b", { text: String(g.n) }),
+        ),
+      ),
+    ),
+  );
+}
+
+// Aktivlik: sütun = həftə (B.e. → B.), dairənin rəngi = o gün neçə söhbət (0, 1, 2, 3+)
+function activityBlock(p) {
+  const days = p.weeks.flat();
+  const sum = T.profActiveSum(p.activeDays, p.rangeCount);
+  const grid = h(
+    "div",
+    { class: "cal", tabindex: "0", role: "img", "aria-label": T.calAria(sum) },
+    days.map((d, i) => h("span", { class: `hc l${heatLevel(d.n)}${d.future ? " fut" : ""}`, "data-i": i })),
+  );
+  bindCal(grid, days);
+  const month = (w) => new Date(w[0].t).getMonth();
+  return h(
+    "section",
+    { class: "pb" },
+    h("h2", {}, T.profActivity, h("span", { text: T.profActivityN })),
+    h(
+      "div",
+      { class: "cal-wrap" },
+      h("span"),
+      h("div", { class: "cal-m", "aria-hidden": "true" }, p.weeks.map((w, i) => h("span", { text: !i || month(w) !== month(p.weeks[i - 1]) ? MONTHS[month(w)] : "" }))),
+      h("div", { class: "cal-d", "aria-hidden": "true" }, T.weekdayShort.map((d, i) => h("span", { text: i % 2 ? "" : d }))),
+      grid,
+    ),
+    h("div", { class: "cal-leg" }, h("span", { text: sum }), h("span", { class: "scale", "aria-hidden": "true" }, T.heatLess, [1, 2, 3].map((l) => h("i", { class: `hc l${l}` })), T.heatMore)),
+  );
+}
+
+function bindCal(grid, days) {
+  const lastPast = days.findLastIndex((d) => !d.future);
+  const show = (i, announce) => {
+    const d = days[i];
+    if (!d || d.future) return;
+    if (prof.active && prof.active !== grid) clearProfActive();
+    grid.querySelector(".hc.cur")?.classList.remove("cur");
+    prof.active = grid;
+    grid._cur = i;
+    const cell = grid.children[i];
+    cell.classList.add("cur");
+    const r = cell.getBoundingClientRect();
+    placeProfTip(r.left + r.width / 2, r.top, String(d.n), T.tipChat, profDay(d.t), announce && `${d.n} ${T.tipChat}. ${profDay(d.t)}`);
+  };
+  const pick = (e) => {
+    const c = document.elementFromPoint(e.clientX, e.clientY)?.closest?.(".hc");
+    if (c && grid.contains(c)) show(Number(c.dataset.i), false);
+  };
+  grid.addEventListener("pointerdown", pick);
+  grid.addEventListener("pointermove", pick);
+  grid.addEventListener("pointerleave", (e) => e.pointerType === "mouse" && hideProfTip());
+  grid.addEventListener("focus", () => grid._cur == null && show(lastPast, true));
+  grid.addEventListener("blur", hideProfTip);
+  grid.addEventListener("keydown", (e) => {
+    const cur = grid._cur ?? lastPast;
+    const next = { ArrowUp: cur - 1, ArrowDown: cur + 1, ArrowLeft: cur - 7, ArrowRight: cur + 7, Home: 0, End: lastPast }[e.key];
+    if (next == null) return;
+    e.preventDefault();
+    if (next >= 0 && next <= lastPast) show(next, true);
+  });
+}
+
+function swBlock(p) {
+  if (!p.strongest && !p.tip) return null;
+  const row = (k, x) => h("p", { class: "sw" }, h("span", { class: "k", text: k }), h("b", { text: T.score[x.k] }), h("span", { class: "v", text: fmt1(x.v) }));
+  return h(
+    "section",
+    { class: "pb" },
+    h("h2", {}, T.profSW),
+    p.strongest ? row(T.profStrong, p.strongest) : null,
+    p.weakest ? row(T.profWeak, p.weakest) : null,
+    p.tip
+      ? h("div", { class: "ptq" }, h("span", { class: "k", text: T.profTip }), h("p", { class: "q", text: p.tip.text }), h("span", { class: "src", text: `${modeName(p.tip.modeId)}, ${fmtDate(p.tip.t)}` }))
       : null,
-  ];
-  box.replaceChildren(...kids.filter(Boolean));
+  );
 }
 
 // Zəncir hesabatı: şaquli addım xətti (H4). steps: [{ label, modeId, rounds, text, summary?, baton?, wait? }]
@@ -805,7 +1044,6 @@ function renderLibrary() {
   const all = summaries();
   $("lib-sub").textContent = lib.status === "off" ? "" : T.libCount(all.length);
   statusNote("lib-note");
-  renderStats();
   $("lib-search").hidden = all.length < 2;
   const list = $("lib-list");
   if ((lib.status === "init" || lib.status === "loading") && !lib.items.length) return list.replaceChildren(loadingRow());
@@ -951,6 +1189,7 @@ function render() {
   else if (state.screen === "summary") renderSummary();
   else if (state.screen === "library") renderLibrary();
   else if (state.screen === "convos") renderConvos();
+  else if (state.screen === "profile") renderProfile();
   else if (state.screen === "handoff") renderHandoff();
   else if (state.screen === "report") renderReport();
 }
@@ -1864,6 +2103,9 @@ function bind() {
   $("lib-back").addEventListener("click", () => go("modes"));
   $("convo-btn").addEventListener("click", () => go("convos"));
   $("convo-back").addEventListener("click", () => go("modes"));
+  $("profile-btn").addEventListener("click", () => go("profile"));
+  $("profile-back").addEventListener("click", () => go("modes"));
+  initProfileCharts();
   $("lib-q").addEventListener("input", (e) => {
     state.libQ = e.target.value;
     renderLibrary();

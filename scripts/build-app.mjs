@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// modes/ + chains/ + src/engine.js + src/chain.js + src/richtext.js + src/ui/*  →  dist/index.html (artifact, tək fayl)
+// modes/ + chains/ + src/engine.js + src/chain.js + src/stats.js + src/richtext.js + src/ui/*  →  dist/index.html (artifact, tək fayl)
 //                                                      →  dist/dev.html   (saxta Claude ilə lokal sınaq; yayımlanmır)
 //
 // İstifadə:  npm run build
@@ -16,7 +16,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (p) => readFileSync(join(ROOT, p), "utf8");
 
 // Skript faylları bir IIFE-yə birləşdirilir: import sətirləri silinir, export sözü atılır.
-export const SCRIPT_FILES = ["src/engine.js", "src/chain.js", "src/richtext.js", "src/ui/app.js"];
+export const SCRIPT_FILES = ["src/engine.js", "src/chain.js", "src/stats.js", "src/richtext.js", "src/ui/app.js"];
 
 export function stripModule(code) {
   return code
