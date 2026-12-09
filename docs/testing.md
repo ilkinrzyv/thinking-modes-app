@@ -23,9 +23,22 @@
 ## Qəbul meyarı (v1)
 - `npm test` yaşıl.
 - 37 rejimin hər birində bütün `checks` ən az bir normal mövzuda keçir.
-- 7 yeni rejim (Çətin söhbət, Müsahibəçi, Müdafiə komissiyası, İnamı yenilə, Hakim, Mentor, Gələcək özün) və 6 zəncir üçün əl sınaqları: `PLAN-ADDITIONS.md` 7-ci bölmə. Status: gözləyir (2026-12-09). Zəncirlər UI qurulandan sonra sınanır.
+- 7 yeni rejim (Çətin söhbət, Müsahibəçi, Müdafiə komissiyası, İnamı yenilə, Hakim, Mentor, Gələcək özün) və 6 zəncir üçün əl sınaqları: `PLAN-ADDITIONS.md` 7-ci bölmə. Status: gözləyir (2026-12-09). Zəncir UI-ı hazırdır (versiya `1796782439-aed1`), real Claude ilə sınaq aşağıdakı "Zəncir əl sınaqları" bölməsindədir.
 - Paket 3-ün 8 rejimi üçün əl sınaqları (aşağıdakı cədvəl). Status: gözləyir (2026-12-09).
 - Mobil ölçüdə sessiya başlayır, cavab axınla gəlir, xülasə alınır, tarixçədən davam edilir.
+
+## Zəncir əl sınaqları (real Claude ilə)
+Saxta Claude ilə (`dev.html`, 375px, tünd və açıq tema) hamısı keçib (2026-12-09). Real Claude ilə yoxla:
+
+| Nə | Necə | Nəyə baxmalı |
+|---|---|---|
+| Ötürmə | İdeyanı sına: 2–3 dövr danış, "Növbəti addım" | keçid ekranında xülasə axınla yazılır, sonra redaktə sahəsində; Steelman-ın ilk cavabı Sokratik söhbəti təkrarlamır |
+| Redaktə | keçid ekranında mətnə bir cümlə əlavə et, "Davam et" | növbəti addımın ilk cavabı əlavə etdiyin cümləni nəzərə alır; hesabatda redaktə olunmuş mətn görünür |
+| Qayıt | keçid ekranından "Addıma qayıt", yeni mesaj göndər, yenidən "Növbəti addım" | xülasə yenidən yazılır (köhnə redaktə itir) |
+| Erkən bitirmə | ☰ → "Zənciri burada bitir" | hesabatda "1/3 addım", yalnız keçilən addımlar |
+| Davam | zənciri yarımçıq burax, səhifəni yenilə, "Söhbətlər" → "Zəncir" etiketli sətir | olduğu addımdan açılır, addım çipi düzgündür |
+| Hesabat | "Zənciri bitir" | "Xülasələr" → "Zəncirlər" bölməsində görünür; Köçür mətni tamdır |
+| Çoxsəsli addım | Qərar zənciri (Panel → Gələcək özün → Mentor) | Panel səsləri düzgün; keçiddə önizləmə səs teqsiz |
 
 ## Paket 3 əl sınaqları (real Claude ilə)
 Gizli qeydli rejimlərdə (Danışıqlar, Rəqib oyunu, Kalibrləmə) əvvəl yoxla: ilk cavabda gizli mətn ekrana düşmürmü, xülasədə açılırmı, model söhbət boyu ona sadiq qalırmı. Problem varsa əvvəl `modes/_common.md` (`secretFormat`), sonra rejimin `prompt`-una bax.

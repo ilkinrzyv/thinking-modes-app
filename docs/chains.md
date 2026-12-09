@@ -78,18 +78,22 @@ WHAT TO DO IN THIS STEP:
 |---|---|
 | `start(callOpts)` | 1-ci addımın ilk cavabı |
 | `send(text, callOpts)`, `regenerate()`, `undo()` | cari addımın sessiyasına yönləndirilir; xülasəni köhnəldir |
-| `next(callOpts)` | xülasə (lazım olarsa) + növbəti addımın ilk cavabı |
-| `finish(callOpts)` | sonuncu addımın xülasəsi (lazım olarsa) və zənciri bağlayır |
-| `report()` | `{ chainId, topic, steps: [{ index, modeId, label, summary, stale }], text, finished }`, əlavə sorğu yoxdur |
-| `serialize()` | db üçün sadə obyekt |
-| `stepIndex`, `step`, `session`, `status`, `canNext`, `isLast`, `finished`, `busy`, `summaryFresh` | UI üçün vəziyyət |
+| `summarize(callOpts)` | cari addımın xülasəsi (lazım olarsa 1 sorğu), addım dəyişmir → `{ summary, baton }`. Keçid ekranı üçün |
+| `next(callOpts, { baton })` | xülasə (lazım olarsa) + növbəti addımın ilk cavabı. `baton`: istifadəçinin redaktə etdiyi mətn (boşdursa xülasənin əsas mətni; ən çox `CHAIN_LIMITS.batonMax` = 4000 simvol). Redaktə olunmuş mətn sonrakı bütün addımlara və hesabata gedir |
+| `finish(callOpts)` | cari addımın xülasəsi (lazım olarsa) və zənciri bağlayır; istənilən addımda işləyir ("Zənciri burada bitir") |
+| `setSettings(patch)` | ayar cari addıma və sonrakı addımlara keçir; səhv dəyər olarsa heç nə dəyişmir |
+| `report()` | `{ chainId, topic, steps: [{ index, modeId, label, summary, baton, rounds, stale }], text, finished }`, əlavə sorğu yoxdur. `summary` orijinal xülasədir, `baton` redaktə olunmuş mətn və ya `null`; `text`-də baton üstündür |
+| `completed` | bitmiş addımlar: `[{ index, modeId, label, summary, baton, text }]` (`text` = baton və ya xülasənin əsas mətni) |
+| `serialize()` | db üçün sadə obyekt; `completed[]` içində `baton` və `rounds` saxlanır |
+| `stepIndex`, `step`, `session`, `status`, `canNext`, `isLast`, `finished`, `busy`, `summaryFresh`, `settings` | UI üçün vəziyyət |
 
-`callOpts` birbaşa `sample`-a keçir (`onText`, `signal`).
+`callOpts` birbaşa `sample`-a keçir (`onText`, `signal`). UI keçidi iki çağırışla edir: `summarize()` → istifadəçi mətni redaktə edir → `next(callOpts, { baton })`. Tək `next()` (redaktəsiz) də işləyir.
 
 ### Xəta və təkrar cəhd
 
 - `next()` iki mərhələlidir: 1) cari addımın xülasəsi, 2) növbəti addımın başlanğıcı. 2-ci mərhələ uğursuz olarsa, cari addım və onun xülasəsi qalır (`summaryFresh === true`). Təkrar `next()` xülasəni **yenidən istəmir**.
-- Xülasədən sonra istifadəçi yeni mesaj göndərərsə, `summaryFresh` false olur və növbəti `next()` xülasəni yenidən yazdırır.
+- Xülasədən sonra istifadəçi yeni mesaj göndərərsə (və ya `regenerate`/`undo`), `summaryFresh` false olur və növbəti `summarize()`/`next()` xülasəni yenidən yazdırır. UI bu halda keçid ekranını yeni xülasə ilə açır (əvvəlki redaktə itir).
+- `summarize()` uğursuz olarsa vəziyyət dəyişmir.
 - `finish()` təkrar çağırılarsa əlavə sorğu göndərmir.
 - Kodlar: `not_started`, `already_started`, `finished`, `no_next_step`, `busy`, `bad_chain`, `unknown_chain`, `empty_topic`, `topic_too_long`, `no_sample`. Sample xətaları `classifyError` ilə təsnif olunur.
 
@@ -119,6 +123,16 @@ Rejim id-ləri `modes/`-dakı fayl adları ilə eynidir. Rejim adı dəyişdiril
 Açıq suallar bağlandı, qərarlar `design/decisions.md` H1–H5-dədir, maket `design/mockups/chains-options.html`:
 - Giriş: qrup tablarının sonunda ayrıca "Zəncirlər" tabı (H1).
 - Addım göstəricisi: üst paneldə "2/3 Steelman" çipi, toxunanda bütün addımlar (H2). Hər addım ayrı söhbətdir.
-- Keçid: xülasə göstərilir və redaktə oluna bilər, sonra "Davam et" (H3). Mühərrikə əlavə lazımdır: `next()`-i iki mərhələyə bölmək (xülasə → istifadəçinin redaktə etdiyi baton ilə başlanğıc).
+- Keçid: xülasə göstərilir və redaktə oluna bilər, sonra "Davam et" (H3). Mühərrikdə `summarize()` + `next(callOpts, { baton })`.
 - Hesabat: addım xətti, hər addım qısa, "tam xülasə" açılır (H4).
 - Yalnız irəli; "Zənciri burada bitir"; minimum sorğu sayı kartda və mövzu ekranında; bitməmiş zəncir "Söhbətlər"də (H5).
+
+## UI-da icra (2026-12-09, `src/ui/app.js`)
+
+- Build `chains/chains.json`-u doğrulayıb səhifəyə `<script type="application/json" id="chains">` kimi yazır; `src/chain.js` skriptə birləşir (`scripts/build-app.mjs`).
+- Vəziyyət: `state.chain` = `createChainRun` nəticəsi; `state.session` həmişə cari addımın sessiyasıdır (zəncir başlamamışdırsa `null`, ekran ilk addımın rejimini göstərir: `viewMode()`). Söhbət ekranında mövzu sətri addımın daxili mövzusu deyil, ilkin mövzudur (`run.topic`).
+- `runCall` əlavə növləri: `prep` (`summarize` → keçid ekranı `s-handoff`), `next` (arg = redaktə olunmuş mətn; uğurda söhbətə qayıdır), `finish` (hesabat ekranı `s-report`). `send`/`regen`/`undo`/`setSettings` zəncir obyekti üzərindən gedir ki, `summaryFresh` düzgün qalsın.
+- "Növbəti addım" (`onWrap`): xülasə artıq təzədirsə sorğu göndərmədən keçid ekranını açır. Redaktə sahəsində `**qalın**` işarələri təmizlənmiş mətn olur (`plainBody`).
+- Yaddaş (`persistChain`): eyni kolleksiyalar; indeksdə `kind: "chain"`, `chainId`, `category: "chain"`, `step`, `steps`, `rounds` (cəmi), `summary` (bitəndə `report().text`, yoxsa `null`), `report` (bitəndə `[{ label, modeId, rounds, text≤1500 }]`). Mətn sənədi: `serialize()`, hər addımın `data`-sı `compactData` ilə; 200k-dan uzundursa əvvəl bitmiş addımların mesajları, sonra cari addımın köhnə dövrləri atılır. Bərpa: `restoreChainRun` (yığcam formanı `restoreSession` tanıyır).
+- `claude.hot.snapshot` zənciri də saxlayır (`chain`, `chainDbId`, `handoffDraft`, `chainPick`).
+- Saxta Claude (`dev.html`) zəncir axınının hamısını keçir; real Claude ilə sınaq `docs/testing.md`-dədir.

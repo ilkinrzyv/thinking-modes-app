@@ -43,6 +43,8 @@ Hamısı şəxsi: `data/users/<await user.id()>/lists/...` (başqa baxan, sahib 
 ```
 lists/summaries/<sessionId>   indeks (v:2): { modeId, category, topic, rounds, summary|null, summaryRounds, scores{clarity,evidence,logic}|null, language, createdAt, updatedAt }
 lists/sessions/<sessionId>    mətn: compactData(session.serialize()) — birinci (təlimat) mesajı atılır, compact:true
+lists/summaries/<chainId-uuid> zəncir indeksi: { kind:"chain", chainId, category:"chain", topic, rounds, step, steps, summary|null, report|null, scores:null, language, createdAt, updatedAt }
+lists/sessions/<chainId-uuid>  zəncir mətni: run.serialize(), hər addımın data-sı compactData ilə (ətraflı: docs/chains.md, "UI-da icra")
 ```
 - `summary` varsa sənəd "Xülasələr" panelində, yoxdursa "Söhbətlər" panelində (bitməmiş) görünür. (Ad tarixi səbəbdən `summaries`-dir; v:1 sənədlərdə yalnız xülasə sahələri var.)
 - Yazma: hər uğurlu çağırışdan (start/send/regen/wrap), geri almadan və ayar dəyişikliyindən sonra `persistSession()`: əvvəl indeks, sonra mətn, ardıcıl zəncirdə (bir sənədə eyni anda bir yazı). Mətn 200k simvoldan uzundursa ən köhnə dövrlər atılır.
@@ -63,8 +65,10 @@ lists/sessions/<sessionId>    mətn: compactData(session.serialize()) — birinc
 - Uzun mətn: `truncated: true` gələndə "Davam et" imkanı ver.
 
 ## Build
-`npm run build` (`scripts/build-app.mjs`): `src/ui/template.html` içinə `styles.css`, bundle JSON (`<` → `<`) və bir IIFE skript (`engine.js` + `richtext.js` + `ui/app.js`, import/export silinir) yazılır → `dist/index.html`. `dist/dev.html` eynidir, üstəlik `scripts/dev-fake-claude.js` (saxta `window.claude`) ilə: lokal sınaq üçün, yayımlanmır.
+`npm run build` (`scripts/build-app.mjs`): `src/ui/template.html` içinə `styles.css`, bundle JSON (`id="bundle"`), doğrulanmış `chains/chains.json` (`id="chains"`; hər ikisində `<` escape olunur) və bir IIFE skript (`engine.js` + `chain.js` + `richtext.js` + `ui/app.js`, import/export silinir) yazılır → `dist/index.html`. `dist/dev.html` eynidir, üstəlik `scripts/dev-fake-claude.js` (saxta `window.claude`) ilə: lokal sınaq üçün, yayımlanmır.
 
 Yayım: `publish_files` (`dist/index.html` → `index.html`), sonra yalnız yeni capability lazım olanda `declare_capabilities`. Artifact: https://claude.ai/artifact/KHJXhFchW5ggi5HfnmwZxm (slug `940b32ee-def2-4540-ada1-84aaf1f2f8f2`), declare: `{ sample: {}, db: {}, user: {} }` (yeni capability: əvvəl declare, sonra kodu yayımla).
 
-UI faktları: tema `data-theme` ilə görünüşdən gəlir (öz keçid yoxdur); `claude.hot.snapshot` sessiyanı yenidən yayımlamada saxlayır; brauzer yaddaşı (`agora.*`) yalnız ayarlar, seçilmiş qrup və "giriş görüldü" üçündür.
+Son yayım: versiya `1796782439-aed1` (2026-12-09, zəncir ekranları). Lokal önizləmə: `.claude/launch.json` → `app` (8766) və ya `app-alt` (8768, 8766 başqa sessiyada məşğul olanda); `dev.html`-ə keç.
+
+UI faktları: tema `data-theme` ilə görünüşdən gəlir (öz keçid yoxdur); `claude.hot.snapshot` sessiyanı və zənciri yenidən yayımlamada saxlayır; ekranlar: welcome, modes, topic, session, summary, library, convos, handoff (zəncir keçidi), report (zəncir hesabatı); brauzer yaddaşı (`agora.*`) yalnız ayarlar, seçilmiş qrup və "giriş görüldü" üçündür.

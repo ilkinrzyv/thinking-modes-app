@@ -19,7 +19,7 @@
 - `npm test` — mühərrik və rejim testləri (real Claude çağırılmır, `sample` saxtadır).
 - `npm run build:modes` — `modes/` → `dist/modes.bundle.json`.
 - `npm run build:chains` — `chains/chains.json` doğrulaması → `dist/chains.json`.
-- `npm run build` — tək fayl `dist/index.html` (artifact) + `dist/dev.html` (saxta Claude ilə lokal sınaq; yayımlanmır). Önizləmə: `.claude/launch.json` → `app` (port 8766).
+- `npm run build` — tək fayl `dist/index.html` (artifact; rejimlər + zəncirlər daxil) + `dist/dev.html` (saxta Claude ilə lokal sınaq; yayımlanmır). Önizləmə: `.claude/launch.json` → `app` (port 8766) və ya `app-alt` (8768, 8766 məşğul olanda); sonra `/dev.html`.
 
 ## İş qaydası
 - Hər addımdan sonra `PLAN.md`-də "İrəliləyiş jurnalı" və "Növbəti addım"ı yenilə.
@@ -32,12 +32,13 @@
 - `docs/architecture.md` — artifact runtime faktları, `sample` istifadəsi, məlumat modeli
 - `docs/ui-discussion.md` — UI müzakirə protokolu və qərar sahələri
 - `docs/testing.md` — test qatları, əl ilə QA, kənar hallar
-- `design/decisions.md` — UI qərar jurnalı (müzakirədən sonra doldurulur)
+- `design/decisions.md` — UI qərar jurnalı (müzakirədən sonra doldurulur; zəncirlər H1–H5)
+- `design/mockups/` — `agora-screens.html` (əsas ekranlar), `chains-options.html` (seçilmiş zəncir ekranları)
 - `modes/` — 37 rejim (`_common.md`, `_index.json`, `<id>.md`)
 - `chains/chains.json` — 6 hazır zəncir (rejimlərin ardıcıllığı + `handoff`); spesifikasiya `docs/chains.md`
 - `PLAN-ADDITIONS.md` — 7 rejim + zəncir paketinin planı (əl sınaqları 7-ci bölmə, UI sualları 10-cu bölmə)
 - `src/engine.js` — UI-dan asılı olmayan nüvə (prompt yığımı, sessiya, tarixçə, xəta təsnifatı, çoxsəsli parse, model/effort)
-- `src/chain.js` — zəncir icrası (`createChainRun`, `restoreChainRun`, `buildStepTopic`, `validateChains`); UI-da hələ istifadə olunmur
+- `src/chain.js` — zəncir icrası (`createChainRun`, `restoreChainRun`, `buildStepTopic`, `validateChains`; keçid: `summarize()` + `next(opts, { baton })`); UI-da istifadə olunur ("Zəncirlər" tabı, keçid və hesabat ekranları)
 - `src/richtext.js` — model mətni → təhlükəsiz bloklar (abzas, qalın, siyahı, başlıq)
 - `src/ui/` — `template.html`, `styles.css`, `app.js` (build bunları birləşdirir)
 - `scripts/build-app.mjs` — artifact build; `scripts/dev-fake-claude.js` — lokal saxta `sample`
