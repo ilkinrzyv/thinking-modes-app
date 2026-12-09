@@ -32,8 +32,8 @@
 - `docs/architecture.md` — artifact runtime faktları, `sample` istifadəsi, məlumat modeli
 - `docs/ui-discussion.md` — UI müzakirə protokolu və qərar sahələri
 - `docs/testing.md` — test qatları, əl ilə QA, kənar hallar
-- `design/decisions.md` — UI qərar jurnalı (müzakirədən sonra doldurulur; zəncirlər H1–H5, Profil və nümunə dialoq I1–I2)
-- `design/mockups/` — `agora-screens.html` (əsas ekranlar), `chains-options.html` (seçilmiş zəncir ekranları), `profile-sample-options.html` (seçilmiş Profil və nümunə dialoq, I1–I2)
+- `design/decisions.md` — UI qərar jurnalı (müzakirədən sonra doldurulur; zəncirlər H1–H5, Profil və nümunə dialoq I1–I2, simulyatorlar J1–J4)
+- `design/mockups/` — `agora-screens.html` (əsas ekranlar), `chains-options.html` (seçilmiş zəncir ekranları), `profile-sample-options.html` (seçilmiş Profil və nümunə dialoq, I1–I2), `simulators-options.html` (seçilmiş simulyator, komissiya, qeyd, J1–J4)
 - `modes/` — 37 rejim (`_common.md`, `_index.json`, `<id>.md`)
 - `chains/chains.json` — 6 hazır zəncir (rejimlərin ardıcıllığı + `handoff`); spesifikasiya `docs/chains.md`
 - `PLAN-ADDITIONS.md` — 7 rejim + zəncir paketinin planı (əl sınaqları 7-ci bölmə, UI sualları 10-cu bölmə)
