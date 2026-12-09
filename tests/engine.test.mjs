@@ -86,8 +86,8 @@ test("listModes və modesByCategory", () => {
     groups.map((g) => g.id),
     bundle.categories.map((c) => c.id),
   );
-  // Tənqid, İdrak, Fəlsəfə, Yaradıcılıq, Strategiya, Simulyasiya, Özünüdərk
-  assert.deepEqual(groups.map((g) => g.modes.length), [6, 5, 4, 3, 6, 3, 2]);
+  // Tənqid, İdrak, Fəlsəfə, Yaradıcılıq, Qərar, Strategiya, Simulyasiya, Özünüdərk
+  assert.deepEqual(groups.map((g) => g.modes.length), [6, 5, 4, 3, 5, 1, 3, 2]);
 });
 
 test("session.start: bir user mesajı göndərir, cache=false, modelTier rejimdən", async () => {

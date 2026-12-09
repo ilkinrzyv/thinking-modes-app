@@ -6,7 +6,7 @@ import { parseRich } from "../richtext.js";
 
 // ---------- UI mətnləri (bir yerdə; sonra dil əlavə etmək üçün) ----------
 const T = {
-  cat: { challenge: "Tənqid", inquiry: "İdrak", philosophy: "Fəlsəfə", creative: "Yaradıcılıq", decision: "Strategiya", practice: "Simulyasiya", self: "Özünüdərk" },
+  cat: { challenge: "Tənqid", inquiry: "İdrak", philosophy: "Fəlsəfə", creative: "Yaradıcılıq", decision: "Qərar", strategy: "Strategiya", practice: "Simulyasiya", self: "Özünüdərk" },
   when: "Nə vaxt",
   gain: "Nə alırsan",
   modesSub: (n, g) => `${n} rejim, ${g} qrup`,
@@ -75,6 +75,8 @@ const T = {
   coachTip: "Növbəti dəfə",
   score: { clarity: "Aydınlıq", evidence: "Sübut", logic: "Məntiq" },
   nextTitle: "Növbəti suallar",
+  noticeBadge: "Diqqət",
+  fixedSet: (label) => `Bu rejimdə həmişə: ${label}.`,
   stageAria: (i, n, name, hint) => `Mərhələ ${i}/${n}: ${name}, ${hint}. Bütün mərhələlərə bax`,
   mapTitle: "Arqument xəritəsi",
   mapRoot: "Mərkəz",
@@ -819,7 +821,9 @@ function renderModes() {
       h(
         "button",
         { type: "button", class: "mode", onclick: () => pickMode(m.id) },
-        h("span", { class: "name", text: m.name.az }),
+        m.notice
+          ? h("span", { class: "name-row" }, h("span", { class: "name", text: m.name.az }), h("span", { class: "badge", text: m.badge?.az ?? T.noticeBadge }))
+          : h("span", { class: "name", text: m.name.az }),
         h("span", { class: "use" }, h("span", { class: "k", text: T.when + ":" }), " ", m.when.az),
         h("span", { class: "use" }, h("span", { class: "k", text: T.gain + ":" }), " ", m.gain.az),
         h("span", { class: "go" }, T.start, icon("i-arrow", "arrow")),
@@ -847,6 +851,9 @@ function renderTopic() {
   $("topic-cat").textContent = T.cat[m.category] ?? "";
   $("topic-mode").textContent = m.name.az;
   $("topic-tagline").textContent = m.tagline.az;
+  const tn = $("topic-notice");
+  tn.hidden = !m.notice;
+  $("topic-notice-text").textContent = m.notice?.az ?? "";
   $("topic-label").textContent = m.inputLabel.az;
   const ta = $("topic-input");
   ta.placeholder = m.inputPlaceholder.az;
@@ -882,8 +889,14 @@ function startSession(e) {
 function renderSession() {
   const s = state.session;
   if (!s) return go("modes");
-  $("ses-mode").textContent = bundle.modes[s.modeId].name.az;
+  const mode = bundle.modes[s.modeId];
+  $("ses-mode").textContent = mode.name.az;
   $("ses-topic").textContent = s.topic;
+  // Xəbərdarlıq qeydi (modes/<id>.md: notice.az; söhbətdə qısa forması noticeShort.az)
+  const sn = $("ses-notice");
+  sn.hidden = !mode.notice;
+  $("ses-notice-text").textContent = mode.noticeShort?.az ?? mode.notice?.az ?? "";
+  sn.title = mode.notice?.az ?? "";
   renderChip($("ses-chip"));
   renderThread(true);
   renderDock();
@@ -1231,20 +1244,28 @@ function buildSettings() {
           ]),
         ),
         def.hint ? h("p", { class: "hint", text: def.hint }) : null,
+        h("p", { class: "hint fixed", id: "set-fixed-" + def.key, hidden: true }),
       ),
     ),
   );
 }
 
+// Ayarlar pəncərəsi hansı rejim üçündür: söhbətdə sessiyanın, mövzu ekranında seçilən rejimin
+const activeMode = () => bundle.modes[inSession() ? state.session.modeId : state.screen === "topic" ? state.modeId : null] ?? null;
+
 function syncSettings() {
   const st = current();
   const busy = !!state.pending && !!inSession();
+  const fixed = activeMode()?.fixed ?? {};
   for (const def of SETS) {
-    for (const [v] of def.opts) {
+    const lock = fixed[def.key] ?? null; // rejim bu ayarı kilidləyib (məs. fixed.intensity: hard)
+    for (const [v, label] of def.opts) {
       const el = $(setId(def.key, v));
-      el.checked = (st[def.key] ?? null) === v;
-      el.disabled = busy;
+      el.checked = lock != null ? v === lock : (st[def.key] ?? null) === v;
+      el.disabled = busy || lock != null;
+      if (lock != null && v === lock) $("set-fixed-" + def.key).textContent = T.fixedSet(label);
     }
+    $("set-fixed-" + def.key).hidden = lock == null;
   }
   $("set-busy").hidden = !busy;
 }

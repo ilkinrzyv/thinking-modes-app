@@ -74,7 +74,8 @@ export function buildInstructions(bundle, modeId, settings = {}) {
   const mode = getMode(bundle, modeId);
   const s = mergeSettings(settings);
   const c = bundle.common;
-  const intensity = c.intensity?.[s.intensity];
+  // Rejim tonu kilidləyə bilər (frontmatter: fixed.intensity), onda istifadəçi ayarı nəzərə alınmır
+  const intensity = c.intensity?.[mode.fixed?.intensity ?? s.intensity];
   const length = c.length?.[s.length];
   if (!intensity) throw engineError("bad_setting", `Naməlum intensivlik: ${s.intensity}`);
   if (!length) throw engineError("bad_setting", `Naməlum uzunluq: ${s.length}`);

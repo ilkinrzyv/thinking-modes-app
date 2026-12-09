@@ -83,12 +83,23 @@ test("müdafiə komissiyası: Moderator və üç üzv rolu", () => {
   assert.match(p, /replace the general length setting/);
 });
 
-test("Amansız rəqabət: Strategiya qrupunda, sərt xətt və qeyd (notice) var", () => {
+test("Amansız rəqabət: ayrıca Strategiya bölməsi, sərt xətt, qeyd və kilidli ton", () => {
   const m = bundle.modes["ruthless-competition"];
   assert.ok(m, "ruthless-competition yoxdur");
-  assert.equal(m.category, "decision");
+  assert.equal(m.category, "strategy");
+  assert.deepEqual(bundle.order.filter((id) => bundle.modes[id].category === "strategy"), ["ruthless-competition"]);
   assert.equal(m.multiVoice, false);
   assert.match(m.prompt, /HARD LINE/);
   assert.match(m.prompt, /deceiving, coercing, blackmailing/);
+  assert.match(m.prompt, /close personal relationship/);
   assert.ok(m.notice?.az?.length > 20, "notice.az");
+  assert.ok(m.noticeShort?.az, "noticeShort.az");
+  assert.equal(m.badge?.az, "Sərt rejim");
+  assert.equal(m.fixed?.intensity, "hard");
+  // Kilidli ton: istifadəçi "gentle" seçsə də təlimata həmişə hard gedir
+  const t = buildInstructions(bundle, "ruthless-competition", { intensity: "gentle" });
+  assert.ok(t.includes(bundle.common.intensity.hard));
+  assert.ok(!t.includes(bundle.common.intensity.gentle));
+  // Başqa rejimlərdə istifadəçi tonu qalır
+  assert.ok(buildInstructions(bundle, "socratic", { intensity: "gentle" }).includes(bundle.common.intensity.gentle));
 });

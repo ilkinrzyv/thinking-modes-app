@@ -159,6 +159,14 @@ export function validateBundle(bundle) {
     need(m.example?.az?.length <= 120, `${at} example.az çox uzundur`);
     for (const f of ["when", "gain"]) need(!(m[f]?.az?.length > 70), `${at} ${f}.az çox uzundur (kartda ən çox 70 simvol)`);
     if (m.multiVoice) need(/Moderator/.test(m.prompt), `${at} çoxsəsli rejim promptunda Moderator yoxdur`);
+    // İstəyə bağlı: xəbərdarlıq qeydi (notice, noticeShort, badge) və kilidli ton (fixed.intensity)
+    if (m.notice != null) need(typeof m.notice.az === "string" && m.notice.az.length >= 10 && m.notice.az.length <= 200, `${at} notice.az 10–200 simvol olmalıdır`);
+    if (m.noticeShort != null) need(m.notice && typeof m.noticeShort.az === "string" && m.noticeShort.az.length <= 60, `${at} noticeShort.az ən çox 60 simvol və notice ilə birlikdə olmalıdır`);
+    if (m.badge != null) need(m.notice && typeof m.badge.az === "string" && m.badge.az.length <= 20, `${at} badge.az ən çox 20 simvol və notice ilə birlikdə olmalıdır`);
+    if (m.fixed != null) {
+      for (const k of Object.keys(m.fixed)) need(k === "intensity", `${at} fixed.${k} dəstəklənmir (yalnız fixed.intensity)`);
+      if (m.fixed.intensity != null) need(c.intensity?.[m.fixed.intensity], `${at} fixed.intensity ${Object.keys(c.intensity ?? {}).join("|")} olmalıdır`);
+    }
     if (m.stages) {
       need(Array.isArray(m.stages) && m.stages.length >= 2 && m.stages.length <= 7, `${at} stages 2–7 bənd olmalıdır`);
       for (const [i, st] of (Array.isArray(m.stages) ? m.stages : []).entries()) {

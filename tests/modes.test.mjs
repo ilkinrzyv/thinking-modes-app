@@ -89,9 +89,17 @@ test("validateBundle: pozulmuş rejimi tutur", () => {
   broken.modes.panel.prompt = "x".repeat(250);
   broken.modes["rubber-duck"].modelTier = "turbo";
   delete broken.modes.steelman.when;
+  broken.modes["ruthless-competition"].fixed = { intensity: "brutal", tone: "x" };
+  broken.modes["ruthless-competition"].badge = { az: "x".repeat(21) };
+  delete broken.modes.judge.notice;
+  broken.modes.judge.noticeShort = { az: "qeydsiz qısa qeyd" };
   broken.modes.feynman.gain.az = "x".repeat(71);
   const errors = validateBundle(broken);
   assert.ok(errors.some((e) => e.includes("[steelman]") && e.includes("when.az")));
+  assert.ok(errors.some((e) => e.includes("[ruthless-competition]") && e.includes("fixed.intensity")));
+  assert.ok(errors.some((e) => e.includes("[ruthless-competition]") && e.includes("fixed.tone")));
+  assert.ok(errors.some((e) => e.includes("[ruthless-competition]") && e.includes("badge.az")));
+  assert.ok(errors.some((e) => e.includes("[judge]") && e.includes("noticeShort.az")));
   assert.ok(errors.some((e) => e.includes("[feynman]") && e.includes("gain.az")));
   assert.ok(errors.some((e) => e.includes("[socratic]") && e.includes("check")));
   assert.ok(errors.some((e) => e.includes("[panel]") && e.includes("Moderator")));

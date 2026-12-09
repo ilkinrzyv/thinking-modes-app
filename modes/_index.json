@@ -5,6 +5,7 @@
     { "id": "philosophy", "name": { "az": "Fəlsəfə və dialektika" } },
     { "id": "creative", "name": { "az": "Yaradıcılıq və aydınlıq" } },
     { "id": "decision", "name": { "az": "Qərar və planlama" } },
+    { "id": "strategy", "name": { "az": "Strategiya və rəqabət" } },
     { "id": "practice", "name": { "az": "Simulyasiya və məşq" } },
     { "id": "self", "name": { "az": "Özünüdərk və inkişaf" } }
   ],

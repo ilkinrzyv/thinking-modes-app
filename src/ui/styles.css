@@ -103,6 +103,16 @@ button:disabled{cursor:default;opacity:.45}
 .mode .use+.use{margin-top:4px}
 .mode .use .k{font-weight:600;color:var(--coral-l)}
 .mode .go{color:var(--cream)}
+/* Xəbərdarlıq qeydi olan rejim (notice): kartda nişan, mövzu ekranında qutu, söhbətdə bir sətir */
+.mode .name-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-bottom:7px}
+.mode .name-row .name{margin-bottom:0}
+.badge{display:inline-flex;align-items:center;min-height:24px;padding:2px 10px 3px;border:1px solid var(--coral-l);border-radius:999px;font:600 11.5px/1 var(--text);color:var(--coral-l)}
+.nb-ring{flex:none;width:12px;height:12px;margin-top:4px;border:1.5px solid var(--coral);border-radius:50%}
+.topic-head>.notice-box{display:flex;gap:10px;max-width:36ch;margin-top:16px;padding:11px 14px 12px;border:1px solid var(--line-2);border-radius:16px;font-size:13.5px;line-height:1.45}
+.topic-head>.notice-box[hidden],.ses-notice[hidden]{display:none}
+.ses-notice{display:flex;align-items:center;gap:8px;flex:none;padding:0 22px 8px;font-size:12.5px;line-height:1.3;color:var(--mute)}
+.ses-notice .nb-ring{width:9px;height:9px;margin-top:0}
+.ses-notice span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 /* Mövzu */
 .topic-head{padding:28px 24px 26px}
@@ -356,4 +366,6 @@ button:disabled{cursor:default;opacity:.45}
 .seg input:focus-visible+label{outline:2px solid var(--coral);outline-offset:1px}
 .seg input:disabled+label{opacity:.5;cursor:default}
 .hint{margin-top:6px;font-size:12px;color:var(--mute)}
+.hint.fixed{color:var(--ink);font-weight:500}
+.hint[hidden]{display:none}
 .primary{display:block;width:100%;min-height:50px;margin-top:22px;border-radius:999px;background:var(--coral);color:var(--on-coral);font:600 15px var(--text);text-align:center}

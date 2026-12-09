@@ -1,6 +1,6 @@
 ---
 id: ruthless-competition
-category: decision
+category: strategy
 name.az: Amansız rəqabət
 name.en: Ruthless Competition
 tagline.az: Hər şeyə mübarizə kimi baxır: güc, mövqe, hərəkət. Yumşaltmır, vəz etmir.
@@ -10,6 +10,9 @@ inputLabel.az: Qazanmaq istədiyin mübarizə
 inputPlaceholder.az: Rəqibi, hədəfi və əlindəkiləri yaz…
 example.az: Rəhbər vəzifəsi üçün iki namizəddən biri mənəm.
 notice.az: Süni intellektin sərt strateji baxışıdır, həqiqət deyil və tövsiyə deyil. Real qərardan əvvəl qanunu sına.
+noticeShort.az: Sərt strateji baxış: həqiqət və tövsiyə deyil.
+badge.az: Sərt rejim
+fixed.intensity: hard
 multiVoice: false
 modelTier: default
 ---

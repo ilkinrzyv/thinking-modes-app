@@ -4,10 +4,10 @@ Bu fayl `PLAN.md`-ni tamamlayır. Əvvəlcə `PLAN.md` və `CLAUDE.md`-ni oxu, s
 
 > **Birləşdirildi: 2026-12-09.** 4-cü bölmə icra olunub. Bu repoda fərqlər (aşağıdakı mətn paketin ilkin halıdır):
 > - Kateqoriyalar: `practice` = **Simulyasiya və məşq**, `self` = **Özünüdərk və inkişaf** (klassik-akademik adlar). Hakim → `challenge` (Tənqid və sınaq), İnamı yenilə → `inquiry` (İdrak və öyrənmə).
-> - `ruthless-competition` (Amansız rəqabət) əvvəllər repoda yox idi; ayrıca əlavə olundu, `strategy` əvəzinə `decision` (Qərar və planlama, tab "Strategiya"). `notice.az` bundle-dadır, UI hələ göstərmir.
+> - `ruthless-competition` (Amansız rəqabət) əvvəllər repoda yox idi; ayrıca əlavə olundu, öz `strategy` bölməsində (Strategiya və rəqabət). `notice.az` kartda, mövzu ekranında və söhbətdə göstərilir; ton kilidlidir (`fixed.intensity: hard`).
 > - 8 kart sətri (`when`/`gain`) repo qaydasına görə ≤70 simvola qısaldıldı.
 > - `src/chain.js`: baton və hesabat mətnində xülasənin yalnız əsas mətni gedir (`<coach>`, `<next>`, `<map>`, `<stage>` atılır).
-> - Nəticə: 29 rejim, 7 qrup, 6 zəncir, 96 test. Qalan: 7-ci bölmə (əl sınaqları) və 10-cu bölmə (UI müzakirəsi).
+> - Nəticə: 29 rejim, 8 qrup, 6 zəncir, 96 test. Qalan: 7-ci bölmə (əl sınaqları) və 10-cu bölmə (UI müzakirəsi).
 
 ## 1. Məqsəd
 

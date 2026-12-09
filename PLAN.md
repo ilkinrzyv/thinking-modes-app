@@ -5,7 +5,7 @@
 
 ## Qərarlar (artıq qəbul olunub)
 - Platforma: Claude artifact (HTML səhifə). Claude çağırışı: `sample`. Yaddaş: `db` + `user` (tarixçə üçün, sonra).
-- 29 rejim, 7 qrup (aşağıdakı cədvəl) + 6 zəncir (`chains/chains.json`, `docs/chains.md`). Rejim = məlumat: `modes/<id>.md`. Yeni rejim əlavə etmək = bir fayl + `_index.json`-a bir sətir.
+- 29 rejim, 8 qrup (aşağıdakı cədvəl) + 6 zəncir (`chains/chains.json`, `docs/chains.md`). Rejim = məlumat: `modes/<id>.md`. Yeni rejim əlavə etmək = bir fayl + `_index.json`-a bir sətir.
 - İnterfeys birbaşa qurulmur. Əvvəl Claude Code istifadəçi ilə UI-ı müzakirə edir (istifadəçinin öz təklifləri olacaq). Müzakirə seçimlərlə və əvvəlcə nümunələr göstərilməklə aparılır.
 - Vizual dizayn `frontend-design` skill ilə icra olunur (qərarlar bağlandıqdan sonra).
 - Token qənaəti üçün UI-dan asılı olmayan hər şey artıq hazırdır: plan, rejim promptları, mühərrik, testlər.
@@ -40,7 +40,7 @@
 | 21 | first-principles | First principles | decision | problem / "belədir" qəbulu | – | default |
 | 22 | judge | Hakim | challenge | mübahisə (bir tərəfin hesabı) | – | complex |
 | 23 | belief-update | İnamı yenilə | inquiry | inam + faiz | – | complex |
-| 24 | ruthless-competition | Amansız rəqabət | decision | rəqabət / mübarizə | – | default |
+| 24 | ruthless-competition | Amansız rəqabət | strategy | rəqabət / mübarizə | – | default (ton kilidli: hard) |
 | 25 | hard-conversation | Çətin söhbət | practice | söhbət + qarşı tərəf | – | default |
 | 26 | interviewer | Müsahibəçi | practice | vəzifə + təcrübə | – | default |
 | 27 | defense-committee | Müdafiə komissiyası | practice | iş (mövzu, iddia, metod) | bəli | complex |
@@ -49,7 +49,7 @@
 
 Cədvəldə nömrə əlavə olunma sırasıdır; kataloq sırası `modes/_index.json`-dadır.
 
-Kateqoriyalar (klassik-akademik adlar; tab adı mötərizədə): challenge = Tənqid və sınaq (Tənqid); inquiry = İdrak və öyrənmə (İdrak); philosophy = Fəlsəfə və dialektika (Fəlsəfə); creative = Yaradıcılıq və aydınlıq (Yaradıcılıq); decision = Qərar və planlama (Strategiya); practice = Simulyasiya və məşq (Simulyasiya); self = Özünüdərk və inkişaf (Özünüdərk).
+Kateqoriyalar (klassik-akademik adlar; tab adı mötərizədə): challenge = Tənqid və sınaq (Tənqid); inquiry = İdrak və öyrənmə (İdrak); philosophy = Fəlsəfə və dialektika (Fəlsəfə); creative = Yaradıcılıq və aydınlıq (Yaradıcılıq); decision = Qərar və planlama (Qərar); strategy = Strategiya və rəqabət (Strategiya); practice = Simulyasiya və məşq (Simulyasiya); self = Özünüdərk və inkişaf (Özünüdərk).
 Hər rejimin kartında iki izah sətri var: `when.az` ("Nə vaxt") və `gain.az` ("Nə alırsan"), hər biri ≤70 simvol.
 Tier dəyərləri başlanğıcdır; real sınaqdan sonra dəyişdir.
 
@@ -77,10 +77,11 @@ Tier dəyərləri başlanğıcdır; real sınaqdan sonra dəyişdir.
 - 2026-12-08: İstifadəçi seçdi (təkliflər 1 və 3): **arqument xəritəsi** və **mərhələ göstəricisi** (qərarlar D6, D7). Xəritə: xülasə ilə birlikdə (əlavə çağırış yox), ağac görünüşü, 10 mübahisə rejimində; `_common.md` `mapFormat` + rejimdə `map.root/branch/end.az` və `## map`; `parseWrapUp` artıq `map` qaytarır; xülasə ekranı, Xülasələr paneli və Köçür mətni. Mərhələ: 7 rejimdə `## stages` ("english = Ad: izah"), `_common.md` `stageFormat`; model hər cavabın sonunda `<stage n="K"/>` yazır, ekranda gizlənir (`splitStage`, `currentStage`); mövzu sətrinin altında hissəli zolaq + "Hamısı" pəncərəsi. Saxta Claude da işarə və xəritə göndərir. 65 test. `dev.html`-də 375px, açıq/tünd tema yoxlanıldı. Yayımlandı (versiya `1796713444-9ec8`).
 - 2026-12-08: API sualı: Claude içində qalanda (artifact, istəsə desktop app kimi quraşdırma) API lazım deyil; müstəqil app üçün Claude API + server + giriş + öz baza lazımdır (təxmini xərc cavabda verildi). İstifadəçi hələ yol seçməyib.
 - 2026-12-08: Yeni qrup **Qərar və planlama** (`decision`): Pre-mortem, Inversion, İkinci dərəcəli düşüncə, Altı papaq (yeni) + First principles (inquiry-dən köçdü). Hamısında mərhələ zolağı; ilk üçündə xəritə. Altı papaq növbə ilə (hər dövr bir papaq, 6 mərhələ). Pre-mortem Red team-dən fərqlənsin deyə Red team-in "Nə vaxt" sətri dəyişdi (kənardan hücum). Qrup adları klassik-akademik üsluba qayıtdı (istifadəçi: "daha ciddi və cəlbedici"); 5 tab 375px-də bir sıraya sığsın deyə tab boşluqları azaldıldı. 21 rejim, 65 test. Yayımlandı (versiya `1796715815-a70b`).
-- 2026-12-09: **Paket 2 birləşdirildi** (`PLAN-ADDITIONS.md` 4-cü bölmə). 7 yeni rejim: Hakim (challenge), İnamı yenilə (inquiry), Çətin söhbət, Müsahibəçi, Müdafiə komissiyası (yeni `practice` = Simulyasiya və məşq), Mentor, Gələcək özün (yeni `self` = Özünüdərk və inkişaf). Əlavə olaraq istifadəçinin göndərdiyi **Amansız rəqabət** (`strategy` → bizdə `decision`; `notice.az` bundle-da var, UI hələ göstərmir). Zəncir: `src/chain.js`, `chains/chains.json` (6 zəncir), `scripts/build-chains.mjs`, `npm run build:chains`, `docs/chains.md`. Uyğunlaşdırma: 8 kart sətri ≤70 simvola qısaldıldı; baton və hesabat mətnində xülasədən `<coach>`/`<next>`/`<map>`/`<stage>` atılır (`parseWrapUp(...).body`); testlərdə sabit saylar `EXPECTED_ORDER.length`-dən hesablanır; order kateqoriyaya görə qruplaşıb (test var). 29 rejim, 7 qrup, 96 test, hər üç build yaşıl. `dev.html`-də 375px yoxlanıldı (7 tab iki sırada, Müdafiə komissiyası səsləri). Artifact yayımlanmayıb.
+- 2026-12-09: **Paket 2 birləşdirildi** (`PLAN-ADDITIONS.md` 4-cü bölmə). 7 yeni rejim: Hakim (challenge), İnamı yenilə (inquiry), Çətin söhbət, Müsahibəçi, Müdafiə komissiyası (yeni `practice` = Simulyasiya və məşq), Mentor, Gələcək özün (yeni `self` = Özünüdərk və inkişaf). Əlavə olaraq istifadəçinin göndərdiyi **Amansız rəqabət** (`strategy` → bizdə `decision`; `notice.az` bundle-da var, UI hələ göstərmir). Zəncir: `src/chain.js`, `chains/chains.json` (6 zəncir), `scripts/build-chains.mjs`, `npm run build:chains`, `docs/chains.md`. Uyğunlaşdırma: 8 kart sətri ≤70 simvola qısaldıldı; baton və hesabat mətnində xülasədən `<coach>`/`<next>`/`<map>`/`<stage>` atılır (`parseWrapUp(...).body`); testlərdə sabit saylar `EXPECTED_ORDER.length`-dən hesablanır; order kateqoriyaya görə qruplaşıb (test var). 29 rejim, 7 qrup, 96 test, hər üç build yaşıl. `dev.html`-də 375px yoxlanıldı (7 tab iki sırada, Müdafiə komissiyası səsləri). Commit `ff023b8`, push edildi, GitHub təsviri 29 rejimə yeniləndi. Artifact yayımlandı (versiya `1796773697-58e1`).
+- 2026-12-09: **Amansız rəqabət ayrıca bölməyə köçdü**: yeni `strategy` = **Strategiya və rəqabət** (tab "Strategiya"); "Qərar və planlama"nın tabı "Qərar" oldu. İstifadəçi: "sərt rejimdir". Yeni ümumi imkanlar (istənilən rejimdə işləyir): `notice.az` (mövzu ekranında qeyd qutusu), `noticeShort.az` (söhbətdə bir sətir), `badge.az` (kartda nişan, yoxdursa "Diqqət"), `fixed.intensity` (ton kilidlənir: engine istifadəçi tonunu nəzərə almır, ayarlarda Ton passiv + "Bu rejimdə həmişə: Sərt."). Səbəb: prompt "həmişə maksimum sərt" deyir, amma istifadəçi tonu da gedirdi (zidd göstəriş). build-modes bu sahələri yoxlayır. 96 test, 8 qrup; `dev.html`-də 375px yoxlanıldı (8 tab iki sırada).
 
 ## Növbəti addım
-1. **Artifact-ı yeniləmək** (istifadəçi təsdiqi gözlənilir): yeni 8 rejim real Claude-da sınansın deyə. Sonra `PLAN-ADDITIONS.md` 7-ci bölmədəki əl sınaqları (zəncirlərdən başqa, onların UI-ı yoxdur); nəticə `docs/testing.md`-ə.
+1. **Əl sınaqları** (artifact yenilənib, versiya `1796773697-58e1`): istifadəçi yeni 8 rejimi real Claude-da sınayır, `PLAN-ADDITIONS.md` 7-ci bölmədəki siyahı üzrə (zəncirlərdən başqa, onların UI-ı yoxdur); nəticə `docs/testing.md`-ə.
 2. **UI müzakirəsi** (`PLAN-ADDITIONS.md` 10-cu bölmə, `docs/ui-discussion.md` protokolu): zəncir bölməsi və addım göstəricisi, simulyatorlarda "Rolu tərk et və rəy ver" (= mövcud `wrapUp`) və `(coach)`/`(rəy)` fasiləsi, Müdafiə komissiyasının 4 səsi, `notice` qeydi (Amansız rəqabət; Hakim, Mentor, Gələcək özün üçün lazımdırmı). Qərarlar bağlanmamış UI kodu yazılmır.
 3. Təklif (seçilməyib): Mentor (GROW, 4 mərhələ) və Hakim üçün mərhələ zolağı, Hakim üçün arqument xəritəsi.
 

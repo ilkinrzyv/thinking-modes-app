@@ -1,6 +1,6 @@
 # CLAUDE.md — Düşüncə rejimləri app-ı
 
-İş adı: `thinking-modes-app`. 29 düşüncə/müzakirə rejimi (7 qrup) və 6 zəncir olan app. Claude içində artifact kimi işləyir; müzakirələr və cavablar app-ın içində `sample` (Claude çağırışı) ilə gedir, söhbət pəncərəsində yox.
+İş adı: `thinking-modes-app`. 29 düşüncə/müzakirə rejimi (8 qrup) və 6 zəncir olan app. Claude içində artifact kimi işləyir; müzakirələr və cavablar app-ın içində `sample` (Claude çağırışı) ilə gedir, söhbət pəncərəsində yox.
 
 ## Hər sessiyanın əvvəlində
 1. `PLAN.md` oxu (qısadır). "Növbəti addım"dan davam et.
