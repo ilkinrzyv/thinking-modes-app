@@ -466,6 +466,18 @@ test("compactData + restoreSession: təlimat atılır, bərpada yenidən qurulur
   assert.equal(r.settings.model, "claude-opus-5-5");
 });
 
+test("compactData: təkrar çağırış mesaj atmır (bərpa olunmuş zəncir hər dövrdə yenidən yazılır)", async () => {
+  const sample = fakeSample();
+  const s = createSession({ bundle, modeId: "socratic", topic: "Azadlıq", sample });
+  await s.start();
+  await s.send("cavab");
+  const once = compactData(s.serialize());
+  const twice = compactData(JSON.parse(JSON.stringify(once)));
+  assert.deepEqual(twice, once);
+  assert.notEqual(twice.messages, once.messages); // surət: mənbəni dəyişmək olar
+  assert.deepEqual(restoreSession({ bundle, sample, data: twice }).messages, s.messages);
+});
+
 test("restoreSession: pozulmuş məlumat aydın xəta verir", () => {
   const sample = fakeSample();
   assert.throws(() => restoreSession({ bundle, sample, data: null }), { code: "bad_data" });
@@ -498,6 +510,24 @@ test("splitStage: işarəni ayırır, axında yarımçıq işarəni gizlədir", 
   assert.equal(splitStage("Sual?\n<stage n=", { streaming: true }).text, "Sual?");
   assert.equal(splitStage("a < b", { streaming: false }).text, "a < b");
   assert.equal(splitStage("x <", { streaming: false }).text, "x <");
+});
+
+test("splitStage: axında '<' + boşluqdan sonrakı adi mətn gizlənmir, yarımçıq teq gizlənir", () => {
+  const live = (t) => splitStage(t, { streaming: true }).text;
+  assert.equal(live("Əgər x < y olarsa, bu da görünür."), "Əgər x < y olarsa, bu da görünür.");
+  assert.equal(live("Qiymət 5 <\n10 deyil"), "Qiymət 5 <\n10 deyil");
+  assert.equal(live("a <s b"), "a <s b");
+  assert.equal(live("Sual?\n<"), "Sual?");
+  assert.equal(live("Sual?\n<se"), "Sual?");
+  assert.equal(live('Sual?\n<stage n="2"'), "Sual?");
+  assert.equal(live("Sual?\n<secret>gizli"), "Sual?");
+  assert.equal(live("Sual?\n</secret"), "Sual?");
+});
+
+test("parseWrapUp: '<' + boşluq adi mətndir, yarımçıq teq atributla gizlənir", () => {
+  assert.equal(parseWrapUp("Nəticə: x < y və a <n b").body, "Nəticə: x < y və a <n b");
+  assert.equal(parseWrapUp('Mətn\n<coach clarity="4" evid').body, "Mətn");
+  assert.equal(parseWrapUp("Mətn\n<nex").body, "Mətn");
 });
 
 test("currentStage: son işarəli cavab, hədd daxilində", () => {

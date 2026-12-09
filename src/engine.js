@@ -113,12 +113,13 @@ export function buildWrapUpPrompt(bundle, modeId, settings = {}) {
   return `${bundle.common.wrapUpPreamble}\n${mode.wrapUp}${tail}${map}\n\nReply language: ${languageName(bundle, s.language)}.`;
 }
 
-// Axın zamanı sonda yarımçıq qalmış <coach ...> / <next> / <map> / <stage> / <secret> açılışını gizlədir
-const PARTIAL_WRAP_TAG = /<\/?(?:(?:c|co|coa|coac|coach|n|ne|nex|next|m|ma|map|s|st|sta|stag|stage|se|sec|secr|secre|secret)(?:\s[^>]*)?)?$/i;
+// Axın zamanı sonda yarımçıq qalmış <coach ...> / <next> / <map> / <stage> / <secret> açılışını gizlədir.
+// Atributlar (boşluqdan sonrakı hissə) yalnız tam teq adından sonra: "x < y" və "a <s b" adi mətndir.
+const PARTIAL_WRAP_TAG = /<\/?(?:c|co|coa|coac|n|ne|nex|m|ma|s|st|sta|stag|se|sec|secr|secre|(?:coach|next|map|stage|secret)(?:\s[^>]*)?)?$/i;
 
 // Mərhələ işarəsi: <stage n="2"/> (modelin cavabının sonunda; ekranda göstərilmir)
 const STAGE_TAG = /<stage\b[^>]*?\bn\s*=\s*["']?(\d{1,2})["']?[^>]*>(?:\s*<\/stage>)?/gi;
-const PARTIAL_HIDDEN = /<\/?(?:s|st|sta|stag|stage|se|sec|secr|secre|secret)?(?:\s[^>]*)?$/i;
+const PARTIAL_HIDDEN = /<\/?(?:s|st|sta|stag|se|sec|secr|secre|(?:stage|secret)(?:\s[^>]*)?)?$/i;
 
 // Gizli qeyd: <secret>…</secret> (yalnız `secret: true` rejimlərdə, ilk cavabda). Ekranda göstərilmir,
 // amma tarixçədə qalır: model hər dövrdə onu görür və ona sadiq qalır. Xülasədə açıq mətnlə açılır.
@@ -237,9 +238,13 @@ export function parseWrapUp(text) {
   return { body: src.replace(PARTIAL_WRAP_TAG, "").trim(), coach, next, map };
 }
 
-/** db-yə yazmaq üçün yığcam sessiya: birinci mesaj (təlimat) atılır, bərpada yenidən qurulur. */
+/**
+ * db-yə yazmaq üçün yığcam sessiya: birinci mesaj (təlimat) atılır, bərpada yenidən qurulur.
+ * Artıq yığcamdırsa olduğu kimi qalır (bərpa olunmuş zəncirin bitmiş addımları təkrar yazılanda mesaj itməsin).
+ */
 export function compactData(data) {
-  return { ...data, compact: true, messages: (data.messages ?? []).slice(1) };
+  const messages = data.messages ?? [];
+  return { ...data, compact: true, messages: data.compact ? [...messages] : messages.slice(1) };
 }
 
 /**

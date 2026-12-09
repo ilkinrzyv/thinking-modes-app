@@ -438,11 +438,17 @@ async function withRetry(fn) {
   }
 }
 
+// Saxlama hədəfi: açıq söhbət və ya zəncir. runCall bunu sorğudan əvvəl götürür: istifadəçi başqa söhbətə
+// keçəndən sonra bitən cavab da öz qeydinə yazılır, açıq söhbətin qeydinə yox.
+const persistTarget = () =>
+  state.chain
+    ? { run: state.chain, id: state.chainDbId, createdAt: state.chainCreatedAt }
+    : { s: state.session, id: state.sessionId, createdAt: state.sessionCreatedAt, summaryRounds: state.summaryRounds };
+
 // Hər uğurlu addımdan sonra söhbət saxlanır (indeks + mətn). announce: xülasə ekranında vəziyyəti göstər.
-function persistSession(announce = false) {
-  if (state.chain) return persistChain(announce);
-  const s = state.session;
-  const id = state.sessionId;
+function persistSession(announce = false, t = persistTarget()) {
+  if (t.run) return persistChain(announce, t);
+  const { s, id } = t;
   if (!s || !id || s.messages.length < 2) return;
   if (announce) {
     state.saveStatus = "saving";
@@ -460,10 +466,10 @@ function persistSession(announce = false) {
     topic: s.topic.slice(0, 2000),
     rounds,
     summary: s.summary ?? null,
-    summaryRounds: s.summary ? (state.summaryRounds ?? rounds) : null,
+    summaryRounds: s.summary ? (t.summaryRounds ?? rounds) : null,
     scores: s.summary ? (parseWrapUp(s.summary).coach?.scores ?? null) : null,
     language: s.settings.language,
-    createdAt: state.sessionCreatedAt || now,
+    createdAt: t.createdAt || now,
     updatedAt: now,
   };
   lib.chain = lib.chain
@@ -494,9 +500,8 @@ const clipText = (t, n) => (t.length > n ? t.slice(0, n - 1).trimEnd() + "…" :
 const plainBody = (s) => parseWrapUp(s ?? "").body.replace(/\*\*(.+?)\*\*/g, "$1");
 const stepText = (st) => st.baton || plainBody(st.summary);
 
-function persistChain(announce = false) {
-  const run = state.chain;
-  const id = state.chainDbId;
+function persistChain(announce, t) {
+  const { run, id } = t;
   if (!run || !id || !run.session) return;
   if (announce) {
     state.saveStatus = "saving";
@@ -523,7 +528,7 @@ function persistChain(announce = false) {
     report: run.finished ? rep.steps.map((st) => ({ label: st.label, modeId: st.modeId, rounds: st.rounds, text: clipText(stepText(st), 1500) })) : null,
     scores: null,
     language: run.settings.language,
-    createdAt: state.chainCreatedAt || now,
+    createdAt: t.createdAt || now,
     updatedAt: now,
   };
   lib.chain = lib.chain
@@ -1134,6 +1139,7 @@ async function resumeConvo(id) {
     if (!snap.exists) throw new Error("missing");
     if (it?.kind === "chain") {
       const run = restoreChainRun({ bundle, chains: chainsData, sample: sampleProxy, data: snap.data() });
+      dropPending();
       Object.assign(state, {
         chain: run,
         session: run.session,
@@ -1152,6 +1158,7 @@ async function resumeConvo(id) {
       return go(run.finished ? "report" : "session");
     }
     const s = restoreSession({ bundle, sample: sampleProxy, data: snap.data() });
+    dropPending();
     Object.assign(state, {
       chain: null,
       chainDbId: null,
@@ -1275,7 +1282,8 @@ function renderModes() {
   const s = state.session;
   const r = $("resume");
   const run = state.chain;
-  r.hidden = run ? !(run.session && !run.finished) : !(s && s.messages.length > 1);
+  const live = !!state.pending; // cavab hələ gəlir (istifadəçi axın zamanı geri qayıdıb): söhbətə qayıtmaq olsun
+  r.hidden = run ? !((run.session || live) && !run.finished) : !(s && (s.messages.length > 1 || live));
   if (!r.hidden) $("resume-text").textContent = run ? T.resume(run.chain.name.az, run.topic) : T.resume(bundle.modes[s.modeId].name.az, s.topic);
   renderLibCount();
   refreshNotes();
@@ -1394,6 +1402,7 @@ function startChain(topic) {
     note.hidden = false;
     return;
   }
+  dropPending();
   Object.assign(state, {
     chain: run,
     session: null,
@@ -1431,6 +1440,7 @@ function startSession(e) {
     note.hidden = false;
     return;
   }
+  dropPending();
   Object.assign(state, { chain: null, chainDbId: null, session: s, sessionId: newId(), sessionCreatedAt: Date.now(), summaryRounds: null, saveStatus: null, switchTopic: null, topicDraft: "", marks: new Map(), error: null, notice: null });
   $("msg").value = "";
   autosize();
@@ -1728,12 +1738,22 @@ function noticeFor(r) {
   return parts.join(" ") || null;
 }
 
+// Söhbət əvəz olunanda (yeni söhbət, zəncir, Söhbətlərdən davam) arxada gedən sorğu dayandırılır.
+// state.pending dərhal boşalır: runCall həmin sorğunun nəticəsini yeni söhbətə yazmır (bax: mine).
+function dropPending() {
+  const p = state.pending;
+  if (!p) return;
+  state.pending = null;
+  p.ctrl.abort();
+}
+
 // Bütün Claude çağırışları buradan keçir: start | send | regen | wrap
 // Zəncirdə əlavə olaraq: prep (xülasə → keçid ekranı) | next (arg = baton) | finish (hesabat)
 async function runCall(kind, arg) {
   const s = state.session;
   const run = state.chain;
   if ((!s && !run) || state.pending) return;
+  const target = persistTarget();
   const ctrl = new AbortController();
   const p = { kind, userText: kind === "send" ? arg : null, text: "", ctrl, round: 0 };
   Object.assign(state, { pending: p, error: null, notice: null });
@@ -1766,21 +1786,26 @@ async function runCall(kind, arg) {
       else if (kind === "prep") r = await run.summarize(opts);
       else if (kind === "next") r = await run.next(opts, { baton: arg });
       else r = await run.finish(opts);
-      if (state.chain === run) state.session = run.session;
     } else if (kind === "start") r = await s.start(opts);
     else if (kind === "send") r = await s.send(arg, opts);
     else if (kind === "regen") r = await s.regenerate(opts);
     else r = await s.wrapUp(opts);
-    state.pending = null;
+    // mine=false: istifadəçi bu arada başqa söhbətə keçib (dropPending). Cavab yalnız öz qeydinə yazılır.
+    const mine = state.pending === p;
+    if (mine) state.pending = null;
+    if (kind === "wrap") target.summaryRounds = s.messages.filter((m) => m.role === "assistant").length;
+    persistSession(mine && (kind === "wrap" || kind === "finish"), target);
+    if (!mine) return;
     state.notice = noticeFor(r);
-    if (kind === "wrap") state.summaryRounds = s.messages.filter((m) => m.role === "assistant").length;
-    if (kind === "prep" && state.chain === run) state.handoffDraft = plainBody(r?.summary);
-    if (kind === "next" && state.chain === run) {
+    if (run) state.session = run.session;
+    if (kind === "wrap") state.summaryRounds = target.summaryRounds;
+    if (kind === "prep") state.handoffDraft = plainBody(r?.summary);
+    if (kind === "next") {
       Object.assign(state, { handoffDraft: null, marks: new Map() });
       go("session", { focus: false });
     }
-    persistSession(kind === "wrap" || kind === "finish");
   } catch (err) {
+    if (state.pending !== p) return; // dayandırılmış köhnə sorğu: vəziyyət dəyişməyib, yeni söhbətə toxunma
     state.pending = null;
     const k = err?.code === "unavailable" ? "unavailable" : classifyError(err);
     if (p.userText && !$("msg").value) $("msg").value = p.userText; // göndərilməyən mətn itmir
@@ -1878,6 +1903,7 @@ function leaveSummary() {
 }
 
 function newSession() {
+  dropPending();
   Object.assign(state, {
     session: null,
     sessionId: null,
