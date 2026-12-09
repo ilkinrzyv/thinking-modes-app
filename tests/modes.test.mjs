@@ -12,15 +12,20 @@ const EXPECTED_ORDER = [
   "cross-examination",
   "fallacy-hunter",
   "judge",
+  "formal-debate",
   "socratic",
   "feynman",
   "five-whys",
   "teach-back",
   "belief-update",
+  "fermi",
+  "calibration",
   "dialectic",
   "thought-experiment",
   "persona-debate",
   "panel",
+  "ideological-turing",
+  "ethics-lab",
   "brainstorm-scamper",
   "analogy",
   "rubber-duck",
@@ -30,9 +35,12 @@ const EXPECTED_ORDER = [
   "six-hats",
   "first-principles",
   "ruthless-competition",
+  "war-game",
+  "scenario-planning",
   "hard-conversation",
   "interviewer",
   "defense-committee",
+  "negotiation",
   "mentor",
   "future-self",
 ];
@@ -63,9 +71,9 @@ test("hər kateqoriyada ən az bir rejim var", () => {
   }
 });
 
-test("çoxsəsli rejimlər: defense-committee, panel, persona-debate", () => {
+test("çoxsəsli rejimlər: defense-committee, ethics-lab, panel, persona-debate", () => {
   const voices = bundle.order.filter((id) => bundle.modes[id].multiVoice);
-  assert.deepEqual(voices.sort(), ["defense-committee", "panel", "persona-debate"]);
+  assert.deepEqual(voices.sort(), ["defense-committee", "ethics-lab", "panel", "persona-debate"]);
 });
 
 test("rubber-duck quick, qalanlarında quick yoxdur", () => {
@@ -106,11 +114,11 @@ test("validateBundle: pozulmuş rejimi tutur", () => {
   assert.ok(errors.some((e) => e.includes("[rubber-duck]") && e.includes("modelTier")));
 });
 
-test("mərhələ göstəricisi 11 rejimdə, xəritə 13 rejimdə", () => {
+test("mərhələ göstəricisi 18 rejimdə, xəritə 16 rejimdə", () => {
   const withStages = bundle.order.filter((id) => bundle.modes[id].stages);
   const withMap = bundle.order.filter((id) => bundle.modes[id].map);
-  assert.deepEqual(withStages.sort(), ["brainstorm-scamper", "dialectic", "first-principles", "five-whys", "inversion", "pre-mortem", "second-order", "six-hats", "socratic", "teach-back", "thought-experiment"]);
-  assert.deepEqual(withMap.sort(), ["cross-examination", "devils-advocate", "dialectic", "fallacy-hunter", "inversion", "panel", "persona-debate", "pre-mortem", "red-team", "second-order", "socratic", "steelman", "thought-experiment"]);
+  assert.deepEqual(withStages.sort(), ["brainstorm-scamper", "calibration", "dialectic", "fermi", "first-principles", "five-whys", "formal-debate", "ideological-turing", "inversion", "negotiation", "pre-mortem", "scenario-planning", "second-order", "six-hats", "socratic", "teach-back", "thought-experiment", "war-game"]);
+  assert.deepEqual(withMap.sort(), ["cross-examination", "devils-advocate", "dialectic", "ethics-lab", "fallacy-hunter", "formal-debate", "inversion", "panel", "persona-debate", "pre-mortem", "red-team", "scenario-planning", "second-order", "socratic", "steelman", "thought-experiment"]);
   for (const id of withStages) for (const st of bundle.modes[id].stages) assert.ok(st.en && st.name.az && st.hint.az, id);
 });
 

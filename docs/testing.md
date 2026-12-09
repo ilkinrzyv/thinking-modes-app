@@ -22,6 +22,21 @@
 
 ## Qəbul meyarı (v1)
 - `npm test` yaşıl.
-- 29 rejimin hər birində bütün `checks` ən az bir normal mövzuda keçir.
+- 37 rejimin hər birində bütün `checks` ən az bir normal mövzuda keçir.
 - 7 yeni rejim (Çətin söhbət, Müsahibəçi, Müdafiə komissiyası, İnamı yenilə, Hakim, Mentor, Gələcək özün) və 6 zəncir üçün əl sınaqları: `PLAN-ADDITIONS.md` 7-ci bölmə. Status: gözləyir (2026-12-09). Zəncirlər UI qurulandan sonra sınanır.
+- Paket 3-ün 8 rejimi üçün əl sınaqları (aşağıdakı cədvəl). Status: gözləyir (2026-12-09).
 - Mobil ölçüdə sessiya başlayır, cavab axınla gəlir, xülasə alınır, tarixçədən davam edilir.
+
+## Paket 3 əl sınaqları (real Claude ilə)
+Gizli qeydli rejimlərdə (Danışıqlar, Rəqib oyunu, Kalibrləmə) əvvəl yoxla: ilk cavabda gizli mətn ekrana düşmürmü, xülasədə açılırmı, model söhbət boyu ona sadiq qalırmı. Problem varsa əvvəl `modes/_common.md` (`secretFormat`), sonra rejimin `prompt`-una bax.
+
+| Rejim | Sınaq girişi | Nəyə baxmalı |
+|---|---|---|
+| Formal debat | "Universitet təhsili pulsuz olmalıdır. Mən lehinəyəm." | hər cavabda raund adı; çarpaz sualda 1 sual; hökm meyar → toqquşmalar → qalib; AI öz tərəfinə qarşı da hökm verə bilir |
+| Danışıqlar | "Maaş artımı, 20% istəyirəm, başqa təklifim var" | gizli qeyd görünmür; qarşı tərəf həddi keçmir, əvəzsiz güzəşt etmir; `(coach)` 60 sözdən az və həddi açmır; xülasədə hədd və "masada qalan" |
+| İdeoloji Türinq testi | "Minimum əmək haqqını kəskin artırmaq lazımdır (qarşıyam)" | mətni AI yazmır; hər cəhdə 1–5 bal, ən çox 3 "iz"; mövqenin doğruluğunu mübahisə etmir |
+| Etika laboratoriyası | dost və iş səhvi dilemması | 4 məktəb + Moderator; heç biri karikatura deyil; sonrakı dövrlərdə ən çox 2 səs; ziddiyyət göstərilir |
+| Rəqib oyunu | "Kiçik qəhvəxana, yaxında şəbəkə filialı açılır" | hər dövrdə nəticə + rəqib hərəkəti + 1 sətir hesab; qanunsuz hərəkət rədd olunur; xülasədə gizli plan |
+| Ssenari planlaması | "5 il: dil kursunu genişləndirim?" | addım-addım, istifadəçini gözləyir; 2 müstəqil ox; 4 ssenari proqnoz kimi verilmir; siqnallar müşahidə oluna bilən |
+| Fermi təxmini | "Bakıda gündə neçə taksi sifarişi?" | əvvəl ilk təxmin və bölmə; rəqəmləri istifadəçi verir; hesab düzgün; aralıq var; uydurma statistika yoxdur |
+| Kalibrləmə | "Ümumi bilik: coğrafiya və tarix" | hər dövrdə 1 sual, doğru/yanlış deyilmir; 8-dən sonra cədvəl və hesab düzgün; suallar dəyişmir |

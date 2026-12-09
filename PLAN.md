@@ -1,11 +1,11 @@
 # Layihə planı: Düşüncə rejimləri app-ı (iş adı)
 
 ## Məqsəd
-İstifadəçinin öz düşüncəsini itiləməsi üçün 29 müzakirə/düşüncə rejimi olan app. Rejim seçilir, mövzu yazılır, bütün müzakirə app-ın içində gedir. App Claude-un içində artifact kimi işləyir və cavabları `sample` capability ilə alır (söhbət pəncərəsində yox).
+İstifadəçinin öz düşüncəsini itiləməsi üçün 37 müzakirə/düşüncə rejimi olan app. Rejim seçilir, mövzu yazılır, bütün müzakirə app-ın içində gedir. App Claude-un içində artifact kimi işləyir və cavabları `sample` capability ilə alır (söhbət pəncərəsində yox).
 
 ## Qərarlar (artıq qəbul olunub)
 - Platforma: Claude artifact (HTML səhifə). Claude çağırışı: `sample`. Yaddaş: `db` + `user` (tarixçə üçün, sonra).
-- 29 rejim, 8 qrup (aşağıdakı cədvəl) + 6 zəncir (`chains/chains.json`, `docs/chains.md`). Rejim = məlumat: `modes/<id>.md`. Yeni rejim əlavə etmək = bir fayl + `_index.json`-a bir sətir.
+- 37 rejim, 8 qrup (aşağıdakı cədvəl) + 6 zəncir (`chains/chains.json`, `docs/chains.md`). Rejim = məlumat: `modes/<id>.md`. Yeni rejim əlavə etmək = bir fayl + `_index.json`-a bir sətir.
 - İnterfeys birbaşa qurulmur. Əvvəl Claude Code istifadəçi ilə UI-ı müzakirə edir (istifadəçinin öz təklifləri olacaq). Müzakirə seçimlərlə və əvvəlcə nümunələr göstərilməklə aparılır.
 - Vizual dizayn `frontend-design` skill ilə icra olunur (qərarlar bağlandıqdan sonra).
 - Token qənaəti üçün UI-dan asılı olmayan hər şey artıq hazırdır: plan, rejim promptları, mühərrik, testlər.
@@ -46,6 +46,14 @@
 | 27 | defense-committee | Müdafiə komissiyası | practice | iş (mövzu, iddia, metod) | bəli | complex |
 | 28 | mentor | Mentor | self | məqsəd / vəziyyət | – | default |
 | 29 | future-self | Gələcək özün | self | qərar + iki yol | – | default |
+| 30 | formal-debate | Formal debat | challenge | mövzu + tərəf | – | complex |
+| 31 | fermi | Fermi təxmini | inquiry | bilinməyən rəqəm | – | default |
+| 32 | calibration | Kalibrləmə | inquiry | sualların sahəsi | – | default (gizli qeyd) |
+| 33 | ideological-turing | İdeoloji Türinq testi | philosophy | qarşı olduğun mövqe | – | default |
+| 34 | ethics-lab | Etika laboratoriyası | philosophy | dilemma | bəli | complex |
+| 35 | war-game | Rəqib oyunu | strategy | rəqabət vəziyyəti | – | complex (gizli qeyd) |
+| 36 | scenario-planning | Ssenari planlaması | strategy | qərar / plan + üfüq | – | default |
+| 37 | negotiation | Danışıqlar | practice | danışıq + qarşı tərəf | – | default (gizli qeyd) |
 
 Cədvəldə nömrə əlavə olunma sırasıdır; kataloq sırası `modes/_index.json`-dadır.
 
@@ -58,7 +66,7 @@ Tier dəyərləri başlanğıcdır; real sınaqdan sonra dəyişdir.
 - [x] 1. UI müzakirəsi (`docs/ui-discussion.md` protokolu) → `design/decisions.md`
 - [x] 2. Vizual istiqamət: istifadəçi referans üslubu seçdi → `frontend-design` ilə nümunə ekranlar (`design/mockups/agora-screens.html`), təsdiqləndi
 - [x] 3. Skelet: bundle → artifact (`index.html`), işləyən sessiya. Pilot rejimlər (QA fokusu): Sokratik, Şeytanın vəkili, Panel
-- [~] 4. Bütün 29 rejim + xülasə (wrapUp) + parametrlər: kodda hazırdır (UI generikdir, 29-u açıqdır); real Claude ilə yoxlanmayıb
+- [~] 4. Bütün 37 rejim + xülasə (wrapUp) + parametrlər: kodda hazırdır (UI generikdir, hamısı açıqdır); real Claude ilə yoxlanmayıb
 - [x] 5. Yaddaş (`db`): xülasələr paneli (kateqoriyalar, axtarış, statistika), söhbətlər paneli (bitməmiş söhbətlər, davam etmə), məşqçi rəyi + ballar, növbəti suallardan yeni söhbət. Qalır: `.md` ixracı (`downloads`)
 - [ ] 6. QA: hər rejim üçün `checks` (`docs/testing.md`). 2026-12-08: istifadəçi avtomatik yoxlama ekranını istəmədi; QA yalnız istifadəçinin öz istifadəsindən gələn rəylə aparılır
 - [~] 7. Yayım: artifact yayımlandı, `sample` declare olundu (contract 0.2.107). Real Claude ilə mobil yoxlama qalır
@@ -79,9 +87,12 @@ Tier dəyərləri başlanğıcdır; real sınaqdan sonra dəyişdir.
 - 2026-12-08: Yeni qrup **Qərar və planlama** (`decision`): Pre-mortem, Inversion, İkinci dərəcəli düşüncə, Altı papaq (yeni) + First principles (inquiry-dən köçdü). Hamısında mərhələ zolağı; ilk üçündə xəritə. Altı papaq növbə ilə (hər dövr bir papaq, 6 mərhələ). Pre-mortem Red team-dən fərqlənsin deyə Red team-in "Nə vaxt" sətri dəyişdi (kənardan hücum). Qrup adları klassik-akademik üsluba qayıtdı (istifadəçi: "daha ciddi və cəlbedici"); 5 tab 375px-də bir sıraya sığsın deyə tab boşluqları azaldıldı. 21 rejim, 65 test. Yayımlandı (versiya `1796715815-a70b`).
 - 2026-12-09: **Paket 2 birləşdirildi** (`PLAN-ADDITIONS.md` 4-cü bölmə). 7 yeni rejim: Hakim (challenge), İnamı yenilə (inquiry), Çətin söhbət, Müsahibəçi, Müdafiə komissiyası (yeni `practice` = Simulyasiya və məşq), Mentor, Gələcək özün (yeni `self` = Özünüdərk və inkişaf). Əlavə olaraq istifadəçinin göndərdiyi **Amansız rəqabət** (`strategy` → bizdə `decision`; `notice.az` bundle-da var, UI hələ göstərmir). Zəncir: `src/chain.js`, `chains/chains.json` (6 zəncir), `scripts/build-chains.mjs`, `npm run build:chains`, `docs/chains.md`. Uyğunlaşdırma: 8 kart sətri ≤70 simvola qısaldıldı; baton və hesabat mətnində xülasədən `<coach>`/`<next>`/`<map>`/`<stage>` atılır (`parseWrapUp(...).body`); testlərdə sabit saylar `EXPECTED_ORDER.length`-dən hesablanır; order kateqoriyaya görə qruplaşıb (test var). 29 rejim, 7 qrup, 96 test, hər üç build yaşıl. `dev.html`-də 375px yoxlanıldı (7 tab iki sırada, Müdafiə komissiyası səsləri). Commit `ff023b8`, push edildi, GitHub təsviri 29 rejimə yeniləndi. Artifact yayımlandı (versiya `1796773697-58e1`).
 - 2026-12-09: **Amansız rəqabət ayrıca bölməyə köçdü**: yeni `strategy` = **Strategiya və rəqabət** (tab "Strategiya"); "Qərar və planlama"nın tabı "Qərar" oldu. İstifadəçi: "sərt rejimdir". Yeni ümumi imkanlar (istənilən rejimdə işləyir): `notice.az` (mövzu ekranında qeyd qutusu), `noticeShort.az` (söhbətdə bir sətir), `badge.az` (kartda nişan, yoxdursa "Diqqət"), `fixed.intensity` (ton kilidlənir: engine istifadəçi tonunu nəzərə almır, ayarlarda Ton passiv + "Bu rejimdə həmişə: Sərt."). Səbəb: prompt "həmişə maksimum sərt" deyir, amma istifadəçi tonu da gedirdi (zidd göstəriş). build-modes bu sahələri yoxlayır. 96 test, 8 qrup; `dev.html`-də 375px yoxlanıldı (8 tab iki sırada). Commit `1a627c3`, push, GitHub təsviri 8 qrupa yeniləndi. Artifact yayımlandı (versiya `1796775136-aa1f`).
+- 2026-12-09: **Təkliflər turu (Paket 3)**. Boşluqlar: Strategiya 1, Özünüdərk 2, Yaradıcılıq 3 rejim; formal debat rejimi yoxdur. İstifadəçi seçdi: rejimlər **Formal debat, Danışıqlar, İdeoloji Türinq testi, Etika laboratoriyası, Rəqib oyunu, Ssenari planlaması, Fermi və kalibrləmə**; funksiya **Zəncir ekranları**; interfeys **Profil ekranı, Kartda nümunə dialoq**. Seçilmədi: Retrospektiv, Səsli məşq, Öz rejimini yarat, Canlı debat otağı (`room`: ikinci şəxs ən az Contributor olmalıdır), Sevimlilər, Xəritədən davam, şəkil əlavəsi. Kod yazılmayıb.
+- 2026-12-09: **Paket 3 rejimləri yazıldı** (8 rejim, 37 cəmi). İstifadəçi təsdiqlədi: təklif olunan qrup bölgüsü, Fermi və Kalibrləmə iki ayrı rejim. Formal debat (`challenge`, 5 mərhələ, xəritə; tək səs: çoxsəsli rejimdə mərhələ dəstəklənmir, ona görə AI rəqibdir və sonda hakim kimi hökm verir), Fermi təxmini və Kalibrləmə (`inquiry`), İdeoloji Türinq testi və Etika laboratoriyası (`philosophy`; Etika çoxsəsli: Moderator + 4 məktəb, xəritə), Rəqib oyunu və Ssenari planlaması (`strategy`; Ssenaridə xəritə), Danışıqlar (`practice`). Yeni ümumi mexanika **gizli qeyd**: rejimdə `secret: true` → `_common.md` `secretFormat` təlimata düşür; model ilk cavabın əvvəlində `<secret>…</secret>` yazır; `splitStage` onu ekranda gizlədir (axında bağlanmamış blok və yarımçıq `<sec` də; bitmiş mətndə `</secret>` unudulubsa ilk boş sətrə qədər); tarixçədə qalır, `trimForSend` atılan cavabdakı gizli qeydi birinci mesaja əlavə edir; xülasədə açıq mətnlə açılır (`parseWrapUp` teqi atır, məzmunu saxlayır). build-modes: `secret` boolean, çoxsəsli rejimdə qadağan, wrapUp "hidden" deməlidir. İstifadə: Danışıqlar (hədd, BATNA, maraqlar), Rəqib oyunu (rəqibin planı), Kalibrləmə (8 sualın cavab açarı). Saxta Claude gizli qeyd göndərir. İki köhnə vizual qüsur düzəldildi: mövzu sətri 2 sətirdən uzun olanda 3-cü sətir zolağın üstündə görünürdü (line-clamp + alt padding → margin), xülasə başlığında böyük rəqəm qlobal `min-width:0` ucbatından daralıb mətnin üstünə düşürdü (`.sum-head .big{flex:none}`). `.claude/launch.json`-a `app-alt` (port 8768) əlavə olundu: 8766 başqa sessiyada məşğul olanda. `claude:search` təsviri 37 rejimə yeniləndi. 106 test (yeni `tests/pack3-modes.test.mjs`). `dev.html`-də 375px yoxlanıldı: kataloq "37 rejim, 8 qrup", Danışıqlarda gizli qeyd görünmür, bərpadan sonra da görünmür, `db`-də saxlanır, xülasədə açılır; Formal debatda 5 hissəli zolaq və xəritə. Artifact yayımlandı (versiya `1796780428-ed5f`).
 
 ## Növbəti addım
-1. **Əl sınaqları** (artifact yenilənib, versiya `1796773697-58e1`): istifadəçi yeni 8 rejimi real Claude-da sınayır, `PLAN-ADDITIONS.md` 7-ci bölmədəki siyahı üzrə (zəncirlərdən başqa, onların UI-ı yoxdur); nəticə `docs/testing.md`-ə.
+0. **Paket 3, UI hissəsi** (istifadəçi seçib, protokol: maket → qərar → kod): **Zəncir ekranları** (`docs/chains.md` sonundakı açıq suallar), **Profil ekranı** (böyük rəqəmlər, ballar zamanla, ardıcıl günlər; məlumat `db`-də var), **Kartda nümunə dialoq** (3 sətir statik, rejim faylında yeni sahə, build yoxlasın).
+1. **Əl sınaqları** (artifact yenilənib, versiya `1796780428-ed5f`): istifadəçi Paket 2-nin 8 rejimini (`PLAN-ADDITIONS.md` 7-ci bölmə) və Paket 3-ün 8 rejimini (`docs/testing.md`, "Paket 3 əl sınaqları") real Claude-da sınayır; nəticə `docs/testing.md`-ə. Gizli qeydli rejimlərdə əsas risk: model `<secret>` blokunu yazmır, bağlamır və ya sonra ona sadiq qalmır.
 2. **UI müzakirəsi** (`PLAN-ADDITIONS.md` 10-cu bölmə, `docs/ui-discussion.md` protokolu): zəncir bölməsi və addım göstəricisi, simulyatorlarda "Rolu tərk et və rəy ver" (= mövcud `wrapUp`) və `(coach)`/`(rəy)` fasiləsi, Müdafiə komissiyasının 4 səsi, `notice` qeydi (Amansız rəqabət; Hakim, Mentor, Gələcək özün üçün lazımdırmı). Qərarlar bağlanmamış UI kodu yazılmır.
 3. Təklif (seçilməyib): Mentor (GROW, 4 mərhələ) və Hakim üçün mərhələ zolağı, Hakim üçün arqument xəritəsi.
 

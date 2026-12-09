@@ -87,7 +87,7 @@ test("listModes və modesByCategory", () => {
     bundle.categories.map((c) => c.id),
   );
   // Tənqid, İdrak, Fəlsəfə, Yaradıcılıq, Qərar, Strategiya, Simulyasiya, Özünüdərk
-  assert.deepEqual(groups.map((g) => g.modes.length), [6, 5, 4, 3, 5, 1, 3, 2]);
+  assert.deepEqual(groups.map((g) => g.modes.length), [7, 7, 6, 3, 5, 3, 4, 2]);
 });
 
 test("session.start: bir user mesajı göndərir, cache=false, modelTier rejimdən", async () => {

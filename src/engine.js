@@ -86,6 +86,7 @@ export function buildInstructions(bundle, modeId, settings = {}) {
     c.preamble,
     `MODE: ${mode.name.en}\n${mode.prompt}`,
     stages,
+    mode.secret ? c.secretFormat : null,
     mode.multiVoice ? c.voiceFormat : null,
     `SETTINGS\n- ${intensity}\n- ${length}\n- Reply language: ${languageName(bundle, s.language)}`,
   ]
@@ -109,24 +110,42 @@ export function buildWrapUpPrompt(bundle, modeId, settings = {}) {
   return `${bundle.common.wrapUpPreamble}\n${mode.wrapUp}${tail}${map}\n\nReply language: ${languageName(bundle, s.language)}.`;
 }
 
-// Axın zamanı sonda yarımçıq qalmış <coach ...> / <next> / <map> / <stage> açılışını gizlədir
-const PARTIAL_WRAP_TAG = /<\/?(?:(?:c|co|coa|coac|coach|n|ne|nex|next|m|ma|map|s|st|sta|stag|stage)(?:\s[^>]*)?)?$/i;
+// Axın zamanı sonda yarımçıq qalmış <coach ...> / <next> / <map> / <stage> / <secret> açılışını gizlədir
+const PARTIAL_WRAP_TAG = /<\/?(?:(?:c|co|coa|coac|coach|n|ne|nex|next|m|ma|map|s|st|sta|stag|stage|se|sec|secr|secre|secret)(?:\s[^>]*)?)?$/i;
 
 // Mərhələ işarəsi: <stage n="2"/> (modelin cavabının sonunda; ekranda göstərilmir)
 const STAGE_TAG = /<stage\b[^>]*?\bn\s*=\s*["']?(\d{1,2})["']?[^>]*>(?:\s*<\/stage>)?/gi;
-const PARTIAL_STAGE = /<\/?(?:s|st|sta|stag|stage)?(?:\s[^>]*)?$/i;
+const PARTIAL_HIDDEN = /<\/?(?:s|st|sta|stag|stage|se|sec|secr|secre|secret)?(?:\s[^>]*)?$/i;
+
+// Gizli qeyd: <secret>…</secret> (yalnız `secret: true` rejimlərdə, ilk cavabda). Ekranda göstərilmir,
+// amma tarixçədə qalır: model hər dövrdə onu görür və ona sadiq qalır. Xülasədə açıq mətnlə açılır.
+const SECRET_BLOCK = /<secret>[\s\S]*?<\/secret>/gi;
+const SECRET_OPEN = /<secret>/i;
+
+function stripSecret(text, streaming) {
+  let out = text.replace(SECRET_BLOCK, "");
+  const open = SECRET_OPEN.exec(out);
+  if (open) {
+    // Bağlanmamış blok: axında sona qədər gizlət; bitmiş mətndə (model </secret>-i unudubsa) ilk boş sətrə qədər
+    const rest = out.slice(open.index);
+    const cut = streaming ? -1 : rest.search(/\n\s*\n/);
+    out = out.slice(0, open.index) + (cut < 0 ? "" : rest.slice(cut));
+  }
+  return out === text ? out : out.replace(/^\s+/, "");
+}
 
 /**
- * Cavab mətnindən mərhələ işarəsini ayırır: { text, stage: N | null }.
- * streaming=true olanda sonda yarımçıq "<sta..." da gizlənir (bitmiş mətndə adi "<" toxunulmur).
+ * Cavab mətnindən gizli işarələri ayırır: { text, stage: N | null }.
+ * Mərhələ işarəsi (<stage n="K"/>) və gizli qeyd (<secret>…</secret>) ekranda göstərilmir.
+ * streaming=true olanda sonda yarımçıq "<sta..." / "<sec..." da gizlənir (bitmiş mətndə adi "<" toxunulmur).
  */
 export function splitStage(text, { streaming = false } = {}) {
   let stage = null;
-  let out = String(text ?? "").replace(STAGE_TAG, (_, n) => {
+  let out = stripSecret(String(text ?? ""), streaming).replace(STAGE_TAG, (_, n) => {
     stage = Number(n);
     return "";
   });
-  if (streaming) out = out.replace(PARTIAL_STAGE, "");
+  if (streaming) out = out.replace(PARTIAL_HIDDEN, "");
   return { text: out.trimEnd(), stage };
 }
 
@@ -173,7 +192,8 @@ function parseMap(inner) {
  * Bloklar yoxdursa (köhnə xülasələr) bütün mətn body-dir. Axın zamanı yarımçıq bloklar da işləyir.
  */
 export function parseWrapUp(text) {
-  let src = String(text ?? "").replace(STAGE_TAG, "");
+  // Gizli qeyd xülasədə açılır: teq atılır, məzmun qalır
+  let src = String(text ?? "").replace(STAGE_TAG, "").replace(/<\/?secret>/gi, "");
   let coach = null;
   let next = [];
   let map = null;
@@ -227,14 +247,19 @@ export function trimForSend(messages, maxChars = LIMITS.maxChars) {
   const total = (arr) => arr.reduce((n, m) => n + m.content.length, 0);
   const list = messages.map((m) => ({ ...m }));
   let dropped = 0;
+  const secrets = []; // atılan cavablardakı gizli qeyd itməməlidir (model ona sadiq qalmalıdır)
   while (list.length > 3 && total(list) > maxChars) {
+    for (const m of list.slice(1, 3)) if (m.role === "assistant") secrets.push(...(m.content.match(SECRET_BLOCK) ?? []));
     list.splice(1, 2);
     dropped += 2;
   }
   if (dropped > 0) {
+    const keep = secrets.length
+      ? `\n\nYour hidden notes from the omitted turns (still binding; the person cannot see them):\n${secrets.join("\n")}`
+      : "";
     list[0] = {
       ...list[0],
-      content: `${list[0].content}\n\n(Note: the earliest turns of this session were omitted to save space. Continue from the most recent turns.)`,
+      content: `${list[0].content}\n\n(Note: the earliest turns of this session were omitted to save space. Continue from the most recent turns.)${keep}`,
     };
   }
   return { messages: list, trimmed: dropped > 0 };

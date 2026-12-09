@@ -87,7 +87,7 @@ test("Amansız rəqabət: ayrıca Strategiya bölməsi, sərt xətt, qeyd və ki
   const m = bundle.modes["ruthless-competition"];
   assert.ok(m, "ruthless-competition yoxdur");
   assert.equal(m.category, "strategy");
-  assert.deepEqual(bundle.order.filter((id) => bundle.modes[id].category === "strategy"), ["ruthless-competition"]);
+  assert.deepEqual(bundle.order.filter((id) => bundle.modes[id].category === "strategy"), ["ruthless-competition", "war-game", "scenario-planning"]);
   assert.equal(m.multiVoice, false);
   assert.match(m.prompt, /HARD LINE/);
   assert.match(m.prompt, /deceiving, coercing, blackmailing/);

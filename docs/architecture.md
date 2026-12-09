@@ -52,6 +52,11 @@ lists/sessions/<sessionId>    mətn: compactData(session.serialize()) — birinc
 ## Xülasə formatı (məşqçi rəyi, növbəti suallar)
 `modes/_common.md` → `wrapUpTail`: model xülasədən sonra `<coach clarity="N" evidence="N" logic="N">` (+ / − / > sətirləri) və `<next>` (sətir başına sual) blokları yazır. `parseWrapUp(text)` → `{ body, coach, next }`; axın zamanı yarımçıq bloklar gizlədilir, bloksuz köhnə xülasələr olduğu kimi göstərilir.
 
+## Gizli işarələr (mərhələ və gizli qeyd)
+- Mərhələ: rejimdə `## stages` → təlimata `stageFormat`; model hər cavabın sonunda `<stage n="K"/>` yazır.
+- Gizli qeyd: rejimdə `secret: true` → təlimata `secretFormat`; model ilk cavabın əvvəlində bir dəfə `<secret>…</secret>` yazır (ingiliscə, ≤120 söz). Nümunə: Danışıqlar (hədd, BATNA), Rəqib oyunu (rəqibin planı), Kalibrləmə (cavab açarı). Çoxsəsli rejimdə dəstəklənmir.
+- Hər ikisini `splitStage(text, { streaming })` ekrandan gizlədir (yalnız tək səsli rejimlər). Gizli qeyd tarixçədə və `db`-dəki sessiya mətnində qalır, çünki model hər dövrdə onu görməlidir. `trimForSend` köhnə cavabları atanda içlərindəki gizli qeydi birinci mesajın sonuna əlavə edir. Xülasədə rejimin `wrapUp`-ı qeydi açıq mətnlə açır; `parseWrapUp` `<secret>` teqini atır, məzmunu saxlayır.
+
 ## Qiymət və keyfiyyət
 - `modelTier` rejim faylında (`quick` yalnız rubber-duck; çoxsəsli və dərin tənqid rejimləri `complex`).
 - Cavab uzunluğu parametri `short` default: həm mobil, həm limit üçün.

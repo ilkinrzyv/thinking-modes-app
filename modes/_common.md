@@ -63,6 +63,10 @@ The app shows the person which stage of this mode the conversation is in. End ev
 {STAGES}
 Move to a later stage only when the conversation really has; going back to an earlier stage is allowed. Never mention the marker, the stage numbers or this list in your text.
 
+## secretFormat
+HIDDEN NOTES
+This mode uses hidden information the person must not see until the session ends. Write it once, at the very start of your first reply (or, if the mode lets you ask a clarifying question first, at the start of your first reply after the answer), inside one block: <secret>...</secret>. Write it in English, as compact notes, at most 120 words. The app hides the block from the person but shows it to you on every later turn. Treat it as fixed: stay consistent with it for the whole session, never change it after the fact to make the game easier or harder, and never reveal it, quote it or hint at it beyond what the mode allows. Never mention the block or that hidden notes exist. Do not write another <secret> block in later replies.
+
 ## mapFormat
 Then add an argument map of the session after the other blocks, exactly in this form. The app draws it as a tree. One item per line; keep the line keys in English and write the text in the reply language, at most 15 words per item, faithful to what was actually said.
 <map>

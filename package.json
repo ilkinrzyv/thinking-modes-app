@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "29 düşüncə/müzakirə rejimi və 6 zəncir olan Claude artifact app-ı (iş adı)",
+  "description": "37 düşüncə/müzakirə rejimi və 6 zəncir olan Claude artifact app-ı (iş adı)",
   "engines": {
     "node": ">=20"
   },

@@ -28,6 +28,21 @@
         "dist"
       ],
       "port": 8766
+    },
+    {
+      "name": "app-alt",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8768",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "dist"
+      ],
+      "port": 8768,
+      "autoPort": false
     }
   ]
 }

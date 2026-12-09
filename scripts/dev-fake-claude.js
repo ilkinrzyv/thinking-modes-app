@@ -24,6 +24,9 @@
     }
     // Mərhələli rejim: hər cavabın sonunda işarə (cavab sayı ilə irəliləyir)
     if (/STAGE MARKER/.test(first) && !/The session is ending/.test(last)) text += `\n<stage n="${input.filter((m) => m.role === "assistant").length + 1}"/>`;
+    // Gizli qeydli rejim: ilk cavabın əvvəlində <secret> (ekranda görünməməlidir), xülasədə açılır
+    if (/HIDDEN NOTES/.test(first) && input.length === 1) text = "<secret>limit: 12%; BATNA: daxili namizəd; maraq: layihə müddəti</secret>\n" + text;
+    if (/HIDDEN NOTES/.test(first) && /The session is ending/.test(last)) text = "**Gizli qeyd** (saxta): hədd 12%, alternativ daxili namizəd idi.\n\n" + text;
     // Xəritəli rejimin xülasəsi
     if (/The session is ending/.test(last) && /<map>/.test(last)) text += "\n<map>\nroot: Pul xoşbəxtliyi artırmır\nbranch: Yoxsulluqda pul stresi azaldır və həyatı yüngülləşdirir\nreply: Müəyyən gəlir həddindən sonra bu təsir azalır\nstatus: held\nbranch: Pul vaxt və azadlıq alır\nstatus: open\nbranch: Araşdırmalar gəlirlə məmnuniyyət arasında əlaqə göstərir\nreply: Qəbul edirəm, mən qismən səhvəm\nstatus: conceded\nunresolved: “Xoşbəxtlik” nə ilə ölçülür?\nunresolved: Pulun özü, yoxsa onunla alınan təhlükəsizlik?\nend: Müəyyən gəlirdən sonra pul xoşbəxtliyi az artırır\n</map>";
     if (/xss/i.test(last)) text ='<img src=x onerror="document.title=\'XSS\'"> <b>teq</b> **həqiqi qalın**';

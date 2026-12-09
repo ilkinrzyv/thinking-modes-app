@@ -167,6 +167,15 @@ export function validateBundle(bundle) {
       for (const k of Object.keys(m.fixed)) need(k === "intensity", `${at} fixed.${k} dəstəklənmir (yalnız fixed.intensity)`);
       if (m.fixed.intensity != null) need(c.intensity?.[m.fixed.intensity], `${at} fixed.intensity ${Object.keys(c.intensity ?? {}).join("|")} olmalıdır`);
     }
+    // İstəyə bağlı: gizli qeyd (secret: true) — ilk cavabda <secret>, ekranda gizli, xülasədə açılır
+    if (m.secret != null) {
+      need(typeof m.secret === "boolean", `${at} secret true/false olmalıdır`);
+      if (m.secret === true) {
+        need(!m.multiVoice, `${at} çoxsəsli rejimdə gizli qeyd dəstəklənmir`);
+        need(c.secretFormat?.includes("<secret>"), `${at} common.secretFormat (<secret>) yoxdur`);
+        need(/hidden/i.test(m.wrapUp), `${at} gizli qeydli rejimin wrapUp-ı onu açmalıdır ("hidden ..." deyilməlidir)`);
+      }
+    }
     if (m.stages) {
       need(Array.isArray(m.stages) && m.stages.length >= 2 && m.stages.length <= 7, `${at} stages 2–7 bənd olmalıdır`);
       for (const [i, st] of (Array.isArray(m.stages) ? m.stages : []).entries()) {
