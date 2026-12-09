@@ -114,12 +114,11 @@ Rejim id-ləri `modes/`-dakı fayl adları ilə eynidir. Rejim adı dəyişdiril
 4. `npm run build:chains` və `npm test`.
 5. Əl ilə sına: addımları sonuna qədər keç, 2-ci addımın ilk cavabının əvvəlki işi təkrarlamadığına bax.
 
-## UI üçün açıq suallar (qərar verilməyib, `docs/ui-discussion.md`-də müzakirə olunacaq)
+## UI qərarları (2026-12-09)
 
-- Zəncirlər ayrı bölmə (tab) olsun, yoxsa rejim kataloqunda ayrı kart növü?
-- Addım göstəricisi: yuxarıda stepper, vahid söhbət axını, yoxsa addım kartları?
-- Keçid zamanı iki ardıcıl sorğu gedir: "xülasə yazılır" və "növbəti addım başlayır" mərhələləri göstərilsin?
-- İstifadəçi xülasəni keçiddən əvvəl redaktə edə bilsin? (baton keyfiyyətini artırır, yeni UI tələb edir)
-- Addımı keçmək və ya geri qayıtmaq lazımdırmı, yoxsa yalnız irəli?
-- Zəncir bitəndə hesabat ekranı və hesabatı yükləmək/saxlamaq.
-- Başlamazdan əvvəl minimum sorğu sayının göstərilməsi.
+Açıq suallar bağlandı, qərarlar `design/decisions.md` H1–H5-dədir, maket `design/mockups/chains-options.html`:
+- Giriş: qrup tablarının sonunda ayrıca "Zəncirlər" tabı (H1).
+- Addım göstəricisi: üst paneldə "2/3 Steelman" çipi, toxunanda bütün addımlar (H2). Hər addım ayrı söhbətdir.
+- Keçid: xülasə göstərilir və redaktə oluna bilər, sonra "Davam et" (H3). Mühərrikə əlavə lazımdır: `next()`-i iki mərhələyə bölmək (xülasə → istifadəçinin redaktə etdiyi baton ilə başlanğıc).
+- Hesabat: addım xətti, hər addım qısa, "tam xülasə" açılır (H4).
+- Yalnız irəli; "Zənciri burada bitir"; minimum sorğu sayı kartda və mövzu ekranında; bitməmiş zəncir "Söhbətlər"də (H5).

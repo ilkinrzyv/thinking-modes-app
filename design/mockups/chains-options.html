@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zəncir ekranları: seçilmiş</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600&family=Josefin+Sans:wght@100;200;300;400&display=swap" rel="stylesheet">
+<style>
+/* Agora — zəncir ekranları, seçilmiş variantlar (statik, saxta məzmun). Digər variantlar (1B, 1C, 2A, 2B, 3B, 3C, 4B) seçimdən sonra silindi.
+   Nümunə zəncir: İdeyanı sına = Sokratik → Steelman → Red team. Tokenlər: design/decisions.md */
+:root{--board:#E2D7CA;--paper:#EFE6DB;--coral:#E8573F;--coral-l:#F08A78;--coal:#474443;--coal-2:#3F3C3B;--ink:#353130;--cream:#F5EEE5;
+  --mute:#877F78;--mute-d:#BDB3AA;--line:rgba(53,49,48,.16);--line-2:rgba(53,49,48,.34);--line-d:rgba(245,238,229,.15);
+  --display:"Josefin Sans","Albert Sans",system-ui,sans-serif;--text:"Albert Sans",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--board);color:var(--ink);font-family:var(--text);-webkit-font-smoothing:antialiased}
+p{margin:0}
+.intro{max-width:1240px;margin:0 auto;padding:36px 16px 0}
+.intro h1{margin:0;font:300 32px/1.05 var(--display);display:flex;align-items:center;gap:12px}
+.intro h1::before{content:"";width:14px;height:14px;border-radius:50%;background:var(--coral);transform:translateY(-3px)}
+.intro p{margin-top:10px;max-width:70ch;font-size:15px;line-height:1.5;color:var(--mute)}
+section{max-width:1240px;margin:0 auto;padding:34px 16px 8px}
+section>h2{margin:0;font:300 26px/1.1 var(--display)}
+section>h2 b{font-weight:400;color:var(--coral);margin-right:10px}
+section>p{margin-top:6px;font-size:14.5px;color:var(--mute);max-width:70ch}
+.row{display:flex;flex-wrap:wrap;gap:28px;margin-top:20px}
+figure{margin:0;width:380px;max-width:100%}
+figcaption{margin-top:12px;font-size:14px;line-height:1.45;color:var(--mute)}
+figcaption b{display:block;font:400 19px var(--display);color:var(--ink);margin-bottom:2px}
+figcaption b i{font-style:normal;color:var(--coral);margin-right:8px}
+
+/* Telefon (kəsik ekran) */
+.phone{width:380px;max-width:100%;height:640px;background:var(--paper);border-radius:32px;position:relative;overflow:hidden;isolation:isolate;display:flex;flex-direction:column;box-shadow:0 30px 56px -38px rgba(70,46,34,.5)}
+.deco{position:absolute;z-index:-1;border-radius:50%;pointer-events:none}
+.deco.fill{background:var(--coral)}.deco.ring{border:1.2px solid var(--coral)}
+.top{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;height:58px;padding:10px 20px 0;border-bottom:1px solid var(--line)}
+.wm{font:400 16px/1 var(--display);display:flex;align-items:center;gap:7px;padding-top:3px}
+.wm::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--coral);transform:translateY(-2px)}
+.pill{display:inline-flex;align-items:center;min-height:34px;padding:0 12px;border:1px solid var(--line-2);border-radius:999px;font:500 12.5px var(--text);white-space:nowrap}
+.pill.on{border-color:var(--coral);color:var(--coral)}
+.pills{display:flex;gap:6px}
+.back{display:flex;align-items:center;gap:10px;font:500 14px var(--text)}
+.back::before{content:"";width:18px;height:1.5px;background:var(--ink);box-shadow:-1px 0 0 0 var(--ink)}
+.h1{padding:18px 22px 0;font:300 38px/1 var(--display)}
+.sub{padding:6px 22px 0;font-size:13.5px;color:var(--mute)}
+.tabs{display:flex;flex-wrap:wrap;gap:2px 2px;padding:12px 14px 6px}
+.tabs span{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 7px;font:500 13px var(--text);color:var(--mute)}
+.tabs span.on{color:var(--ink)}
+.tabs span.on::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--coral)}
+.tabs span.chain{color:var(--coral)}
+.sheet{flex:1;margin-top:8px;background:var(--coal);color:var(--cream);border-radius:28px 28px 0 0;padding:16px 20px 0;overflow:hidden}
+.sheet-h{display:flex;justify-content:space-between;font-size:12.5px;color:var(--mute-d);padding-bottom:4px}
+.cc{padding:14px 0 16px;border-bottom:1px solid var(--line-d)}
+.cc:last-child{border-bottom:0}
+.cc h3{margin:0;font:300 25px/1.1 var(--display)}
+.cc .l{margin-top:7px;font-size:13px;line-height:1.4;color:var(--mute-d)}
+.cc .l b{font-weight:600;color:var(--coral-l)}
+.steps-line{display:flex;align-items:center;gap:6px;margin-top:9px;font-size:12.5px;color:var(--cream)}
+.steps-line i{width:7px;height:7px;border-radius:50%;border:1.2px solid var(--coral-l)}
+.steps-line i.f{background:var(--coral-l)}
+.steps-line em{font-style:normal;color:var(--mute-d)}
+.cc .foot{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:12px;color:var(--mute-d)}
+.go{display:inline-flex;align-items:center;gap:10px;font:500 13.5px var(--text);color:var(--cream)}
+.go::after{content:"";width:46px;height:1.5px;background:var(--coral);box-shadow:0 0 0 0 var(--coral)}
+.go.dark{color:var(--ink)}
+.mode{padding:12px 0;border-bottom:1px solid var(--line-d)}
+.mode h3{margin:0;font:300 23px/1.1 var(--display)}
+.mode .l{margin-top:6px;font-size:13px;color:var(--mute-d)}
+.mode .l b{font-weight:600;color:var(--coral-l)}
+
+/* Yan zolaq (1B) */
+.lane-h{display:flex;justify-content:space-between;align-items:baseline;padding:16px 22px 0;font-size:13px;color:var(--mute)}
+.lane-h b{font:400 17px var(--display);color:var(--ink)}
+.lane{display:flex;gap:10px;padding:10px 22px 4px;overflow:hidden}
+.mini{flex:none;width:232px;background:var(--coal);color:var(--cream);border-radius:20px;padding:12px 14px}
+.mini h4{margin:0;font:300 20px/1.1 var(--display)}
+.mini .steps-line{margin-top:6px;font-size:11.5px}
+.mini .foot{display:flex;justify-content:space-between;margin-top:10px;font-size:11.5px;color:var(--mute-d)}
+
+/* Sessiya */
+.topic{flex:none;padding:12px 22px 0;font:300 22px/1.15 var(--display)}
+.stepper{flex:none;display:grid;grid-template-columns:repeat(3,1fr);padding:14px 16px 4px;position:relative}
+.stepper::before{content:"";position:absolute;left:calc(16.6% + 6px);right:calc(16.6% + 6px);top:24px;height:1.5px;background:var(--line-2)}
+.stepper::after{content:"";position:absolute;left:calc(16.6% + 6px);width:calc(33.3% - 12px);top:24px;height:1.5px;background:var(--ink)}
+.st{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;font-size:11.5px;line-height:1.25;color:var(--mute)}
+.st i{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--line-2);background:var(--paper)}
+.st.done i{background:var(--ink);border-color:var(--ink)}
+.st.now i{background:var(--coral);border-color:var(--coral);box-shadow:0 0 0 3px var(--paper),0 0 0 4.5px var(--coral)}
+.st.now{color:var(--ink);font-weight:600}
+.st small{display:block;font-weight:400;color:var(--mute)}
+.chat{flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:12px;padding:14px 12px 10px;overflow:hidden}
+.ai{background:var(--coal);color:var(--cream);border-radius:20px;padding:10px 16px 14px;font-size:14px;line-height:1.5}
+.ai .hd{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}
+.ai .n{font:200 26px/1 var(--display)}
+.ai .t{font-size:11.5px;color:var(--mute-d)}
+.ai.dim{opacity:.55}
+.me{margin:0 8px 0 12px;padding:2px 0 2px 12px;border-left:2px solid var(--coral);font-size:14px;line-height:1.45}
+.me small{display:block;font-size:11px;color:var(--mute)}
+.bottom{flex:none;padding:8px 16px 16px;border-top:1px solid var(--line)}
+.input{display:flex;align-items:center;justify-content:space-between;height:42px;font-size:14px;color:var(--mute);border-bottom:1px solid var(--line-2)}
+.input::after{content:"";width:36px;height:36px;border-radius:50%;background:var(--coral)}
+.acts{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:13px}
+.acts .end{display:flex;align-items:center;gap:8px}
+.acts .end::before{content:"";width:9px;height:9px;border-radius:50%;border:1.3px solid var(--coral)}
+.next{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 14px;border-radius:999px;background:var(--ink);color:var(--cream);font:500 13px var(--text)}
+.divider{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--mute);margin:2px 4px}
+.divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--line-2)}
+.divider b{color:var(--ink);font-weight:600}
+.baton-sm{margin:0 8px;padding:8px 12px;border:1px dashed var(--line-2);border-radius:14px;font-size:12.5px;color:var(--mute);display:flex;justify-content:space-between}
+.chipstep{display:inline-flex;align-items:center;gap:8px;min-height:34px;padding:0 12px;border-radius:999px;background:var(--ink);color:var(--cream);font:500 12.5px var(--text)}
+.chipstep::after{content:"";width:6px;height:6px;border-right:1.5px solid var(--cream);border-bottom:1.5px solid var(--cream);transform:rotate(45deg) translateY(-2px)}
+.scrim{position:absolute;inset:0;background:rgba(53,49,48,.35);z-index:2}
+.bs{position:absolute;left:0;right:0;bottom:0;z-index:3;background:var(--paper);border-radius:26px 26px 0 0;padding:10px 22px 22px}
+.bs .grab{width:40px;height:4px;border-radius:2px;background:var(--line-2);margin:0 auto 14px}
+.bs h4{margin:0;font:300 22px var(--display)}
+.bs .cost{margin-top:4px;font-size:12.5px;color:var(--mute)}
+.list{margin:16px 0 0;padding:0;list-style:none}
+.list li{position:relative;display:grid;grid-template-columns:22px minmax(0,1fr);column-gap:14px;padding-bottom:16px}
+.list li:last-child{padding-bottom:0}
+.list li:not(:last-child)::before{content:"";position:absolute;left:10px;top:24px;bottom:2px;width:1.5px;background:var(--line-2)}
+.list li.done::before{background:var(--ink)!important}
+.list .dot{grid-row:1/3;width:21px;height:21px;border:1.5px solid var(--line-2);border-radius:50%}
+.list .done .dot{background:var(--ink);border-color:var(--ink)}
+.list .now .dot{background:var(--coral);border-color:var(--coral);box-shadow:0 0 0 4px var(--paper),0 0 0 5.5px var(--coral)}
+.list .nm{font:300 19px/1.15 var(--display)}
+.list .now .nm{color:var(--coral);font-weight:400}
+.list .hint{margin-top:2px;font-size:13px;color:var(--mute)}
+
+/* Keçid */
+.pad{flex:1;display:flex;flex-direction:column;padding:16px 16px 16px;gap:12px;overflow:hidden}
+.kicker{font-size:12.5px;color:var(--mute)}
+.bigh{font:300 28px/1.08 var(--display)}
+.baton{background:var(--coal);color:var(--cream);border-radius:20px;padding:14px 16px;font-size:13.5px;line-height:1.5}
+.baton .lab{display:flex;justify-content:space-between;font-size:11.5px;color:var(--mute-d);margin-bottom:6px}
+.baton.edit{background:var(--paper);color:var(--ink);border:1.5px solid var(--coral)}
+.baton.edit .lab{color:var(--mute)}
+.caret{display:inline-block;width:1.5px;height:15px;background:var(--coral);vertical-align:-2px;margin-left:1px}
+.note{font-size:12.5px;line-height:1.4;color:var(--mute)}
+.btns{margin-top:auto;display:flex;flex-direction:column;gap:10px}
+.btn{display:flex;align-items:center;justify-content:space-between;min-height:48px;padding:0 18px;border-radius:999px;font:500 14px var(--text)}
+.btn.pri{background:var(--coral);color:#fff}
+.btn.sec{border:1px solid var(--line-2)}
+.prog{display:flex;flex-direction:column;gap:14px;margin-top:8px}
+.ps{display:grid;grid-template-columns:26px minmax(0,1fr);gap:12px;align-items:start;font-size:14px;line-height:1.35}
+.ps i{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--line-2);display:grid;place-items:center}
+.ps.ok i{background:var(--ink);border-color:var(--ink)}
+.ps.ok i::after{content:"";width:8px;height:4px;border-left:1.6px solid var(--cream);border-bottom:1.6px solid var(--cream);transform:rotate(-45deg) translate(1px,-1px)}
+.ps.run i{border-color:var(--coral);background-image:radial-gradient(circle,var(--coral) 0 1.2px,transparent 1.6px);background-size:5px 5px}
+.ps small{display:block;color:var(--mute);font-size:12.5px}
+.ghost{flex:none;margin-top:auto;height:150px;border-radius:20px;background:var(--coal);opacity:.92;padding:14px 16px;color:var(--mute-d);font-size:13px}
+
+/* Hesabat */
+.rh{flex:none;display:flex;align-items:flex-end;gap:14px;padding:12px 22px 14px}
+.rh .big{flex:none;font:100 112px/.74 var(--display);letter-spacing:-.03em;padding-top:20px}
+.rh .meta .tag{font-size:12.5px;color:var(--mute)}
+.rh .meta h3{margin:4px 0 0;font:300 20px/1.12 var(--display)}
+.tl{flex:1;background:var(--coal);color:var(--cream);border-radius:26px 26px 0 0;padding:16px 18px;overflow:hidden}
+.tl-i{position:relative;display:grid;grid-template-columns:22px minmax(0,1fr);gap:12px;padding-bottom:14px}
+.tl-i:not(:last-child)::before{content:"";position:absolute;left:10px;top:24px;bottom:2px;width:1.5px;background:var(--line-d)}
+.tl-i .dot{width:21px;height:21px;border-radius:50%;background:var(--coral-l)}
+.tl-i h5{margin:0;font:300 19px/1.1 var(--display)}
+.tl-i .md{font-size:11.5px;color:var(--mute-d);margin-top:2px}
+.tl-i p{margin-top:6px;font-size:13px;line-height:1.45;color:var(--cream)}
+.tl-i .open{display:inline-block;margin-top:6px;font-size:12px;color:var(--coral-l);text-decoration:underline;text-underline-offset:3px}
+.tl-acts{display:flex;gap:8px;margin-top:4px}
+.tl-acts span{min-height:34px;display:inline-flex;align-items:center;padding:0 12px;border:1px solid var(--line-d);border-radius:999px;font-size:12.5px}
+.doc h5{margin:14px 0 4px;font:400 16px var(--display);color:var(--coral-l)}
+.doc h5:first-child{margin-top:0}
+.doc p{font-size:13px;line-height:1.5}
+.defaults{max-width:1240px;margin:0 auto;padding:26px 16px 70px}
+.defaults h2{margin:0;font:300 24px var(--display)}
+.defaults ul{margin:10px 0 0;padding-left:20px;font-size:14.5px;line-height:1.6;max-width:80ch}
+@media (max-width:430px){.phone,figure{width:calc(100vw - 32px)}}
+</style>
+</head>
+<body>
+<header class="intro">
+  <h1>Zəncir ekranları: seçilmiş</h1>
+  <p>İstifadəçinin seçimi (2026-12-09): 1A, 2C, 3A, 4A. Qərarlar: <code>design/decisions.md</code> H1–H5. Nümunə zəncir: <b>İdeyanı sına</b> (Sokratik → Steelman → Red team). Məzmun saxtadır, yalnız quruluşa bax.</p>
+</header>
+
+<!-- 1. Giriş -->
+<section>
+  <h2><b>1</b>Zəncirlər harada olsun?</h2>
+  <p>6 hazır zəncir var. Hər kartda addımlar və minimum sorğu sayı görünür.</p>
+  <div class="row">
+    <figure>
+      <div class="phone">
+        <span class="deco ring" style="width:220px;height:220px;right:-70px;top:70px"></span>
+        <div class="top"><span class="wm">Agora</span><span class="pills"><span class="pill">Söhbətlər</span><span class="pill">Xülasələr</span></span></div>
+        <div class="h1">Rejim seç</div>
+        <div class="sub">37 rejim, 8 qrup, 6 zəncir</div>
+        <div class="tabs"><span>Tənqid</span><span>İdrak</span><span>Fəlsəfə</span><span>Yaradıcılıq</span><span>Qərar</span><span>Strategiya</span><span>Simulyasiya</span><span>Özünüdərk</span><span class="on chain">Zəncirlər</span></div>
+        <div class="sheet">
+          <div class="sheet-h"><span>Hazır zəncirlər</span><span>6 zəncir</span></div>
+          <div class="cc">
+            <h3>İdeyanı sına</h3>
+            <div class="steps-line"><i class="f"></i>Sokratik <em>→</em> <i></i>Steelman <em>→</em> <i></i>Red team</div>
+            <p class="l"><b>Nə vaxt:</b> yeni ideyanı ciddi sınamaq istəyirsən</p>
+            <div class="foot"><span>3 addım · ən az 6 sorğu</span><span class="go">Başla</span></div>
+          </div>
+          <div class="cc">
+            <h3>Qərar zənciri</h3>
+            <div class="steps-line"><i class="f"></i>Panel <em>→</em> <i></i>Gələcək özün <em>→</em> <i></i>Mentor</div>
+            <p class="l"><b>Nə vaxt:</b> mühüm qərar və tarixli ilk addım lazımdır</p>
+          </div>
+        </div>
+      </div>
+      <figcaption><b><i>1A</i>Ayrı tab</b>Qrup tablarının sonunda mərcan rəngli "Zəncirlər" tabı. Kataloqla eyni kart üslubu, yer itmir.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- 2. Addım göstəricisi -->
+<section>
+  <h2><b>2</b>Söhbətdə hansı addımda olduğun necə görünsün?</h2>
+  <p>Nümunə: 2-ci addım (Steelman). Bəzi rejimlərin öz mərhələ zolağı da var (məsələn Sokratik), o, addım göstəricisinin altında qalır.</p>
+  <div class="row">
+
+    <figure>
+      <div class="phone">
+        <div class="top"><span class="back">İdeyanı sına</span><span class="chipstep">2/3 Steelman</span></div>
+        <div class="topic">Uzaqdan iş ofisdən daha məhsuldardır.</div>
+        <div class="chat">
+          <div class="ai"><div class="hd"><span class="n">01</span><span class="t">Steelman</span></div>Ofis tərəfdarlarının ən güclü fikri…</div>
+        </div>
+        <div class="scrim"></div>
+        <div class="bs">
+          <div class="grab"></div>
+          <h4>İdeyanı sına</h4>
+          <p class="cost">3 addım · ən az 6 sorğu</p>
+          <ul class="list">
+            <li class="done"><span class="dot"></span><span class="nm">Aydınlaşdır</span><span class="hint">Sokratik · bitdi, xülasəyə bax</span></li>
+            <li class="now"><span class="dot"></span><span class="nm">Qarşı tərəfi gücləndir</span><span class="hint">Steelman · indi buradasan</span></li>
+            <li><span class="dot"></span><span class="nm">Zəif yerləri tap</span><span class="hint">Red team · son versiyanı hücumla sına</span></li>
+          </ul>
+        </div>
+      </div>
+      <figcaption><b><i>2C</i>Kompakt çip</b>Üst paneldə "2/3 Steelman" çipi. Toxunanda bütün addımlar açılır (mərhələ zolağının "Hamısı" pəncərəsi kimi). Ən az yer tutur.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- 3. Keçid -->
+<section>
+  <h2><b>3</b>Növbəti addıma keçid necə olsun?</h2>
+  <p>Keçiddə iki sorğu gedir: əvvəlki addımın xülasəsi və növbəti addımın ilk cavabı. Növbəti rejim yalnız bu xülasəni görür.</p>
+  <div class="row">
+    <figure>
+      <div class="phone">
+        <div class="top"><span class="back">İdeyanı sına</span><span class="chipstep">1/3 bitdi</span></div>
+        <div class="pad">
+          <span class="kicker">Addım 1 bitdi · Sokratik</span>
+          <div class="bigh">Steelman-a nə ötürülsün?</div>
+          <div class="baton edit"><div class="lab"><span>Xülasə (redaktə edə bilərsən)</span><span>412 simvol</span></div>"Məhsuldar" = bitmiş işin dəyəri, saat deyil. Əsas fərziyyə: diqqəti yayındıran görüşlər azalır. Açıq qalan: komanda daxilində ideya mübadiləsi necə olur?<span class="caret"></span></div>
+          <p class="note">Lazımsızı sil, vacibi əlavə et. Steelman yalnız bu mətni görür.</p>
+          <div class="btns"><span class="btn pri">Davam et: Steelman <span>→</span></span><span class="btn sec">Addıma qayıt</span></div>
+        </div>
+      </div>
+      <figcaption><b><i>3A</i>Xülasəni gör və düzəlt</b>Xülasə yazılır, sən oxuyub düzəldirsən, sonra davam edirsən. Növbəti addım daha dəqiq başlayır. Bir əlavə toxunuş.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- 4. Hesabat -->
+<section>
+  <h2><b>4</b>Zəncir bitəndə hesabat necə görünsün?</h2>
+  <p>Hesabat addımların xülasələrindən yığılır, əlavə sorğu yoxdur. Xülasələr panelində "Zəncirlər" bölməsinə saxlanır.</p>
+  <div class="row">
+    <figure>
+      <div class="phone">
+        <span class="deco fill" style="width:170px;height:170px;right:-70px;top:-60px"></span>
+        <div class="top"><span class="back">Hesabat</span><span></span></div>
+        <div class="rh"><span class="big">03</span><div class="meta"><span class="tag">addım · İdeyanı sına</span><h3>Uzaqdan iş ofisdən daha məhsuldardır.</h3></div></div>
+        <div class="tl">
+          <div class="tl-i"><span class="dot"></span><div><h5>Aydınlaşdır</h5><div class="md">Sokratik · 4 dövr</div><p>"Məhsuldar" = bitmiş işin dəyəri. Açıq qalan: ideya mübadiləsi.</p><span class="open">tam xülasə</span></div></div>
+          <div class="tl-i"><span class="dot"></span><div><h5>Qarşı tərəfi gücləndir</h5><div class="md">Steelman · 3 dövr</div><p>Ən güclü əks fikir: təsadüfi görüşlər yeniliyin mənbəyidir.</p><span class="open">tam xülasə</span></div></div>
+          <div class="tl-i"><span class="dot"></span><div><h5>Zəif yerləri tap</h5><div class="md">Red team · 5 dövr</div><p>Ən zəif halqa: yeni işçilərin öyrənməsi.</p><span class="open">tam xülasə</span></div></div>
+          <div class="tl-acts"><span>Köçür</span><span>Yeni zəncir</span></div>
+        </div>
+      </div>
+      <figcaption><b><i>4A</i>Addım xətti</b>Hər addım qısa kartda (2 sətir), "tam xülasə" ilə açılır. Bütün yol bir baxışda görünür.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="defaults">
+  <h2>Default (qəbul edildi)</h2>
+  <ul>
+    <li>Minimum sorğu sayı zəncir kartında və mövzu ekranında kiçik sətirdə: "3 addım · ən az 6 sorğu".</li>
+    <li>Yalnız irəli: addımı keçmək və geri qayıtmaq yoxdur. ☰ menyuda "Zənciri burada bitir" (hesabata keçir).</li>
+    <li>Bitməmiş zəncir "Söhbətlər" panelində "Zəncir" etiketi ilə görünür və olduğu addımdan davam edir.</li>
+    <li>Hər addım daxilində rejimin öz imkanları qalır: mərhələ zolağı, Geri al, Yenidən yarat, ayarlar.</li>
+  </ul>
+</section>
+</body>
+</html>
