@@ -2,6 +2,7 @@
 // Build (scripts/build-app.mjs) bu faylı engine.js və richtext.js ilə bir skriptə birləşdirir;
 // import/export sətirləri silinir. Qayda: model və istifadəçi mətni yalnız textContent ilə yazılır.
 import { DEFAULTS, LIMITS, MODELS, EFFORTS, modesByCategory, createSession, restoreSession, parseVoices, classifyError, parseWrapUp, compactData, splitStage, currentStage } from "../engine.js";
+import { listChains, getChain, chainCostFloor, createChainRun, restoreChainRun } from "../chain.js";
 import { parseRich } from "../richtext.js";
 
 // ---------- UI mətnləri (bir yerdə; sonra dil əlavə etmək üçün) ----------
@@ -9,7 +10,7 @@ const T = {
   cat: { challenge: "Tənqid", inquiry: "İdrak", philosophy: "Fəlsəfə", creative: "Yaradıcılıq", decision: "Qərar", strategy: "Strategiya", practice: "Simulyasiya", self: "Özünüdərk" },
   when: "Nə vaxt",
   gain: "Nə alırsan",
-  modesSub: (n, g) => `${n} rejim, ${g} qrup`,
+  modesSub: (n, g, c) => `${n} rejim, ${g} qrup` + (c ? `, ${c} zəncir` : ""),
   count: (n) => `${n} rejim`,
   start: "Başla",
   resume: (m, t) => `Davam et: ${m}, “${t}”`,
@@ -99,6 +100,39 @@ const T = {
   convoDel: (t) => `Sil: ${t}`,
   convoAsk: "Bu söhbət silinsin?",
   convoMissing: "Bu söhbətin mətni tapılmadı.",
+  // Zəncirlər (design/decisions.md H1–H5)
+  wrap: "Bitir və xülasə",
+  chainsTab: "Zəncirlər",
+  chainsGroup: "Hazır zəncirlər",
+  chainCount: (n) => `${n} zəncir`,
+  chainCost: (steps, floor) => `${steps} addım · ən az ${floor} sorğu`,
+  chainNext: (m) => `Növbəti addım: ${m}`,
+  chainFinish: "Zənciri bitir",
+  stepChipAria: (i, n, label, mode) => `Addım ${i}/${n}: ${label}, ${mode}. Bütün addımlara bax`,
+  stepState: { done: "bitdi", now: "indi buradasan" },
+  showSum: "xülasəyə bax",
+  hideSum: "gizlət",
+  hoKicker: (i, from, to) => `Addım ${i} bitdi · ${from} → ${to}`,
+  hoTitle: "Növbəti addıma nə ötürülsün?",
+  hoLabel: "Xülasə (redaktə edə bilərsən)",
+  hoChars: (n) => `${n} simvol`,
+  hoNote: (m) => `Lazımsızı sil, vacibi əlavə et. ${m} yalnız bu mətni görür.`,
+  hoEmpty: "Mətn boşdur: ən azı bir cümlə yaz.",
+  hoGo: (m) => `Davam et: ${m}`,
+  hoBack: "Addıma qayıt",
+  hoWriting: "Xülasə yazılır…",
+  hoReady: (m) => `${m} xülasəsi hazırdır`,
+  hoStarting: (m) => `${m} başlayır…`,
+  hoFirst: "ilk cavab yazılır",
+  reportMeta: (done, total) => (done < total ? `${done}/${total} addım` : `${done} addım`),
+  reportTitle: (name) => `Hesabat: ${name}`,
+  reportRounds: (m, n) => (n > 0 ? `${m} · ${n} dövr` : m),
+  reportFull: "tam xülasə",
+  reportNoSum: "Xülasə yoxdur.",
+  reportEdited: "Növbəti addıma redaktə olunmuş mətn ötürüldü.",
+  newChain: "Yeni zəncir",
+  chainTag: "Zəncir",
+  convoChainMeta: (name, i, n, date) => [`${name}`, `${i}/${n} addım`, date].filter(Boolean).join(", "),
 };
 
 // ---------- Köməkçilər ----------
@@ -159,7 +193,11 @@ function renderRich(text) {
 // ---------- Məlumat və vəziyyət ----------
 const bundle = JSON.parse($("bundle").textContent);
 const groups = modesByCategory(bundle);
-const SCREENS = ["welcome", "modes", "topic", "session", "summary", "library", "convos"];
+const chainsData = JSON.parse($("chains").textContent);
+const chainList = listChains(chainsData);
+const CHAINS_TAB = "chains";
+const chainById = (id) => chainList.find((c) => c.id === id) ?? null;
+const SCREENS = ["welcome", "modes", "topic", "session", "summary", "library", "convos", "handoff", "report"];
 
 const SETTING_VALUES = {
   model: [null, ...MODELS.map((m) => m.id)],
@@ -195,11 +233,21 @@ const state = {
   notice: null,
   marks: new Map(),
   setFrom: null,
+  // Zəncir: chain = createChainRun nəticəsi; session həmişə cari addımın sessiyasıdır (start-dan əvvəl null)
+  chainPick: null, //   mövzu ekranında seçilmiş zəncirin id-si (null = adi rejim)
+  chain: null,
+  chainDbId: null,
+  chainCreatedAt: 0,
+  handoffDraft: null, // keçid ekranında redaktə olunan mətn
+  stepOpen: new Set(), // addım siyahısında açılmış xülasələr
 };
 
 const newId = () => (crypto.randomUUID ? crypto.randomUUID() : `s${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`);
 
-const inSession = () => (state.screen === "session" || state.screen === "summary") && state.session;
+const inSession = () => ["session", "summary", "handoff", "report"].includes(state.screen) && state.session;
+// Söhbət ekranındakı rejim: sessiyanın rejimi, zəncir başlamamışdırsa ilk addımın rejimi
+const viewMode = () => (state.session ? bundle.modes[state.session.modeId] : state.chain ? bundle.modes[state.chain.chain.steps[Math.max(0, state.chain.stepIndex)].mode] : null);
+const modeName = (id) => bundle.modes[id]?.name.az ?? String(id ?? "");
 const current = () => (inSession() ? state.session.settings : state.settings);
 const labelOf = (id) => MODELS.find((m) => String(id).startsWith(m.id))?.label ?? String(id);
 
@@ -336,6 +384,7 @@ function refreshLibrary() {
   if (state.screen === "library") renderLibrary();
   else if (state.screen === "convos") renderConvos();
   else if (state.screen === "summary") renderSummaryBody();
+  else if (state.screen === "report") renderReportSave();
 }
 
 function renderLibCount() {
@@ -361,6 +410,7 @@ async function withRetry(fn) {
 
 // Hər uğurlu addımdan sonra söhbət saxlanır (indeks + mətn). announce: xülasə ekranında vəziyyəti göstər.
 function persistSession(announce = false) {
+  if (state.chain) return persistChain(announce);
   const s = state.session;
   const id = state.sessionId;
   if (!s || !id || s.messages.length < 2) return;
@@ -408,6 +458,66 @@ function persistSession(announce = false) {
     .catch(() => {});
 }
 
+// Zəncir: eyni kolleksiyalarda, indeksdə kind: "chain". Bitənə qədər "Söhbətlər"də, bitəndə hesabat "Xülasələr"də.
+const clipText = (t, n) => (t.length > n ? t.slice(0, n - 1).trimEnd() + "…" : t);
+// Xülasənin əsas mətni, **qalın** işarələri olmadan (keçid ekranında redaktə və qısa göstəriş üçün)
+const plainBody = (s) => parseWrapUp(s ?? "").body.replace(/\*\*(.+?)\*\*/g, "$1");
+const stepText = (st) => st.baton || plainBody(st.summary);
+
+function persistChain(announce = false) {
+  const run = state.chain;
+  const id = state.chainDbId;
+  if (!run || !id || !run.session) return;
+  if (announce) {
+    state.saveStatus = "saving";
+    refreshLibrary();
+  }
+  const rep = run.report();
+  const now = Date.now();
+  const raw = run.serialize();
+  // Yığcam: hər addımın birinci (təlimat) mesajı atılır, bərpada yenidən qurulur
+  const data = { ...raw, current: raw.current && compactData(raw.current), completed: raw.completed.map((c) => ({ ...c, data: compactData(c.data) })) };
+  const size = () => JSON.stringify(data).length;
+  for (const c of data.completed) if (size() > 200000) c.data.messages = []; // sənəd həddi: əvvəl bitmiş addımların söhbəti
+  while (size() > 200000 && data.current?.messages.length > 2) data.current.messages.splice(0, 2);
+  const index = {
+    v: 2,
+    kind: "chain",
+    chainId: run.chain.id,
+    category: "chain",
+    topic: run.topic.slice(0, 2000),
+    rounds: rep.steps.reduce((n, st) => n + (st.rounds || 0), 0),
+    step: run.stepIndex + 1,
+    steps: run.chain.steps.length,
+    summary: run.finished ? rep.text : null,
+    report: run.finished ? rep.steps.map((st) => ({ label: st.label, modeId: st.modeId, rounds: st.rounds, text: clipText(stepText(st), 1500) })) : null,
+    scores: null,
+    language: run.settings.language,
+    createdAt: state.chainCreatedAt || now,
+    updatedAt: now,
+  };
+  lib.chain = lib.chain
+    .then(async () => {
+      await lib.ready;
+      if (!lib.col) {
+        if (announce && state.chainDbId === id) state.saveStatus = "off";
+        return refreshLibrary();
+      }
+      try {
+        await withRetry(() => lib.col.doc(id).set(index));
+        await withRetry(() => lib.sess.doc(id).set({ ...data, updatedAt: now }));
+        if (announce && state.chainDbId === id) state.saveStatus = "saved";
+      } catch (e) {
+        if (state.chainDbId === id) {
+          if (announce) state.saveStatus = e?.code === "quota_exceeded" ? "full" : "failed";
+          else if (e?.code === "quota_exceeded") state.notice = T.saveFull;
+        }
+      }
+      refreshLibrary();
+    })
+    .catch(() => {});
+}
+
 async function deleteEntry(id) {
   lib.confirm = null;
   lib.open.delete(id);
@@ -422,6 +532,7 @@ async function deleteEntry(id) {
     }
   }
   if (state.sessionId === id) state.sessionId = newId(); // açıq söhbət yenidən saxlanarsa yeni qeyd olsun
+  if (state.chainDbId === id) state.chainDbId = newId();
   refreshLibrary();
 }
 
@@ -584,7 +695,8 @@ function renderStats() {
   const stat = (n, l) => h("div", { class: "stat" }, h("span", { class: "n", text: String(n) }), h("span", { class: "l", text: l }));
   const fmt = (x) => x.toFixed(1).replace(".", ",");
   const scores = st.scores.filter((s) => s.now != null);
-  box.replaceChildren(
+  // null uşaqlar atılır: replaceChildren null-u "null" mətni kimi yazır (yalnız zəncir xülasələri olanda görünürdü)
+  const kids = [
     h("div", { class: "stat-row" }, stat(st.total, T.statTotal), stat(st.week, T.statWeek), stat(st.streak, T.statStreak)),
     st.top ? h("p", { class: "stat-line", text: T.statTop(bundle.modes[st.top[0]].name.az, st.top[1]) }) : null,
     scores.length
@@ -603,13 +715,52 @@ function renderStats() {
           h("p", { class: "score-note", text: T.scoreNote(st.scored, scores.some((x) => x.before != null)) }),
         )
       : null,
+  ];
+  box.replaceChildren(...kids.filter(Boolean));
+}
+
+// Zəncir hesabatı: şaquli addım xətti (H4). steps: [{ label, modeId, rounds, text, summary?, baton?, wait? }]
+// summary varsa "tam xülasə" açılır (hesabat ekranı); panel yalnız qısa mətni saxlayır.
+function chainTimeline(steps, { pendingText = null } = {}) {
+  return h(
+    "ol",
+    { class: "tl" },
+    steps.map((st) =>
+      h(
+        "li",
+        {},
+        h("span", { class: "dot", "aria-hidden": "true" }),
+        h("h3", { text: st.label }),
+        h("span", { class: "md", text: T.reportRounds(modeName(st.modeId), Number(st.rounds)) }),
+        st.wait
+          ? pendingText
+            ? h("div", { class: "rich ex-live" }, renderRich(parseWrapUp(pendingText).body))
+            : h("p", { class: "thinking" }, h("span", { class: "spin", "aria-hidden": "true" }), T.sumWait)
+          : h("p", { class: "ex", text: String(st.text ?? "").replace(/\*\*(.+?)\*\*/g, "$1") || T.reportNoSum }),
+        !st.wait && st.summary
+          ? h(
+              "details",
+              { class: "full" },
+              h("summary", { text: T.reportFull }),
+              st.baton ? h("p", { class: "edited", text: T.reportEdited }) : null,
+              h("div", { class: "sum-content" }, renderSummaryContent(st.summary, st.modeId)),
+            )
+          : null,
+      ),
+    ),
   );
 }
+
+const plainChainSteps = (steps) => steps.map((st, i) => `${i + 1}. ${st.label} (${modeName(st.modeId)})\n${st.text || T.reportNoSum}`).join("\n\n");
 
 // Xülasələr paneli
 function entryBlock(it) {
   const mode = bundle.modes[it.modeId];
-  const body = h("div", { class: "sum-content" }, renderSummaryContent(String(it.summary ?? ""), it.modeId));
+  const isChain = it.kind === "chain";
+  const steps = isChain && Array.isArray(it.report) ? it.report.filter((x) => x && typeof x === "object").map((x) => ({ label: String(x.label ?? ""), modeId: x.modeId, rounds: Number(x.rounds), text: String(x.text ?? "") })) : null;
+  const body = steps ? h("div", { class: "sum-content" }, chainTimeline(steps)) : h("div", { class: "sum-content" }, renderSummaryContent(String(it.summary ?? ""), it.modeId));
+  const copyPlain = () => (steps ? `${chainById(it.chainId)?.name.az ?? T.chainTag}\n${String(it.topic ?? "")}\n\n${plainChainSteps(steps)}` : plainSummary(String(it.summary ?? ""), it.modeId));
+  const metaName = isChain ? (chainById(it.chainId)?.name.az ?? T.chainTag) : (mode?.name.az ?? String(it.modeId ?? ""));
   const d = h("details", { class: "entry", "data-id": it.id, open: lib.open.has(it.id) });
   d.addEventListener("toggle", () => (d.open ? lib.open.add(it.id) : lib.open.delete(it.id)));
   const acts =
@@ -619,7 +770,7 @@ function entryBlock(it) {
           h("button", { type: "button", onclick: () => ((lib.confirm = null), renderLibrary()) }, T.cancel),
         ]
       : [
-          h("button", { type: "button", onclick: (e) => copyText(plainSummary(String(it.summary ?? ""), it.modeId), e.currentTarget, body) }, T.copy),
+          h("button", { type: "button", onclick: (e) => copyText(copyPlain(), e.currentTarget, body) }, T.copy),
           h("button", { type: "button", class: "danger", onclick: () => ((lib.confirm = it.id), renderLibrary()) }, T.libDel),
         ];
   d.append(
@@ -628,7 +779,7 @@ function entryBlock(it) {
       {},
       h("span", { class: "t", text: String(it.topic ?? "") }),
       h("span", { class: "chev" }, icon("i-chev")),
-      h("span", { class: "m", text: T.libMeta(mode?.name.az ?? String(it.modeId ?? ""), Number(it.rounds), fmtDate(it.updatedAt)) }),
+      h("span", { class: "m", text: T.libMeta(metaName, Number(it.rounds), fmtDate(it.updatedAt)) }),
     ),
     h("div", { class: "body" }, body, h("div", { class: "acts" }, acts)),
   );
@@ -660,11 +811,15 @@ function renderLibrary() {
     );
   }
   const q = norm(state.libQ).trim();
-  const items = q ? all.filter((it) => [it.topic, it.summary, bundle.modes[it.modeId]?.name.az].some((x) => norm(x).includes(q))) : all;
+  const items = q ? all.filter((it) => [it.topic, it.summary, bundle.modes[it.modeId]?.name.az, chainById(it.chainId)?.name.az].some((x) => norm(x).includes(q))) : all;
   if (!items.length) return list.replaceChildren(h("p", { class: "no-hit", text: T.noHit }));
-  const catOf = (it) => bundle.modes[it.modeId]?.category ?? it.category;
-  const known = new Set(groups.map((g) => g.id));
-  const sections = [...groups.map((g) => ({ name: g.name.az, list: items.filter((it) => catOf(it) === g.id) })), { name: T.otherCat, list: items.filter((it) => !known.has(catOf(it))) }].filter(
+  const catOf = (it) => (it.kind === "chain" ? CHAINS_TAB : (bundle.modes[it.modeId]?.category ?? it.category));
+  const known = new Set([...groups.map((g) => g.id), CHAINS_TAB]);
+  const sections = [
+    ...groups.map((g) => ({ name: g.name.az, list: items.filter((it) => catOf(it) === g.id) })),
+    { name: T.chainsTab, list: items.filter((it) => catOf(it) === CHAINS_TAB) },
+    { name: T.otherCat, list: items.filter((it) => !known.has(catOf(it))) },
+  ].filter(
     (x) => x.list.length,
   );
   list.replaceChildren(
@@ -681,12 +836,16 @@ function openLibraryAt(id) {
 // Söhbətlər paneli (bitməmiş söhbətlər)
 function convoRow(it) {
   const mode = bundle.modes[it.modeId];
-  const meta = T.libMeta(mode?.name.az ?? String(it.modeId ?? ""), Number(it.rounds), fmtDate(it.updatedAt));
+  const isChain = it.kind === "chain";
+  const meta = isChain
+    ? T.convoChainMeta(chainById(it.chainId)?.name.az ?? "", Number(it.step) || 1, Number(it.steps) || 1, fmtDate(it.updatedAt))
+    : T.libMeta(mode?.name.az ?? String(it.modeId ?? ""), Number(it.rounds), fmtDate(it.updatedAt));
   const topic = String(it.topic ?? "");
   const kids = [
     h(
       "button",
       { type: "button", class: "convo-main", disabled: !!lib.busy, onclick: () => resumeConvo(it.id) },
+      isChain ? h("span", { class: "ctag", text: T.chainTag }) : null,
       h("span", { class: "t", text: topic }),
       h("span", { class: "m", text: lib.busy === it.id ? T.convoOpening : meta }),
     ),
@@ -728,8 +887,29 @@ async function resumeConvo(id) {
   try {
     const snap = await withRetry(() => lib.sess.doc(id).get());
     if (!snap.exists) throw new Error("missing");
+    if (it?.kind === "chain") {
+      const run = restoreChainRun({ bundle, chains: chainsData, sample: sampleProxy, data: snap.data() });
+      Object.assign(state, {
+        chain: run,
+        session: run.session,
+        chainDbId: id,
+        chainCreatedAt: Number(it.createdAt) || Date.now(),
+        sessionId: null,
+        handoffDraft: null,
+        stepOpen: new Set(),
+        saveStatus: null,
+        marks: new Map(),
+        error: null,
+        notice: null,
+      });
+      $("msg").value = "";
+      lib.busy = null;
+      return go(run.finished ? "report" : "session");
+    }
     const s = restoreSession({ bundle, sample: sampleProxy, data: snap.data() });
     Object.assign(state, {
+      chain: null,
+      chainDbId: null,
       session: s,
       sessionId: id,
       sessionCreatedAt: Number(it?.createdAt) || Date.now(),
@@ -767,6 +947,8 @@ function render() {
   else if (state.screen === "summary") renderSummary();
   else if (state.screen === "library") renderLibrary();
   else if (state.screen === "convos") renderConvos();
+  else if (state.screen === "handoff") renderHandoff();
+  else if (state.screen === "report") renderReport();
 }
 
 function refreshNotes() {
@@ -792,27 +974,59 @@ function renderChip(btn) {
 }
 
 // Rejim seçimi
-function renderModes() {
-  $("modes-sub").textContent = T.modesSub(bundle.order.length, groups.length);
-  $("tabs").replaceChildren(
-    ...groups.map((g) =>
-      h(
-        "button",
-        {
-          type: "button",
-          id: "tab-" + g.id,
-          "aria-pressed": String(g.id === state.cat),
-          onclick: () => {
-            state.cat = g.id;
-            store.set("cat", g.id);
-            renderModes();
-            $("tab-" + g.id).focus();
-          },
-        },
-        T.cat[g.id] ?? g.name.az,
-      ),
-    ),
+// Zəncirin addım sırası: dairə + rejim adı + ox (kartda və mövzu ekranında)
+function stepsLine(c) {
+  return h(
+    "span",
+    { class: "steps-line" },
+    c.steps.map((st, i) => [i ? h("span", { class: "to", "aria-hidden": "true", text: "→" }) : null, h("span", { class: "st" }, h("i", { "aria-hidden": "true" }), modeName(st.mode))]),
   );
+}
+
+function chainCard(c) {
+  return h(
+    "button",
+    { type: "button", class: "mode chain", onclick: () => pickChain(c.id) },
+    h("span", { class: "name", text: c.name.az }),
+    stepsLine(c),
+    h("span", { class: "use" }, h("span", { class: "k", text: T.when + ":" }), " ", c.when.az),
+    h("span", { class: "use" }, h("span", { class: "k", text: T.gain + ":" }), " ", c.gain.az),
+    h("span", { class: "go-row" }, h("span", { class: "cost", text: T.chainCost(c.steps.length, chainCostFloor(c)) }), h("span", { class: "go" }, T.start, icon("i-arrow", "arrow"))),
+  );
+}
+
+function renderModes() {
+  $("modes-sub").textContent = T.modesSub(bundle.order.length, groups.length, chainList.length);
+  const tab = (id, label, cls) =>
+    h(
+      "button",
+      {
+        type: "button",
+        id: "tab-" + id,
+        class: cls,
+        "aria-pressed": String(id === state.cat),
+        onclick: () => {
+          state.cat = id;
+          store.set("cat", id);
+          renderModes();
+          $("tab-" + id).focus();
+        },
+      },
+      label,
+    );
+  $("tabs").replaceChildren(...groups.map((g) => tab(g.id, T.cat[g.id] ?? g.name.az)), ...(chainList.length ? [tab(CHAINS_TAB, T.chainsTab, "chains")] : []));
+  const s = state.session;
+  const r = $("resume");
+  const run = state.chain;
+  r.hidden = run ? !(run.session && !run.finished) : !(s && s.messages.length > 1);
+  if (!r.hidden) $("resume-text").textContent = run ? T.resume(run.chain.name.az, run.topic) : T.resume(bundle.modes[s.modeId].name.az, s.topic);
+  renderLibCount();
+  refreshNotes();
+  if (state.cat === CHAINS_TAB && chainList.length) {
+    $("group-name").textContent = T.chainsGroup;
+    $("group-count").textContent = T.chainCount(chainList.length);
+    return $("mode-list").replaceChildren(...chainList.map(chainCard));
+  }
   const g = groups.find((x) => x.id === state.cat) ?? groups[0];
   $("group-name").textContent = g.name.az;
   $("group-count").textContent = T.count(g.modes.length);
@@ -830,27 +1044,34 @@ function renderModes() {
       ),
     ),
   );
-  const s = state.session;
-  const r = $("resume");
-  r.hidden = !(s && s.messages.length > 1);
-  if (!r.hidden) $("resume-text").textContent = T.resume(bundle.modes[s.modeId].name.az, s.topic);
-  renderLibCount();
-  refreshNotes();
 }
 
 function pickMode(id) {
   state.modeId = id;
+  state.chainPick = null;
   state.topicDraft = state.switchTopic ?? "";
   go("topic");
 }
 
-// Mövzu
+function pickChain(id) {
+  state.chainPick = id;
+  state.topicDraft = "";
+  go("topic");
+}
+
+// Mövzu (rejim və ya zəncir üçün eyni ekran)
+const topicSubject = () => (state.chainPick ? chainById(state.chainPick) : bundle.modes[state.modeId]) ?? null;
+
 function renderTopic() {
-  const m = bundle.modes[state.modeId];
+  const m = topicSubject();
   if (!m) return go("modes");
-  $("topic-cat").textContent = T.cat[m.category] ?? "";
+  const isChain = !!state.chainPick;
+  $("topic-cat").textContent = isChain ? T.chainsTab : (T.cat[m.category] ?? "");
   $("topic-mode").textContent = m.name.az;
   $("topic-tagline").textContent = m.tagline.az;
+  const tc = $("topic-chain");
+  tc.hidden = !isChain;
+  tc.replaceChildren(...(isChain ? [stepsLine(m), h("span", { class: "cost", text: T.chainCost(m.steps.length, chainCostFloor(m)) })] : []));
   const tn = $("topic-notice");
   tn.hidden = !m.notice;
   $("topic-notice-text").textContent = m.notice?.az ?? "";
@@ -864,11 +1085,44 @@ function renderTopic() {
   refreshNotes();
 }
 
+function startChain(topic) {
+  let run;
+  try {
+    run = createChainRun({ bundle, chain: getChain(chainsData, state.chainPick), topic, settings: state.settings, sample: sampleProxy });
+  } catch (err) {
+    const note = $("topic-note");
+    note.textContent = err.message;
+    note.hidden = false;
+    return;
+  }
+  Object.assign(state, {
+    chain: run,
+    session: null,
+    sessionId: null,
+    chainDbId: newId(),
+    chainCreatedAt: Date.now(),
+    handoffDraft: null,
+    stepOpen: new Set(),
+    summaryRounds: null,
+    saveStatus: null,
+    switchTopic: null,
+    topicDraft: "",
+    marks: new Map(),
+    error: null,
+    notice: null,
+  });
+  $("msg").value = "";
+  autosize();
+  go("session", { focus: false });
+  runCall("start");
+}
+
 function startSession(e) {
   e.preventDefault();
   const ta = $("topic-input");
   const topic = ta.value.trim();
   if (!topic) return ta.focus();
+  if (state.chainPick) return startChain(topic);
   let s;
   try {
     s = createSession({ bundle, modeId: state.modeId, topic, settings: state.settings, sample: sampleProxy });
@@ -878,20 +1132,90 @@ function startSession(e) {
     note.hidden = false;
     return;
   }
-  Object.assign(state, { session: s, sessionId: newId(), sessionCreatedAt: Date.now(), summaryRounds: null, saveStatus: null, switchTopic: null, topicDraft: "", marks: new Map(), error: null, notice: null });
+  Object.assign(state, { chain: null, chainDbId: null, session: s, sessionId: newId(), sessionCreatedAt: Date.now(), summaryRounds: null, saveStatus: null, switchTopic: null, topicDraft: "", marks: new Map(), error: null, notice: null });
   $("msg").value = "";
   autosize();
   go("session", { focus: false });
   runCall("start");
 }
 
+// Zəncir: üst paneldə addım çipi (H2) və alt pəncərədə bütün addımlar
+function renderStepChip() {
+  const run = state.chain;
+  const chip = $("ses-steps");
+  chip.hidden = !run;
+  $("ses-mode").hidden = !!run;
+  if (!run) return;
+  const i = Math.max(0, run.stepIndex);
+  const st = run.chain.steps[i];
+  const n = run.chain.steps.length;
+  chip.replaceChildren(h("b", { text: `${i + 1}/${n}` }), h("span", { text: modeName(st.mode) }), icon("i-chev"));
+  chip.setAttribute("aria-label", T.stepChipAria(i + 1, n, st.label.az, modeName(st.mode)));
+}
+
+function renderChainSteps() {
+  const run = state.chain;
+  if (!run) return;
+  const done = new Map(run.completed.map((c) => [c.index, c]));
+  const cur = Math.max(0, run.stepIndex);
+  $("cs-title").textContent = run.chain.name.az;
+  $("cs-cost").textContent = T.chainCost(run.chain.steps.length, chainCostFloor(run.chain));
+  $("cs-list").replaceChildren(
+    ...run.chain.steps.map((st, i) => {
+      const c = done.get(i);
+      const cls = c ? "done" : i === cur ? "now" : null;
+      const open = c && state.stepOpen.has(i);
+      return h(
+        "li",
+        { class: cls, "aria-current": i === cur ? "step" : null },
+        h("span", { class: "dot", "aria-hidden": "true" }),
+        h("span", { class: "nm", text: st.label.az }),
+        h("span", { class: "hint", text: [modeName(st.mode), c ? T.stepState.done : i === cur ? T.stepState.now : st.hint.az].join(" · ") }),
+        c
+          ? h(
+              "button",
+              {
+                type: "button",
+                class: "sum-toggle",
+                "aria-expanded": String(!!open),
+                onclick: () => {
+                  if (open) state.stepOpen.delete(i);
+                  else state.stepOpen.add(i);
+                  renderChainSteps();
+                },
+              },
+              open ? T.hideSum : T.showSum,
+            )
+          : null,
+        open ? h("div", { class: "rich step-sum" }, renderRich(c.text || T.reportNoSum)) : null,
+      );
+    }),
+  );
+}
+
+function openChainSteps() {
+  if (!state.chain) return;
+  renderChainSteps();
+  $("scrim").hidden = false;
+  $("chainsteps").hidden = false;
+  $("cs-done").focus();
+}
+
+function closeChainSteps() {
+  if ($("chainsteps").hidden) return;
+  $("scrim").hidden = true;
+  $("chainsteps").hidden = true;
+  if (!$("ses-steps").hidden) $("ses-steps").focus();
+}
+
 // Sessiya
 function renderSession() {
   const s = state.session;
-  if (!s) return go("modes");
-  const mode = bundle.modes[s.modeId];
+  if (!s && !state.chain) return go("modes");
+  const mode = viewMode();
   $("ses-mode").textContent = mode.name.az;
-  $("ses-topic").textContent = s.topic;
+  $("ses-topic").textContent = state.chain ? state.chain.topic : s.topic; // zəncirdə addımın mövzusu daxili mətndir, ilkin mövzu göstərilir
+  renderStepChip();
   // Xəbərdarlıq qeydi (modes/<id>.md: notice.az; söhbətdə qısa forması noticeShort.az)
   const sn = $("ses-notice");
   sn.hidden = !mode.notice;
@@ -1008,9 +1332,9 @@ function nearBottom(el) {
 
 function renderThread(forceBottom = false) {
   const s = state.session;
-  if (!s) return;
-  const mode = bundle.modes[s.modeId];
-  const msgs = s.messages.slice(1); // birinci mesaj təlimat + mövzudur
+  if (!s && !state.chain) return;
+  const mode = viewMode();
+  const msgs = s ? s.messages.slice(1) : []; // birinci mesaj təlimat + mövzudur; zəncir başlamamışdırsa mesaj yoxdur
   const p = state.pending;
   if (p?.kind === "regen" && msgs.at(-1)?.role === "assistant") msgs.pop();
   const kids = [];
@@ -1038,7 +1362,7 @@ function updateStreaming() {
   if (!p || !old || state.screen !== "session") return;
   const th = $("thread");
   const stick = nearBottom(th);
-  const blk = aiBlock(bundle.modes[state.session.modeId], p.round, p.text, true);
+  const blk = aiBlock(viewMode(), p.round, p.text, true);
   blk.id = "streaming";
   old.replaceWith(blk);
   if (stick) th.scrollTop = th.scrollHeight;
@@ -1060,7 +1384,19 @@ function renderDock() {
   btn.classList.toggle("stop", busy);
   btn.setAttribute("aria-label", busy ? T.stop : T.send);
   btn.replaceChildren(busy ? h("i", { class: "sq" }) : icon("i-send"));
-  $("wrap").disabled = !ok;
+  const run = state.chain;
+  const w = $("wrap");
+  w.textContent = !run ? T.wrap : run.isLast ? T.chainFinish : T.chainNext(modeName(run.chain.steps[run.stepIndex + 1]?.mode));
+  w.disabled = !ok;
+}
+
+// "Bitir və xülasə" düyməsi; zəncirdə: növbəti addım (keçid ekranı) və ya zənciri bitir (hesabat)
+function onWrap() {
+  const run = state.chain;
+  if (!run) return runCall("wrap");
+  if (run.isLast) return runCall("finish");
+  if (run.summaryFresh) return go("handoff"); // xülasə artıq hazırdır (istifadəçi keçid ekranından qayıdıb)
+  runCall("prep");
 }
 
 function autosize() {
@@ -1093,13 +1429,18 @@ function noticeFor(r) {
 }
 
 // Bütün Claude çağırışları buradan keçir: start | send | regen | wrap
+// Zəncirdə əlavə olaraq: prep (xülasə → keçid ekranı) | next (arg = baton) | finish (hesabat)
 async function runCall(kind, arg) {
   const s = state.session;
-  if (!s || state.pending) return;
+  const run = state.chain;
+  if ((!s && !run) || state.pending) return;
   const ctrl = new AbortController();
   const p = { kind, userText: kind === "send" ? arg : null, text: "", ctrl, round: 0 };
   Object.assign(state, { pending: p, error: null, notice: null });
   if (kind === "wrap") go("summary", { focus: false });
+  else if (kind === "prep") go("handoff", { focus: false });
+  else if (kind === "finish") go("report", { focus: false });
+  else if (kind === "next") renderHandoff();
   else if (state.screen === "session") {
     renderThread(true);
     renderDock();
@@ -1111,24 +1452,40 @@ async function runCall(kind, arg) {
       if (state.pending !== p) return;
       p.text = String(text ?? "");
       if (kind === "wrap") renderSummaryBody();
+      else if (kind === "prep" || kind === "next") renderHandoffLive();
+      else if (kind === "finish") renderReport();
       else updateStreaming();
     },
   };
   try {
     let r;
-    if (kind === "start") r = await s.start(opts);
+    if (run) {
+      if (kind === "start") r = await run.start(opts);
+      else if (kind === "send") r = await run.send(arg, opts);
+      else if (kind === "regen") r = await run.regenerate(opts);
+      else if (kind === "prep") r = await run.summarize(opts);
+      else if (kind === "next") r = await run.next(opts, { baton: arg });
+      else r = await run.finish(opts);
+      if (state.chain === run) state.session = run.session;
+    } else if (kind === "start") r = await s.start(opts);
     else if (kind === "send") r = await s.send(arg, opts);
     else if (kind === "regen") r = await s.regenerate(opts);
     else r = await s.wrapUp(opts);
     state.pending = null;
     state.notice = noticeFor(r);
     if (kind === "wrap") state.summaryRounds = s.messages.filter((m) => m.role === "assistant").length;
-    persistSession(kind === "wrap");
+    if (kind === "prep" && state.chain === run) state.handoffDraft = plainBody(r?.summary);
+    if (kind === "next" && state.chain === run) {
+      Object.assign(state, { handoffDraft: null, marks: new Map() });
+      go("session", { focus: false });
+    }
+    persistSession(kind === "wrap" || kind === "finish");
   } catch (err) {
     state.pending = null;
     const k = err?.code === "unavailable" ? "unavailable" : classifyError(err);
     if (p.userText && !$("msg").value) $("msg").value = p.userText; // göndərilməyən mətn itmir
-    const retry = kind === "send" ? () => send($("msg").value || arg) : () => runCall(kind, arg);
+    const retry =
+      kind === "send" ? () => send($("msg").value || arg) : kind === "next" ? () => runCall("next", state.handoffDraft ?? arg) : () => runCall(kind, arg);
     if (k === "aborted") {
       if (kind === "start") state.error = { kind: "stopped", retry };
       else state.notice = T.stopped;
@@ -1136,12 +1493,15 @@ async function runCall(kind, arg) {
       state.error = { kind: k, message: err?.message ?? "", retry };
     }
     if (kind === "wrap" && state.screen === "summary") go("session", { focus: false });
+    if ((kind === "prep" && state.screen === "handoff") || (kind === "finish" && state.screen === "report")) go("session", { focus: false });
   }
-  if (state.session === s) {
+  if (run ? state.chain === run : state.session === s) {
     if (state.screen === "session") {
       renderThread();
       renderDock();
     } else if (state.screen === "summary") renderSummary();
+    else if (state.screen === "handoff") renderHandoff();
+    else if (state.screen === "report") renderReport();
   }
   autosize();
   syncSettings();
@@ -1155,6 +1515,10 @@ function openMenu() {
   $("m-undo").disabled = busy || !s || s.messages.length <= 2;
   $("m-switch").disabled = busy;
   $("m-new").disabled = busy;
+  // Zəncirdə "Rejimi dəyiş" yoxdur; əvəzində "Zənciri burada bitir" (hesabata keçir, H5)
+  $("m-switch").hidden = !!state.chain;
+  $("m-endchain").hidden = !state.chain;
+  $("m-endchain").disabled = busy || !s || s.messages.length < 2 || s.messages.at(-1).role !== "assistant";
   const menu = $("menu");
   const screen = $("s-session").getBoundingClientRect();
   menu.style.bottom = screen.bottom - $("menu-btn").getBoundingClientRect().top + 6 + "px";
@@ -1214,8 +1578,158 @@ function leaveSummary() {
 }
 
 function newSession() {
-  Object.assign(state, { session: null, sessionId: null, sessionCreatedAt: 0, summaryRounds: null, saveStatus: null, switchTopic: null, error: null, notice: null });
+  Object.assign(state, {
+    session: null,
+    sessionId: null,
+    sessionCreatedAt: 0,
+    summaryRounds: null,
+    saveStatus: null,
+    switchTopic: null,
+    error: null,
+    notice: null,
+    chain: null,
+    chainDbId: null,
+    chainCreatedAt: 0,
+    handoffDraft: null,
+    stepOpen: new Set(),
+  });
   go("modes");
+}
+
+// ---------- Zəncir: keçid ekranı (H3) ----------
+// Xülasə yazılır (prep) → istifadəçi mətni redaktə edir → "Davam et" (next, arg = mətn) → növbəti addım
+function hoNames() {
+  const run = state.chain;
+  const i = run.stepIndex;
+  return { i, from: modeName(run.chain.steps[i].mode), to: modeName(run.chain.steps[i + 1]?.mode), toMode: bundle.modes[run.chain.steps[i + 1]?.mode] };
+}
+
+function renderHandoff() {
+  const run = state.chain;
+  const p = state.pending;
+  const busy = !!p && (p.kind === "prep" || p.kind === "next");
+  if (!run || run.finished || run.isLast || !run.session || (!busy && !run.summaryFresh)) return go(run && run.session && !run.finished ? "session" : "modes");
+  const { i, from, to } = hoNames();
+  $("ho-chain").textContent = run.chain.name.az;
+  $("ho-kicker").textContent = T.hoKicker(i + 1, from, to);
+  $("ho-edit").hidden = busy;
+  if (!busy) {
+    const ta = $("ho-text");
+    if (state.handoffDraft == null) state.handoffDraft = plainBody(run.session.summary);
+    if (ta.value !== state.handoffDraft) ta.value = state.handoffDraft;
+    $("ho-note").textContent = T.hoNote(to);
+    updateHandoffCount();
+  }
+  const btn = $("ho-go");
+  btn.classList.toggle("stop", busy);
+  btn.replaceChildren(...(busy ? [h("span", { text: T.stop }), h("i", { class: "sq", "aria-hidden": "true" })] : [h("span", { text: T.hoGo(to) }), icon("i-arrow", "arrow")]));
+  renderHandoffLive();
+}
+
+function updateHandoffCount() {
+  const v = $("ho-text").value;
+  $("ho-count").textContent = T.hoChars(v.length);
+  const empty = !v.trim();
+  $("ho-empty").hidden = !empty;
+  if (!state.pending) $("ho-go").disabled = empty;
+}
+
+function renderHandoffLive() {
+  const run = state.chain;
+  if (!run || state.screen !== "handoff") return;
+  const p = state.pending;
+  const { from, to, toMode } = hoNames();
+  const kids = [];
+  if (p?.kind === "prep") {
+    const body = parseWrapUp(p.text).body;
+    kids.push(h("div", { class: "ho-card", "aria-busy": "true" }, h("span", { class: "lab", text: T.hoWriting }), body ? h("div", { class: "rich" }, renderRich(body)) : thinking()));
+  } else if (p?.kind === "next") {
+    kids.push(
+      h(
+        "div",
+        { class: "prog", role: "status" },
+        h("div", { class: "ps ok" }, h("i", { "aria-hidden": "true" }), h("span", { text: T.hoReady(from) })),
+        h("div", { class: "ps run" }, h("i", { "aria-hidden": "true" }), h("span", {}, T.hoStarting(to), h("small", { text: T.hoFirst }))),
+      ),
+    );
+    const t = toMode?.multiVoice ? parseVoices(p.text).map((v) => v.text).join("\n\n") : splitStage(p.text, { streaming: true }).text;
+    if (t.trim()) kids.push(h("div", { class: "ai ho-preview" }, h("div", { class: "rich" }, renderRich(t))));
+  }
+  if (state.notice) kids.push(h("p", { class: "notice", text: state.notice }));
+  if (state.error) kids.push(errorBlock(state.error));
+  const live = $("ho-live");
+  live.replaceChildren(...kids);
+  live.hidden = !kids.length;
+}
+
+function onHandoffGo() {
+  if (state.pending) return state.pending.ctrl.abort();
+  const text = $("ho-text").value.trim();
+  if (!text) return $("ho-text").focus();
+  state.handoffDraft = $("ho-text").value;
+  runCall("next", text);
+}
+
+function leaveHandoff() {
+  if (state.pending) return state.pending.ctrl.abort(); // prep dayandırılsa söhbətə qayıdır, next dayandırılsa burada qalır
+  Object.assign(state, { error: null, notice: null });
+  go("session");
+}
+
+// ---------- Zəncir: hesabat (H4) ----------
+function reportSteps() {
+  const run = state.chain;
+  const p = state.pending?.kind === "finish";
+  const steps = run.report().steps;
+  return steps.map((st, idx) => ({ ...st, text: stepText(st), wait: p && idx === steps.length - 1 }));
+}
+
+function renderReport() {
+  const run = state.chain;
+  const p = state.pending?.kind === "finish" ? state.pending : null;
+  if (!run || !run.session || (!p && !run.finished)) return go(run && run.session ? "session" : "modes");
+  const steps = reportSteps();
+  $("rep-num").textContent = String(steps.length).padStart(2, "0");
+  $("rep-title").textContent = T.reportTitle(run.chain.name.az);
+  $("rep-meta").textContent = T.reportMeta(steps.length, run.chain.steps.length);
+  $("rep-topic").textContent = run.topic;
+  $("rep-list").replaceChildren(chainTimeline(steps, { pendingText: p?.text || null }));
+  $("rep-copy").hidden = !!p;
+  $("rep-new").hidden = !!p;
+  $("rep-back").setAttribute("aria-label", p ? T.stop : T.libPick);
+  renderReportSave();
+}
+
+function renderReportSave() {
+  const st = state.pending ? null : state.saveStatus;
+  const link = (label, fn) => h("button", { type: "button", onclick: fn }, label);
+  const parts = {
+    saving: [T.saving],
+    saved: [T.saved, link(T.viewInLib, () => openLibraryAt(state.chainDbId))],
+    failed: [T.saveFail, link(T.retry, () => persistSession(true))],
+    full: [T.saveFull, link(T.viewInLib, () => openLibraryAt(null))],
+    off: [T.saveOff],
+  }[st] ?? [];
+  const sn = $("rep-save");
+  sn.replaceChildren(...parts.map((x) => (typeof x === "string" ? h("span", { text: x }) : x)));
+  sn.hidden = !parts.length;
+}
+
+function copyReport() {
+  const run = state.chain;
+  if (!run) return;
+  copyText(`${run.chain.name.az}\n${run.topic}\n\n${plainChainSteps(reportSteps())}`, $("rep-copy"), $("rep-list"));
+}
+
+function leaveReport() {
+  if (state.pending?.kind === "finish") return state.pending.ctrl.abort();
+  go("modes");
+}
+
+function newChain() {
+  state.cat = CHAINS_TAB;
+  store.set("cat", CHAINS_TAB);
+  newSession();
 }
 
 // Ayarlar
@@ -1251,7 +1765,7 @@ function buildSettings() {
 }
 
 // Ayarlar pəncərəsi hansı rejim üçündür: söhbətdə sessiyanın, mövzu ekranında seçilən rejimin
-const activeMode = () => bundle.modes[inSession() ? state.session.modeId : state.screen === "topic" ? state.modeId : null] ?? null;
+const activeMode = () => bundle.modes[inSession() ? state.session.modeId : state.screen === "topic" && !state.chainPick ? state.modeId : null] ?? null;
 
 function syncSettings() {
   const st = current();
@@ -1273,7 +1787,7 @@ function syncSettings() {
 function applySetting(key, v) {
   try {
     if (state.screen === "session" && state.session) {
-      state.session.setSettings({ [key]: v });
+      (state.chain ?? state.session).setSettings({ [key]: v }); // zəncirdə sonrakı addımlara da keçir
       persistSession();
     }
   } catch {
@@ -1320,7 +1834,7 @@ function bind() {
   $("topic-input").addEventListener("input", (e) => (state.topicDraft = e.target.value));
   $("topic-example").addEventListener("click", () => {
     const ta = $("topic-input");
-    ta.value = state.topicDraft = bundle.modes[state.modeId].example.az;
+    ta.value = state.topicDraft = topicSubject()?.example.az ?? "";
     ta.focus();
   });
   $("topic-form").addEventListener("submit", startSession);
@@ -1339,7 +1853,23 @@ function bind() {
       if (!state.pending) send($("msg").value);
     }
   });
-  $("wrap").addEventListener("click", () => runCall("wrap"));
+  $("wrap").addEventListener("click", onWrap);
+  $("ses-steps").addEventListener("click", openChainSteps);
+  $("cs-done").addEventListener("click", closeChainSteps);
+  $("m-endchain").addEventListener("click", () => {
+    closeMenu();
+    runCall("finish");
+  });
+  $("ho-back").addEventListener("click", leaveHandoff);
+  $("ho-ret").addEventListener("click", leaveHandoff);
+  $("ho-go").addEventListener("click", onHandoffGo);
+  $("ho-text").addEventListener("input", (e) => {
+    state.handoffDraft = e.target.value;
+    updateHandoffCount();
+  });
+  $("rep-back").addEventListener("click", leaveReport);
+  $("rep-copy").addEventListener("click", copyReport);
+  $("rep-new").addEventListener("click", newChain);
   $("menu-btn").addEventListener("click", (e) => {
     e.stopPropagation();
     if ($("menu").hidden) openMenu();
@@ -1352,7 +1882,7 @@ function bind() {
   $("m-undo").addEventListener("click", () => {
     closeMenu();
     try {
-      $("msg").value = state.session.undo();
+      $("msg").value = (state.chain ?? state.session).undo(); // zəncirdə xülasə də köhnəlir
       persistSession();
       Object.assign(state, { error: null, notice: null });
       renderThread(true);
@@ -1378,6 +1908,7 @@ function bind() {
   $("scrim").addEventListener("click", () => {
     closeSettings();
     closeStages();
+    closeChainSteps();
   });
   document.addEventListener("click", (e) => {
     if (!$("menu").hidden && !$("menu").contains(e.target)) closeMenu();
@@ -1386,6 +1917,7 @@ function bind() {
     if (e.key !== "Escape") return;
     if (!$("settings").hidden) closeSettings();
     else if (!$("stages").hidden) closeStages();
+    else if (!$("chainsteps").hidden) closeChainSteps();
     else if (!$("menu").hidden) {
       closeMenu();
       $("menu-btn").focus();
@@ -1404,10 +1936,15 @@ function snapshot() {
     switchTopic: state.switchTopic,
     msgDraft: $("msg").value,
     settings: state.settings,
-    session: state.session ? state.session.serialize() : null,
+    session: state.session && !state.chain ? state.session.serialize() : null,
     sessionId: state.sessionId,
     sessionCreatedAt: state.sessionCreatedAt,
     summaryRounds: state.summaryRounds,
+    chainPick: state.chainPick,
+    chain: state.chain && state.chain.session ? state.chain.serialize() : null,
+    chainDbId: state.chainDbId,
+    chainCreatedAt: state.chainCreatedAt,
+    handoffDraft: state.handoffDraft,
   };
 }
 
@@ -1415,10 +1952,25 @@ function start(data) {
   const d = data && typeof data === "object" ? data : {};
   buildSettings();
   bind();
-  const cat = groups.some((g) => g.id === d.cat) ? d.cat : store.get("cat");
-  if (groups.some((g) => g.id === cat)) state.cat = cat;
+  const knownCat = (c) => groups.some((g) => g.id === c) || (c === CHAINS_TAB && chainList.length > 0);
+  const cat = knownCat(d.cat) ? d.cat : store.get("cat");
+  if (knownCat(cat)) state.cat = cat;
   if (d.settings) state.settings = cleanSettings(d.settings);
-  if (d.session) {
+  const validId = (x) => typeof x === "string" && /^[\w-]{6,80}$/.test(x);
+  if (d.chain) {
+    try {
+      const run = restoreChainRun({ bundle, chains: chainsData, sample: sampleProxy, data: d.chain });
+      Object.assign(state, {
+        chain: run,
+        session: run.session,
+        chainDbId: validId(d.chainDbId) ? d.chainDbId : newId(),
+        chainCreatedAt: Number(d.chainCreatedAt) || Date.now(),
+        handoffDraft: typeof d.handoffDraft === "string" ? d.handoffDraft : null,
+      });
+    } catch {
+      Object.assign(state, { chain: null, session: null });
+    }
+  } else if (d.session) {
     try {
       state.session = restoreSession({ bundle, sample: sampleProxy, data: d.session });
       state.sessionId = typeof d.sessionId === "string" && /^[\w-]{6,80}$/.test(d.sessionId) ? d.sessionId : newId();
@@ -1429,13 +1981,17 @@ function start(data) {
     }
   }
   if (bundle.modes[d.modeId]) state.modeId = d.modeId;
+  if (chainById(d.chainPick)) state.chainPick = d.chainPick;
   if (typeof d.topicDraft === "string") state.topicDraft = d.topicDraft;
   if (typeof d.switchTopic === "string") state.switchTopic = d.switchTopic;
   if (typeof d.msgDraft === "string") $("msg").value = d.msgDraft;
   let screen = d.screen;
-  if ((screen === "session" || screen === "summary") && !state.session) screen = null;
-  if (screen === "summary" && !state.session?.summary) screen = "session";
-  if (screen === "topic" && !state.modeId) screen = null;
+  const run = state.chain;
+  if (["session", "summary", "handoff", "report"].includes(screen) && !state.session) screen = null;
+  if (screen === "summary" && (run || !state.session?.summary)) screen = "session";
+  if (screen === "handoff" && !(run && run.summaryFresh && !run.isLast && !run.finished)) screen = state.session ? "session" : null;
+  if (screen === "report" && !run?.finished) screen = state.session ? "session" : null;
+  if (screen === "topic" && !state.modeId && !state.chainPick) screen = null;
   if (!SCREENS.includes(screen)) screen = store.get("welcomed") ? "modes" : "welcome";
   go(screen, { focus: false });
   autosize();

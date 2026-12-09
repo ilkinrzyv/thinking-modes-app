@@ -388,3 +388,101 @@ test("baton və hesabat: <coach>, <next>, <map> blokları və <stage> işarəsi 
   assert.ok(rep.text.includes("## 1. Aydınlaşdır\nƏsas xülasə mətni."));
   assert.ok(!rep.text.includes("<coach"));
 });
+
+// ---- İki mərhələli keçid (UI: xülasəni gör və redaktə et; design/decisions.md H3) ----
+const topicOf = (call) => call.input[0].content;
+
+test("summarize(): xülasə alınır, addım dəyişmir; next() əlavə xülasə sorğusu göndərmir", async () => {
+  const sample = fakeSample();
+  const run = mk(sample);
+  await run.start();
+  await run.send("cavabım");
+  const r = await run.summarize();
+  assert.equal(r.summary, "XÜLASƏ-3");
+  assert.equal(r.baton, "XÜLASƏ-3");
+  assert.equal(run.stepIndex, 0);
+  assert.equal(run.summaryFresh, true);
+  await run.next();
+  assert.equal(sample.calls.length, 4); // start, send, summarize, növbəti addımın başlanğıcı
+  assert.equal(run.stepIndex, 1);
+  assert.match(topicOf(sample.calls[3]), /XÜLASƏ-3/);
+});
+
+test("next(_, { baton }): redaktə olunmuş mətn növbəti addıma gedir, sonrakı addımlarda da qalır, hesabatda görünür", async () => {
+  const sample = fakeSample();
+  const run = mk(sample);
+  await run.start();
+  await run.summarize();
+  await run.next(undefined, { baton: "  MƏNİM REDAKTƏM: əsas fərziyyə  " });
+  const t2 = topicOf(sample.calls.at(-1));
+  assert.match(t2, /MƏNİM REDAKTƏM: əsas fərziyyə/);
+  assert.doesNotMatch(t2, /XÜLASƏ-2/);
+  await run.summarize();
+  await run.next();
+  const t3 = topicOf(sample.calls.at(-1));
+  assert.match(t3, /MƏNİM REDAKTƏM/); // 1-ci addımın redaktəsi 3-cü addımda da
+  assert.match(t3, /XÜLASƏ-4/); // 2-ci addım redaktəsiz: xülasə
+  const rep = run.report();
+  assert.equal(rep.steps[0].baton, "MƏNİM REDAKTƏM: əsas fərziyyə");
+  assert.equal(rep.steps[0].summary, "XÜLASƏ-2"); // orijinal xülasə də qalır
+  assert.equal(rep.steps[1].baton, null);
+  assert.match(rep.text, /## 1\. [^\n]+\nMƏNİM REDAKTƏM/);
+  assert.deepEqual(run.completed.map((c) => c.text), ["MƏNİM REDAKTƏM: əsas fərziyyə", "XÜLASƏ-4"]);
+});
+
+test("next(_, { baton }): boş baton nəzərə alınmır; uzun baton kəsilir", async () => {
+  const sample = fakeSample();
+  const run = mk(sample);
+  await run.start();
+  await run.summarize();
+  await run.next(undefined, { baton: "   " });
+  assert.match(topicOf(sample.calls.at(-1)), /XÜLASƏ-2/);
+  assert.equal(run.report().steps[0].baton, null);
+  await run.summarize();
+  await run.next(undefined, { baton: "x".repeat(CHAIN_LIMITS.batonMax + 500) });
+  assert.equal(run.report().steps[1].baton.length, CHAIN_LIMITS.batonMax);
+});
+
+test("hesabatda hər addımın dövr sayı; serialize/restore baton və dövrləri saxlayır", async () => {
+  const sample = fakeSample();
+  const run = mk(sample);
+  await run.start();
+  await run.send("bir");
+  await run.send("iki");
+  await run.summarize();
+  await run.next(undefined, { baton: "REDAKTƏ" });
+  const data = JSON.parse(JSON.stringify(run.serialize()));
+  const back = restoreChainRun({ bundle, chains, sample, data });
+  const rep = back.report();
+  assert.equal(rep.steps[0].rounds, 3);
+  assert.equal(rep.steps[0].baton, "REDAKTƏ");
+  assert.equal(rep.steps[1].rounds, 1);
+  await back.summarize();
+  await back.next();
+  assert.match(topicOf(sample.calls.at(-1)), /REDAKTƏ/);
+});
+
+test("summarize(): uğursuz olarsa vəziyyət dəyişmir; sonuncu addımda da işləyir", async () => {
+  const sample = fakeSample({ failOn: [2] });
+  const run = mk(sample);
+  await run.start();
+  await assert.rejects(run.summarize(), { code: "rate_limited" });
+  assert.equal(run.summaryFresh, false);
+  assert.equal(run.busy, false);
+  await run.summarize();
+  assert.equal(run.summaryFresh, true);
+});
+
+test("setSettings(): cari və sonrakı addımlara keçir", async () => {
+  const sample = fakeSample();
+  const run = mk(sample);
+  await run.start();
+  run.setSettings({ intensity: "hard", length: "long" });
+  assert.equal(run.session.settings.intensity, "hard");
+  await run.summarize();
+  await run.next();
+  assert.equal(run.session.settings.intensity, "hard");
+  assert.equal(run.settings.length, "long");
+  assert.throws(() => run.setSettings({ intensity: "yoxdur" }));
+  assert.equal(run.settings.intensity, "hard");
+});

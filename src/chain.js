@@ -8,6 +8,9 @@
 //   await run.start({ onText });        // 1-ci addımın ilk cavabı
 //   await run.send("cavabım", { onText });
 //   await run.next({ onText });         // 1 əlavə sorğu (xülasə) + növbəti addımın ilk cavabı
+//   // və ya iki mərhələdə (UI: istifadəçi xülasəni görüb redaktə edir):
+//   const { baton } = await run.summarize({ onText });   // xülasə, addım dəyişmir
+//   await run.next({ onText }, { baton: editedText });   // redaktə olunmuş mətn növbəti addıma gedir
 //   await run.finish();                 // sonuncu addımın xülasəsi
 //   run.report();                       // { steps: [...], text }  (əlavə sorğu yoxdur)
 //   db-yə: run.serialize();  bərpa: restoreChainRun({ bundle, chains, sample, data })
@@ -31,7 +34,12 @@ export const CHAIN_LIMITS = Object.freeze({
   exampleMax: 120,
   originalTopicChars: 2000, // növbəti addımın mövzusunda ilkin mövzunun üst həddi
   olderSummaryChars: 500, //   köhnə addımların xülasəsi üçün üst hədd
+  batonMax: 4000, //            istifadəçinin redaktə etdiyi baton üçün üst hədd
 });
+
+const roundsOf = (messages) => (messages ?? []).filter((m) => m?.role === "assistant").length;
+// Bitmiş addımın növbəti addımlara gedən mətni: istifadəçinin redaktəsi, yoxdursa xülasənin əsas mətni
+const batonOf = (c) => (typeof c.baton === "string" && c.baton.trim() ? c.baton : summaryBody(c.data?.summary));
 
 const ID_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
@@ -171,7 +179,7 @@ export function createChainRun(opts) {
   if (opts.maxMessageChars != null) sessionOpts.maxMessageChars = opts.maxMessageChars;
 
   const last = chain.steps.length - 1;
-  let completed = restore ? restore.completed.map((c) => structuredClone(c)) : []; // [{ index, modeId, data }]
+  let completed = restore ? restore.completed.map((c) => structuredClone(c)) : []; // [{ index, modeId, data, baton, rounds }]
   let index = restore ? restore.index : -1;
   let summaryFresh = restore ? Boolean(restore.summaryFresh) : false;
   let finished = restore ? Boolean(restore.finished) : false;
@@ -240,6 +248,10 @@ export function createChainRun(opts) {
     get summaryFresh() {
       return summaryFresh;
     },
+    /** Bitmiş addımlar (UI: addım siyahısında xülasəyə baxmaq üçün) */
+    get completed() {
+      return completed.map((c) => ({ index: c.index, modeId: c.modeId, label: chain.steps[c.index].label.az, summary: c.data?.summary ?? "", baton: c.baton ?? null, text: batonOf(c) }));
+    },
     /** UI üçün addım vəziyyətləri: done | current | pending */
     get status() {
       return chain.steps.map((s, i) => ({
@@ -291,18 +303,46 @@ export function createChainRun(opts) {
       return text;
     },
 
-    /** Cari addımı xülasə ilə bağlayır və növbəti addımı başladır. Nəticə: növbəti addımın ilk cavabı. */
-    async next(callOpts) {
+    /** Ayar dəyişikliyi cari addıma və sonrakı addımlara keçir. Xəta olarsa heç nə dəyişmir. */
+    setSettings(patch = {}) {
+      guard();
+      if (current) current.setSettings(patch);
+      for (const [k, v] of Object.entries(patch)) settings[k] = v;
+      return { ...settings };
+    },
+
+    /**
+     * Cari addımın xülasəsi (lazım olarsa 1 sorğu); addım dəyişmir. Keçid ekranı üçün:
+     * istifadəçi baton-u görür, redaktə edir və next(callOpts, { baton }) ilə davam edir.
+     */
+    async summarize(callOpts) {
+      requireCurrent();
+      guard();
+      working = true;
+      try {
+        await ensureSummary(callOpts);
+        return { summary: current.summary, baton: summaryBody(current.summary) };
+      } finally {
+        working = false;
+      }
+    },
+
+    /**
+     * Cari addımı xülasə ilə bağlayır və növbəti addımı başladır. Nəticə: növbəti addımın ilk cavabı.
+     * { baton }: istifadəçinin redaktə etdiyi mətn; boşdursa xülasənin əsas mətni ötürülür.
+     */
+    async next(callOpts, { baton } = {}) {
       requireCurrent();
       if (index >= last) throw engineError("no_next_step", "Bu, sonuncu addımdır; finish() çağır");
       guard();
+      const edited = typeof baton === "string" && baton.trim() ? clip(baton.trim(), CHAIN_LIMITS.batonMax) : null;
       working = true;
       try {
         await ensureSummary(callOpts);
         const nextIndex = index + 1;
         const batons = [
-          ...completed.map((c) => ({ name: modeName(c.modeId), summary: summaryBody(c.data.summary) })),
-          { name: modeName(current.modeId), summary: summaryBody(current.summary) },
+          ...completed.map((c) => ({ name: modeName(c.modeId), summary: batonOf(c) })),
+          { name: modeName(current.modeId), summary: edited ?? summaryBody(current.summary) },
         ];
         const stepTopic = buildStepTopic({
           originalTopic: topic,
@@ -312,7 +352,7 @@ export function createChainRun(opts) {
         });
         const s = makeSession(nextIndex, stepTopic);
         const r = await s.start(callOpts);
-        completed.push({ index, modeId: current.modeId, data: current.serialize() });
+        completed.push({ index, modeId: current.modeId, data: current.serialize(), baton: edited, rounds: roundsOf(current.messages) });
         current = s;
         index = nextIndex;
         summaryFresh = false;
@@ -344,6 +384,8 @@ export function createChainRun(opts) {
         modeId: c.modeId,
         label: chain.steps[c.index].label.az,
         summary: c.data.summary ?? "",
+        baton: c.baton ?? null,
+        rounds: Number.isFinite(c.rounds) ? c.rounds : roundsOf(c.data?.messages),
         stale: false,
       }));
       if (current) {
@@ -352,13 +394,15 @@ export function createChainRun(opts) {
           modeId: current.modeId,
           label: chain.steps[index].label.az,
           summary: current.summary ?? "",
+          baton: null,
+          rounds: roundsOf(current.messages),
           stale: Boolean(current.summary) && !summaryFresh,
         });
       }
       const text = [
         `# ${chain.name.az}`,
         `${chain.inputLabel.az}: ${topic}`,
-        ...steps.map((s) => `## ${s.index + 1}. ${s.label}\n${summaryBody(s.summary) || "(xülasə yoxdur)"}`),
+        ...steps.map((s) => `## ${s.index + 1}. ${s.label}\n${s.baton || summaryBody(s.summary) || "(xülasə yoxdur)"}`),
       ].join("\n\n");
       return { chainId: chain.id, topic, steps, text, finished };
     },
